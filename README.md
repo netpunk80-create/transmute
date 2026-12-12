@@ -9,7 +9,7 @@ A tilt-controlled marble puzzle game for phones. Roll the ball across an alchemi
 | Cork | Floats on water | Slow |
 | Ember | Burns through wooden gates | Water puts it out |
 
-**Play:** https://netpunk80-create.github.io/tilt-maze/
+**Play:** https://netpunk80-create.github.io/transmute/
 
 - 10 levels, coins to collect, best times saved in your browser.
 - Sound effects are generated in code. Use the Sound button to mute.
