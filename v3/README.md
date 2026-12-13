@@ -1,4 +1,4 @@
-# Transmute 3.3
+# Transmute 3.4
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 
@@ -17,3 +17,11 @@ Run `node routes.cjs` to check map sizes, object counts, machinery and automated
 Daily times, coins and streaks use the browser’s separate `transmute.daily.v1` record. Campaign resets leave daily history intact. Stars accumulate across attempts. Sharing sends only a summary and a link to the current challenge when the player chooses to share.
 
 Run `node daily-test.cjs` to simulate all 512 three-coin routes. Run `node daily-browser.cjs` with Playwright and Chromium to check daily progression and rollover. Both scripts run from this directory.
+
+## Sound & Atmosphere
+
+Music starts after a tap or keypress. Settings stores separate music and effects levels, master mute and vibration preferences in the campaign save. Default levels are 38% music and 82% effects. Master mute affects both audio channels and leaves vibration independently adjustable.
+
+The four original instrumental loops use synthesized voices, percussion and circular room reverb. They are generated without external samples. Run `python audio/compose.py` with NumPy, SciPy and FFmpeg to rebuild them. The browser loads the selected track on demand. Sound effects use the Web Audio API.
+
+Run `node sound-test.cjs` with Playwright and Chromium to verify the decoded lengths, music and effects signals, mute, persistence and victory screen.
