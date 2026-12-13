@@ -126,6 +126,8 @@ input{accent-color:#e6b968;max-width:48%}
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
 <label>Tilt sensitivity <output id="percent"></output><input type="range" id="gain" min="50" max="180" step="5"></label>
 <p class="note">Auto tilt uses motion sensors when available. Drag and arrow keys always work.</p>
+<label>Keep screen awake during play<input id="awake" type="checkbox"></label>
+<p class="note" id="awakeNote"></p>
 <div class="row"><button id="bSnd">Sound on</button><button id="buzz">Vibration</button></div>
 <div class="row"><button class="pri" id="back">Done</button></div></div></div>
 <div class="ov" id="pause"><div class="panel"><h2>Paused</h2><p id="objective"></p><div class="row"><button class="pri" id="resume">Resume</button><button id="options">Settings</button><button id="quit">Exit to levels</button></div></div></div>
@@ -734,8 +736,34 @@ const stars=i=>{
 const total=()=>LEVELS.reduce((sum,_,i)=>sum+stars(i),0);
 const rating=i=>'★'.repeat(stars(i))+'☆'.repeat(3-stars(i));
 let clock=0,grace=0,returnTo='home';
+// Tilt alone may not reset a phone's idle timer.
+let wake=null, requesting=false;
+const wantsWake=()=>save.awake!==false && !document.hidden && (mode==='play'||mode==='fail');
+async function syncWake(){
+  if(!wantsWake()){
+    const old=wake;
+    wake=null;
+    if(old)await old.release().catch(()=>{});
+    return
+  }
+  if(wake||requesting||!navigator.wakeLock)return;
+  requesting=true;
+  try{
+    const lock=await navigator.wakeLock.request('screen');
+    wake=lock;
+    lock.addEventListener('release',()=>{if(wake===lock)wake=null},{once:true});
+    if(!wantsWake())await syncWake()
+  }catch{
+    $('#awakeNote').textContent='Your device declined the request. Check battery saver or screen timeout settings.'
+  }finally{requesting=false}
+}
+$('#awake').checked=save.awake!==false && !!navigator.wakeLock;
+$('#awake').disabled=!navigator.wakeLock;
+$('#awakeNote').textContent=navigator.wakeLock?'Pausing lets the screen sleep again.':'This browser cannot keep the screen awake. Try a longer screen timeout.';
+$('#awake').onchange=e=>{save.awake=e.target.checked;store();syncWake()};
 function screenFor(id){
   mode=id;
+  syncWake();
   document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));
   $('#app').inert=id!=='play';
   if(id==='home'){
@@ -780,7 +808,7 @@ $('#help').onclick=()=>screenFor('guide');
 $('#closeGuide').onclick=$('#homeBtn').onclick=()=>screenFor('home');
 $('#play').onclick=()=>{enableTilt();audio();lockPortrait();startLevel(save.u-1)};
 $('#bMenu').onclick=pause;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();syncWake()});
 addEventListener('blur',pause);
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.repeat){
