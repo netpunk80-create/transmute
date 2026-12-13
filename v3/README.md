@@ -1,4 +1,18 @@
-# Transmute 4.3 · Worlds of Alchemy
+# Transmute 4.4 · Chapter music and ambience
+
+Each chapter now has three exclusive pieces. A fourth level returns to the first piece. The menu and Daily Transmutation retain separate scores.
+
+| Chapter | Music and loop length in seconds | Ambience |
+|---|---|---|
+| Workshop | Workshop 72, Sundial 80, Maple 64 | Timber creaks and soft knocks |
+| Foundry | Foundry 80, Anvil 72, Embers 90 | Bellows and copper strikes |
+| Aqueduct | Cistern 72, Lotus 80, Rain 64 | Water drops and stone echoes |
+| Clocktower | Ratchet 48, Orrery 54, Meridian 60 | Intermittent winding gears |
+| Vault | Onyx 84, Aurum 80, Aether 96 | Crystal harmonics tuned to the score |
+
+The Ambience slider controls campaign background sounds. Effects controls gameplay cues. Ambience fades on pause and stops when leaving a board. Old saves and backups default to 35% ambience.
+
+## Worlds of Alchemy
 
 The Workshop retains oak and brass. The Foundry uses iron plates, copper and glowing vents. The Aqueduct uses weathered stone and moss. The Clocktower pairs mahogany with turning brass gears. The Vault uses obsidian, gold inlays and crystals. Decorative wall details have no collision or scoring effects. Daily boards retain their night treatment.
 
@@ -22,7 +36,7 @@ Cork rides currents and triggers floating switches. Fans push cork across dry ti
 
 Run node routes.cjs to check both sets, including three-coin solutions before the deadline for all Elements variants.
 
-Five chapters offer 50 boards, 150 stars and 23 medallions. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates a selection from the original score.
+Five chapters offer 50 boards, 150 stars and 23 medallions. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates three original pieces.
 
 Choose a campaign mode in Settings. Adventure has no time limit. Against the Clock requires a finish before the target. Master Challenge also requires three coins in the same run. All modes advance shared campaign progress and use the fastest overall ghost. Each timed mode has its own best times. Daily play stays untimed.
 
@@ -50,11 +64,11 @@ Run `node daily-test.cjs` to simulate all 512 three-coin routes. Run `node daily
 
 ## Sound & Atmosphere
 
-Music starts after a tap or keypress. Settings stores separate music and effects levels, master mute and vibration preferences in the campaign save. Default levels are 38% music and 82% effects. Master mute affects both audio channels and leaves vibration independently adjustable.
+Music starts after a tap or keypress. Settings stores separate music, ambience and effects levels, master mute and vibration preferences in the campaign save. Default levels are 38% music, 35% ambience and 82% effects. Master mute affects all three audio channels and leaves vibration independently adjustable.
 
-The eight original instrumental loops use synthesized voices, percussion and circular room reverb. They are generated without external samples. Run `python audio/compose.py` with NumPy, SciPy and FFmpeg to rebuild them. The browser loads the selected track on demand. Sound effects use the Web Audio API.
+The 17 instrumental loops use synthesized voices, percussion and circular room reverb. They are generated without external samples. Run `python audio/compose.py` and `python audio/world_scores.py` with NumPy, SciPy and FFmpeg to rebuild them. The browser loads the selected track on demand. Sound effects use the Web Audio API.
 
-Run `node sound-test.cjs` with Playwright and Chromium to verify the decoded lengths, victory ducking, crossfades, retry continuity, music and effects signals, mute, persistence and victory screen.
+Run `node sound-test.cjs` with Playwright and Chromium to verify the decoded lengths, victory ducking, crossfades, retry continuity, music, ambience and effects signals, mute, persistence and victory screen.
 
 Each chapter rotates three scores in sequence. Workshop, Sundial and Maple run 72, 80 and 64 seconds. Foundry, Anvil and Embers run 80, 72 and 90 seconds. The music drops to 12% of its normal gain at the goal and stays low on the results screen. Advancing crossfades to the next track once loaded. Retrying keeps the current track.
 
