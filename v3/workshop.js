@@ -17,9 +17,14 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  host.prepend(renderer.domElement);
  function assemble(level,L){
  const night=levels[level].day!==undefined,forge=level>=10&&!night,map=L.map||levels[level].map;
+ const chapter=night?0:Math.floor(level/10);
+ const artMaps=chapter&&typeof Worlds!=='undefined'?Worlds.surfaces(chapter):null;
+ function painted(canvas){
+   const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;return t
+ }
  const scene=new T.Scene();
  scene.environment=studio;
- const sun=new T.DirectionalLight(night?0xd9ebff:forge?0xffdab3:0xfff0db,2.05);
+ const sun=new T.DirectionalLight(night?0xd9ebff:[0xfff0db,0xffdab3,0xe6ffff,0xffdfb3,0xf4eaff][chapter],2.05);
  sun.position.set(-2,18,14);sun.target.position.set(6,8,0);
  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:36});
@@ -29,7 +34,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    return new T.MeshStandardMaterial({color,roughness,metalness})
  }
  const brass=metal(night?0xcbdfff:forge?0xf29462:0xffc466),dark=metal(0x512812),gold=metal(0xffc138,.22,.52),iron=metal(0x8a898c),black=metal(0x151111);
- const wood=new T.MeshStandardMaterial({map:walnut,color:night?0x867b99:forge?0x946f76:0xffffff,roughness:.62});
+ const wood=new T.MeshStandardMaterial({map:artMaps?painted(artMaps.wall):walnut,color:night?0x867b99:0xffffff,roughness:chapter===1?.42:.62,metalness:chapter===1?.28:.04});
  function mesh(geo,mat,x,y,z,parent=scene){
    const o=new T.Mesh(geo,mat);o.position.set(x,16-y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o
  }
@@ -42,7 +47,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
      const {position:p,uv}=g.attributes;
      for(let i=0;i<p.count;i++){
        const u=x+p.getX(i),v=y-p.getY(i);
-       uv.setXY(i,w<h?v/16:u/12,w<h?u/12:v/16)
+       if(artMaps)uv.setXY(i,u/12,1-(y-p.getY(i))/16);else uv.setXY(i,w<h?v/16:u/12,w<h?u/12:v/16)
      }
    }
    return mesh(g,mat,x,y,z+b,parent)
@@ -69,7 +74,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    g.strokeStyle=color;g.lineWidth=width;g.beginPath();
    for(const [x,y] of p)g.lineTo(x,y);g.stroke()
  }
- const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:oak,color:night?0xb9d7ff:[0xffffff,0xd6ada6,0x87cfe4,0xffcb82,0xc7a1ed][Math.floor(level/10)]}),6,8,0);
+ const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:artMaps?painted(artMaps.floor):oak,color:night?0xb9d7ff:0xffffff}),6,8,0);
  floor.castShadow=false;
  const gates=[],coins=[],switches=[],magnets=[],timed=[],rotors=[];
  // Coalesce adjacent wall cells without changing the playable footprint.
@@ -83,7 +88,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    if(w>=h)h=1;else w=1;
    for(let k=0;k<w*h;k++)used.add((y+Math.floor(k/w))*12+x+k%w);
    block(x+w/2,y+h/2,w-.025,h-.025,0,.42,wood);
-   if(forge)for(const side of w+h>2?[-1,1]:[0]){
+   if(chapter===1)for(const side of w+h>2?[-1,1]:[0]){
      const X=x+w/2+side*(w-1)*.5,Y=y+h/2+side*(h-1)*.5;
      disc(X,Y,.092,.425,brass);disc(X,Y,.044,.432,dark)
    }

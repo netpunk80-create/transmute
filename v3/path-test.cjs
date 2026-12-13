@@ -42,7 +42,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.evaluate(()=>__tm.L.coins.forEach(c=>Object.assign(c,__tm.ball)));
   await p.waitForFunction(()=>document.querySelector('#hCoin').textContent==='3/3');
   await clear();
-  assert.match(await p.innerText('#gateResult'),/Sunstone/);
+  assert.match(await p.innerText('#gateResult'),/Foundry unlocked/);
+  assert(await p.isVisible('#reveal'));
+  assert.equal(await p.innerText('#rewardName'),'Sunstone');
+  if(process.env.PREVIEW){
+    await p.waitForTimeout(1150);
+    await p.screenshot({path:'../../reward.png'})
+  }
   await p.click('#bNext');assert.equal(await p.evaluate(()=>__tm.L.coins.length),3);
   await p.reload();await p.click('#prefs');await p.selectOption('#finish','1');
   await p.reload();await p.click('#prefs');assert.equal(await p.inputValue('#finish'),'1');

@@ -1,4 +1,10 @@
-# Transmute 4.2 · The Path to Mastery
+# Transmute 4.3 · Worlds of Alchemy
+
+The Workshop retains oak and brass. The Foundry uses iron plates, copper and glowing vents. The Aqueduct uses weathered stone and moss. The Clocktower pairs mahogany with turning brass gears. The Vault uses obsidian, gold inlays and crystals. Decorative wall details have no collision or scoring effects. Daily boards retain their night treatment.
+
+The seeded surface artwork in worlds.js serves both WebGL and Canvas. Material changes have distinct particle effects. Campaign results count up, highlight improved times and reveal a finish the first time a chapter reaches 30 stars. Reduced motion skips the tally, animated decorations and transition flourishes.
+
+## The Path to Mastery
 
 Clear all ten levels in each chapter. The next chapters require 18, 21, 24 and 27 stars respectively. Replaying any level can open the next chapter. Open chapters remain available, including those unlocked before 4.2.
 
