@@ -16,10 +16,10 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  let board,index=-1;
  host.prepend(renderer.domElement);
  function assemble(level,L){
- const forge=level>=10,map=levels[level].map;
+ const night=levels[level].day!==undefined,forge=level>=10&&!night,map=levels[level].map;
  const scene=new T.Scene();
  scene.environment=studio;
- const sun=new T.DirectionalLight(forge?0xffdab3:0xfff0db,2.05);
+ const sun=new T.DirectionalLight(night?0xd9ebff:forge?0xffdab3:0xfff0db,2.05);
  sun.position.set(-2,18,14);sun.target.position.set(6,8,0);
  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:36});
@@ -28,8 +28,8 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  function metal(color,roughness=.29,metalness=.65){
    return new T.MeshStandardMaterial({color,roughness,metalness})
  }
- const brass=metal(forge?0xf29462:0xffc466),dark=metal(0x512812),gold=metal(0xffc138,.22,.52),iron=metal(0x8a898c),black=metal(0x151111);
- const wood=new T.MeshStandardMaterial({map:walnut,color:forge?0x946f76:0xffffff,roughness:.62});
+ const brass=metal(night?0xcbdfff:forge?0xf29462:0xffc466),dark=metal(0x512812),gold=metal(0xffc138,.22,.52),iron=metal(0x8a898c),black=metal(0x151111);
+ const wood=new T.MeshStandardMaterial({map:walnut,color:night?0x867b99:forge?0x946f76:0xffffff,roughness:.62});
  function mesh(geo,mat,x,y,z,parent=scene){
    const o=new T.Mesh(geo,mat);o.position.set(x,16-y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o
  }
@@ -69,7 +69,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    g.strokeStyle=color;g.lineWidth=width;g.beginPath();
    for(const [x,y] of p)g.lineTo(x,y);g.stroke()
  }
- const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:oak,color:forge?0xd6ada6:0xffffff}),6,8,0);
+ const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:oak,color:night?0xb9d7ff:forge?0xd6ada6:0xffffff}),6,8,0);
  floor.castShadow=false;
  const gates=[],coins=[],switches=[],magnets=[],timed=[],rotors=[];
  // Coalesce adjacent wall cells without changing the playable footprint.
@@ -284,9 +284,10 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  return {draw,dispose}
  }
  return function(t,L,b,cv,level){
-   if(index!==level){
+   const key=levels[level].day===undefined?level:"daily-"+levels[level].day;
+   if(index!==key){
      if(board)board.dispose();
-     board=assemble(level,L);index=level
+     board=assemble(level,L);index=key
    }
    board.draw(t,L,b,cv)
  }

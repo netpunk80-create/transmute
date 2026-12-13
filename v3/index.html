@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 3.2 · The Alchemist’s Labyrinth</title>
+<title>Transmute 3.3 · The Alchemist’s Labyrinth</title>
 <meta name="claude:search" content="Transmute is a tilt-controlled marble puzzle game for phones set on an alchemist's wooden workbench. Tilt the device to roll a ball through ten mazes and roll over pads that turn it into steel, glass, cork or a burning ember, each with its own powers and weaknesses: glass crosses cracked boards but shatters, cork floats, embers burn wooden gates, steel presses plates and is pulled by magnets. Collect coins and beat best times.">
 <style>
 :root{color-scheme:dark;--bg:#1d3327;--bg2:#13231a;--ink:#f3ead8;--mut:#c3d2c6;--brass:#e0b04a;--wal:#3a2414;--wal2:#4a2e19}
@@ -143,6 +143,26 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 .mats canvas{display:inline-block;vertical-align:middle;width:32px;height:32px;margin-right:7px}
 @media(max-width:340px){#app .hud{font-size:13px;column-gap:6px}#app .bar button{width:45px}#toast{font-size:13px}}
 @media(max-height:500px){#app header{padding-block:1px}#toast{min-height:26px;margin:0 auto;font-size:12px}}
+
+#play{margin:15px auto 9px}
+#dailyButton,.forge #dailyButton{display:flex;align-items:center;justify-content:center;gap:12px;width:min(290px,94%);margin:auto;background:linear-gradient(110deg,#142039,#233658);color:#f0f6ff;border-color:#99badf;min-height:58px}
+#dailyButton span:first-child{font:30px Georgia;color:#cadfff}
+#dailyButton small{display:block;font:12px system-ui;color:#bed6f3;margin-top:3px}
+#home #seal{width:min(70%,29dvh)}
+#total{margin-top:14px}
+@media(max-height:700px){#home #seal{width:22dvh}#home .cover{padding:4px 0}#play{min-height:46px;margin-top:10px}#total,.credit{margin-top:7px}}
+body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:radial-gradient(ellipse at top,#203b66,#091831 58%,#050e20)}
+.night .panel{background:linear-gradient(165deg,#1b3254,#09152b);border-color:#9db9d9;outline-color:#7d9ec759}
+.night button{background:#182c4a;border-color:#6680a4;color:#deebff}
+.night .pri{background:linear-gradient(#f5fcff,#97bfea);color:#0a1a32}
+.night #stage .frame{box-shadow:0 0 0 2px #0c1422,0 0 0 4px #d1e8ff,0 0 0 6px #5d7999,0 0 0 7px #111b2c}
+.night #toast,.night #toast.on{color:#d6ebff}
+#dailyPanel{text-align:center;max-width:420px}
+#dailyPanel .row{justify-content:center}
+#dailyPanel .etch{color:#bddafd;letter-spacing:.13em}
+.orbit{display:block;margin:4px auto 18px;width:94px;height:94px}
+#dailyScore{font-size:24px;letter-spacing:.18em;color:#d1e6ff}
+#shareText{width:100%;padding:10px;background:#09162a;color:white;font:14px/1.4 system-ui;border:1px solid #91b6df;user-select:text}
 </style>
 </head>
 <body>
@@ -160,7 +180,7 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 3.2</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 3.3</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -175,6 +195,7 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 </g></svg>
 <h1>Transmute</h1><div class="etch">✦ &nbsp; The Alchemist’s Labyrinth &nbsp; ✦</div>
 <button class="pri" id="play">Play</button>
+<button id="dailyButton"><span aria-hidden="true">☾</span><span>Daily Transmutation<small id="dailySummary"></small></span></button>
 <div class="row"><button id="levels">Chapters</button><button id="help">How to play</button><button id="prefs">Settings</button></div><p id="total"></p>
 <p class="credit">A game by <strong>RDG Interactive</strong></p>
 </main></div>
@@ -206,6 +227,21 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
   <div class="row"><button class="link" id="bReset">Reset shared progress</button></div>
 </div></div>
 
+<div class="ov" id="daily"><div class="panel" id="dailyPanel">
+<svg class="orbit" viewBox="-50 -50 100 100" fill="none" stroke="#c6ddff" aria-hidden="true">
+<circle r="47" stroke-dasharray="1 4"/><circle r="40"/><circle r="36" stroke-opacity=".45"/>
+<path d="M0-48L4-39L0-30L-4-39Z M0 48L4 39L0 30L-4 39Z M-48 0L-39 4L-30 0L-39-4Z M48 0L39 4L30 0L39-4Z" fill="#afcefa"/>
+<path d="M-4-24A24 24 0 1 0 22 11Q-12 14-4-24Z" fill="#e4efff"/>
+<path d="M12-20L15-10L24-7L15-5L12 4L9-5L0-7L9-10Z" fill="#b7dcff"/></svg>
+<p class="etch">Daily Transmutation</p><h2 id="dailyName"></h2>
+<p id="dailyDate" class="note"></p><div id="dailyScore"></div>
+<p id="dailyRecord"></p><p id="dailyStreak"></p>
+<p class="note">Clear the board, collect all three coins and beat the target. Earn stars across as many runs as you like.</p>
+<p class="note" id="dailyClock"></p>
+<div class="row"><button class="pri" id="startDaily">Play daily</button><button id="dailyHome">Home</button></div>
+<div id="dailyShare"><button id="share" style="margin-top:14px">Share results</button>
+<div role="status" id="shareStatus"></div><textarea id="shareText" readonly hidden rows="6" aria-label="Results to copy"></textarea></div>
+</div></div>
 <div class="ov" id="win"><div class="panel">
   <h2 id="wT">Cleared</h2>
   <p id="wSub" class="note"></p>
@@ -223,7 +259,7 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
   <p class="note">On iPhone, tilting can flip the screen. To stop it, swipe down from the top right corner to open Control Center and turn on Rotation Lock (the padlock with an arrow).</p>
 </div></div>
 
-<script src="three.min.js"></script><script src="workshop.js?v=32"></script><script>
+<script src="daily.js"></script><script src="three.min.js"></script><script src="workshop.js?v=33"></script><script>
 {
 // Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
@@ -608,6 +644,7 @@ function parse(i){
     if(ch=='P')o.plates.push(p);if(ch=='M')o.mags.push(p);if(ch=='~')o.water.push(p);
     if(PAD[ch])o.pads.push({...p,m:PAD[ch]})})});
   return o}
+const DAILY=LEVELS.length;
 const COINS=LEVELS.map((l,i)=>parse(i).coins.length);
 const tile=(r,c)=>r<0||c<0||r>=ROWS||c>=COLS?'#':L.t[r][c];
 const solid=(r,c)=>{const t=tile(r,c);return L.gates.some(g=>g.closed&&g.x===c+.5&&g.y===r+.5)||t=='#'||t=='W'||t=='M'||(t=='D'&&!L.open)};
@@ -664,7 +701,7 @@ function buildBg(){
   const g=bg.getContext('2d');g.scale(dpr,dpr);
   const W=cs*COLS,H=cs*ROWS;
   let gr=g.createLinearGradient(0,0,W,H);
-  const wood=li>=10?['#f7bd84','#dc9567','#ba6946']:['#e4b77d','#d8a367','#c88f55'];
+  const wood=li===DAILY?['#aea5a0','#8e8287','#534b60']:li>=10?['#f7bd84','#dc9567','#ba6946']:['#e4b77d','#d8a367','#c88f55'];
   wood.forEach((color,i)=>gr.addColorStop(i/2,color));
   g.fillStyle=gr;g.fillRect(0,0,W,H);
   seed=li*977+13;
@@ -1062,15 +1099,21 @@ function animFail(dt){
 
 /* ---------- flow ---------- */
 function hud(){
-  $('#hLvl').textContent=(li<10?'Level ':'Forge ')+(li+1);
+  $('#hLvl').textContent=li===DAILY?'Daily':(li<10?'Level ':'Forge ')+(li+1);
   $('#hTime').textContent=fmt(timer);
   $('#hCoin').textContent=got+'/'+L.coins.length;
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function startLevel(i,retry){
+  if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
-  li=i;chapter=li>=10?1:0;theme(chapter);L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
+  li=i;
+  if(i!==DAILY)chapter=i>=10?1:0;
+  theme(i!==DAILY&&chapter);
+  document.body.classList.toggle('night',i===DAILY);
+  $('#quit').textContent=i===DAILY?'Exit daily':'Exit to levels';
+  L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
   timer=0;running=false;got=0;mode='play';parts.length=0;buildBg();hud();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
   if(!retry)toast(LEVELS[i].tip,li===0?3000:6500);
@@ -1078,10 +1121,13 @@ function startLevel(i,retry){
 
 function showWin(){
   screenFor('win');mode='done';
+  $('#bLv').textContent=li===DAILY?'Daily':'Levels';
+  $('#bAgain').textContent='Retry';
+  if(li===DAILY){dailyWin();return}
   const b=save.b[li],rec=!b||timer<b.t;
   save.b[li]={t:rec?timer:b.t,c:Math.max(b?b.c:0,got)};
-  save.u=Math.max(save.u,Math.min(LEVELS.length,li+2));store();
-  const last=li==LEVELS.length-1;
+  save.u=Math.max(save.u,Math.min(DAILY,li+2));store();
+  const last=li==DAILY-1;
   $('#awards').textContent=rating(li);
   $('#wT').textContent=last?'All levels cleared':'Level '+(li+1)+' cleared';
   $('#wSub').textContent=rec?(b?'New best time.':'First clear. Now beat that time.'):'Best stays at '+fmt(save.b[li].t)+'.';
@@ -1153,11 +1199,88 @@ $('#lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||b
 
 const targets=[25,32,26,35,32,45,45,55,60,75,40,45,50,45,55,55,55,65,60,75];
 const stars=i=>{
-  const b=save.b[i];
+  const b=i===DAILY?historyDaily[LEVELS[i].day]:save.b[i];
   return b?1+Number(b.c===COINS[i])+Number(b.t<targets[i]):0
 };
-const total=()=>LEVELS.reduce((sum,_,i)=>sum+stars(i),0);
+const total=()=>LEVELS.slice(0,DAILY).reduce((sum,_,i)=>sum+stars(i),0);
 const rating=i=>'★'.repeat(stars(i))+'☆'.repeat(3-stars(i));
+// Keep daily results out of the shared 2.1 campaign save.
+const dailyKey='transmute.daily.v1';
+let historyDaily={},dailySaved=true;
+function readDaily(){
+  try{
+    const stored=JSON.parse(localStorage.getItem(dailyKey));
+    if(stored&&dailySaved)historyDaily=stored
+  }catch{dailySaved=false}
+}
+function refreshSummary(){
+  readDaily();
+  const day=Daily.today(),streak=Daily.streak(historyDaily,day);
+  $('#dailySummary').textContent=(historyDaily[day]?'Cleared':'Play today')+' · '+(streak?streak+'-day streak':'New puzzle every day')
+}
+function setDaily(day){
+  LEVELS[DAILY]=Daily.puzzle(day);
+  COINS[DAILY]=3;
+  targets[DAILY]=LEVELS[DAILY].target
+}
+function updateClock(){
+  const secs=Math.ceil(((Daily.today()+1)*86400000-Date.now())/1000);
+  $('#dailyClock').textContent='Next board in '+[Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(n=>String(n).padStart(2,'0')).join(':')+' · Midnight UTC'
+}
+function dailyLobby(){
+  readDaily();theme(false);document.body.classList.add('night');
+  screenFor('daily');
+  const day=Daily.today(),best=historyDaily[day];
+  setDaily(day);
+  $('#dailyName').textContent=LEVELS[DAILY].name;
+  $('#dailyDate').textContent=Daily.date(day)+' · Target '+fmt(targets[DAILY]);
+  $('#dailyScore').textContent=rating(DAILY);
+  $('#dailyRecord').textContent=best?'Best '+fmt(best.t)+' · '+best.c+'/3 coins':'One board for everyone';
+  $('#dailyStreak').textContent=Daily.streak(historyDaily,day)+'-day streak'+(dailySaved?'':' · Session only');
+  $('#startDaily').textContent=best?'Play again':'Play daily';
+  $('#dailyShare').hidden=!best;
+  $('#shareStatus').textContent='';$('#shareText').hidden=true;
+  updateClock()
+}
+function dailyWin(){
+  const day=LEVELS[li].day;
+  readDaily();
+  const old=historyDaily[day],best=Daily.record(historyDaily,day,timer,got);
+  try{localStorage.setItem(dailyKey,JSON.stringify(historyDaily));dailySaved=true}catch{dailySaved=false}
+  $('#wT').textContent='Daily complete';
+  $('#wSub').textContent=LEVELS[li].name+' · '+Daily.streak(historyDaily,day)+'-day streak · Target '+fmt(targets[li])+(old&&timer<old.t?' · New best!':'')+(dailySaved?'':' · Session only');
+  $('#awards').textContent=rating(li);
+  $('#wTime').textContent=fmt(timer);$('#wBest').textContent=fmt(best.t);$('#wCoin').textContent=got+'/3';
+  $('#bNext').hidden=true;
+  $('#bLv').textContent='Results & share';
+  if(day!==Daily.today())$('#bLv').textContent=$('#bAgain').textContent='Today’s puzzle';
+  $('#bLv').focus()
+}
+$('#dailyButton').onclick=dailyLobby;
+$('#dailyHome').onclick=()=>screenFor('home');
+$('#startDaily').onclick=()=>{
+  if(LEVELS[DAILY].day!==Daily.today()){dailyLobby();return}
+  enableTilt();audio();lockPortrait();startLevel(DAILY)
+};
+$('#share').onclick=async()=>{
+  const day=LEVELS[DAILY].day,best=historyDaily[day];
+  const text=['TRANSMUTE · Daily '+Daily.date(day),rating(DAILY),
+    'Best '+fmt(best.t)+' · '+best.c+'/3 coins',Daily.streak(historyDaily,day)+'-day streak',
+    'RDG Interactive','https://netpunk80-create.github.io/transmute/v3/#daily'].join('\n');
+  if(navigator.share){
+    try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(text);$('#shareStatus').textContent='Results copied.'}
+  catch{const area=$('#shareText');area.value=text;area.hidden=false;area.select();$('#shareStatus').textContent='Select and copy your results.'}
+};
+let summaryDay=Daily.today();
+setInterval(()=>{
+  const day=Daily.today();
+  if(mode==='daily'){
+    if(LEVELS[DAILY].day!==day)dailyLobby();else updateClock()
+  }
+  if(mode==='home'&&summaryDay!==day){summaryDay=day;refreshSummary()}
+},1000);
 let clock=0,grace=0,returnTo='home';
 // Tilt alone may not reset a phone's idle timer.
 let wake=null, requesting=false;
@@ -1190,6 +1313,7 @@ function screenFor(id){
   document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));
   $('#app').inert=id!=='play';
   if(id==='home'){
+    document.body.classList.remove('night');refreshSummary();
     theme(save.u>10);chapter=save.u>10?1:0;
     $('#total').textContent='★  '+total()+' / 60 stars   ·   '+Object.keys(save.b).length+' / 20 boards cleared';
     $('#play').textContent=save.b[19]?'Replay The Foundry finale':save.u===1?'Begin the journey':'Play '+save.u+' · '+LEVELS[save.u-1].name
@@ -1227,7 +1351,8 @@ $('#input').onchange=e=>{
 $('#back').onclick=()=>screenFor(returnTo);
 $('#prefs').onclick=$('#options').onclick=settings;
 $('#resume').onclick=resume;
-$('#quit').onclick=$('#levels').onclick=openMenu;
+$('#levels').onclick=openMenu;
+$('#quit').onclick=()=>li===DAILY?dailyLobby():openMenu();
 $('#help').onclick=()=>screenFor('guide');
 $('#closeGuide').onclick=$('#homeBtn').onclick=()=>screenFor('home');
 $('#play').onclick=()=>{enableTilt();audio();lockPortrait();startLevel(save.u-1)};
@@ -1242,14 +1367,14 @@ addEventListener('keydown',e=>{
 for(let i=0;i<12;i++){
   $('#rays').insertAdjacentHTML('beforeend','<g transform="rotate('+i*30+')"><path d="M0 -155L5 -130L0 -105L-5 -130Z" fill="#efcb83"/><path d="M0 -107V-65M-4 -83L0 -94L4 -83L0 -72Z" stroke="#d8b576"/></g>')
 }
-screenFor('home');
+if(location.hash==='#daily')dailyLobby();else screenFor('home');
 
 $('#bRe').onclick=()=>{if(mode!=='play')return;audio();startLevel(li,true)};
 $('#bCal').onclick=()=>{if(raw){neutral={...raw};toast('Recentered. This angle now counts as flat.')}};
 $('#bSnd').onclick=()=>{save.m=!save.m;store();audio();setSound()};
 $('#bNext').onclick=()=>startLevel(li+1);
-$('#bAgain').onclick=()=>startLevel(li,true);
-$('#bLv').onclick=openMenu;
+$('#bAgain').onclick=()=>li===DAILY&&LEVELS[li].day!==Daily.today()?dailyLobby():startLevel(li,true);
+$('#bLv').onclick=()=>li===DAILY?dailyLobby():openMenu();
 let resetArm=false;
 $('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Tap again to erase both versions';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
   chapter=0;save.u=1;save.b={};store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};

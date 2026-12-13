@@ -1,4 +1,4 @@
-# Transmute 3.2
+# Transmute 3.3
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 
@@ -9,3 +9,11 @@ Serve this directory over HTTP for local development. Mobile motion sensors and 
 The renderer in workshop.js builds the scene from the same tiles used by the simulation in index.html. Canvas handles gameplay feedback and supplies a complete fallback if WebGL fails. Settings shows which renderer is running.
 
 Run `node routes.cjs` to check map sizes, object counts, machinery and automated solutions. The optional texture generator uses Python, Pillow, NumPy and SciPy. Run `python textures.py` and `python marble_maps.py` here to regenerate the board and marble maps.
+
+## Daily Transmutation
+
+[Play today’s puzzle](https://netpunk80-create.github.io/transmute/v3/#daily). The board changes at midnight UTC. The schedule combines eight entrances, eight exits and eight orientations in a 512-day cycle. Players can finish an active run after midnight for the day it started. A retry then leads to the new puzzle.
+
+Daily times, coins and streaks use the browser’s separate `transmute.daily.v1` record. Campaign resets leave daily history intact. Stars accumulate across attempts. Sharing sends only a summary and a link to the current challenge when the player chooses to share.
+
+Run `node daily-test.cjs` to simulate all 512 three-coin routes. Run `node daily-browser.cjs` with Playwright and Chromium to check daily progression and rollover. Both scripts run from this directory.
