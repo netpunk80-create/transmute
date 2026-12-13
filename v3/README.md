@@ -1,4 +1,4 @@
-# Transmute 3.0
+# Transmute 3.1
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 

@@ -1,5 +1,5 @@
 // Coordinates follow the game grid. Positive Z points toward the player.
-function workshop(T,host,levels,field){
+function workshop(T,host,levels,field,paintPad){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -132,27 +132,7 @@ function workshop(T,host,levels,field){
      disc(0,16,.14,.42,dark,arm)
    }
    if('egsc'.includes(ch)){
-     ring(x,y,.416,.052,.076,dark);ring(x,y,.407,.03,.13,brass);
-     art(x,y,1,1,.125,g=>{
-       g.translate(.5,.5);
-       if(ch==='c'){
-         radial(g,.39,['#ffeaac','#d4924e','#87401a']);
-         g.fillStyle='#51260f';g.textAlign='center';g.font='bold .49px Georgia';g.fillText('C',0,.16)
-       }else if(ch==='s'){
-         const q=g.createConicGradient(0,0,0);
-         ['#555','#fff','#777','#bbb','#444','#fff','#555'].forEach((c,k)=>q.addColorStop(k/6,c));
-         g.fillStyle=q;g.beginPath();g.arc(0,0,.39,0,7);g.fill();
-         for(let k=1;k<40;k++){g.beginPath();g.arc(0,0,k*.009,0,7);g.strokeStyle='#36271c55';g.lineWidth=.002;g.stroke()}
-       }else if(ch==='g'){
-         radial(g,.39,['#f5ffff','#258ace','#0a2942']);
-         for(let k=0;k<8;k++){g.rotate(Math.PI/4);stroke(g,[[0,0],[.012,.32],[.09,.13],[0,0]],'#c2faff',.018)}
-       }else{
-         radial(g,.395,['#ffc700','#ec4300','#521103','#250600']);
-         g.shadowBlur=10;g.shadowColor='#ffff30';
-         stroke(g,[[-.285,.17],[0,-.3],[.285,.17],[-.285,.17]],'#ffed80',.025);
-         g.beginPath();g.arc(0,0,.12,0,7);g.stroke()
-       }
-     })
+     art(x,y,1,1,.07,g=>paintPad(g,ch))
    }
    if(ch==='*'){
      const group=new T.Group();scene.add(group);coins.push(group);
@@ -257,6 +237,7 @@ function workshop(T,host,levels,field){
  }
  const corkMap=new T.CanvasTexture(speck);corkMap.colorSpace=T.SRGBColorSpace;
  const cork=new T.MeshStandardMaterial({map:corkMap,bumpMap:corkMap,bumpScale:.022,roughness:.92});
+ steel.envMapIntensity=1.45;steel.emissive.setHex(0x394558);
  glass.transparent=true;glass.opacity=.65;glass.envMapIntensity=1.65;ember.emissive.setHex(0xff3600);
  const marble=mesh(new T.SphereGeometry(.3,40,24),steel,.5,.5,.31);
  const glow=new T.PointLight(0xff6109,0,2);scene.add(glow);
@@ -281,7 +262,9 @@ function workshop(T,host,levels,field){
    water.uniforms.t.value=t*.54;
    marble.position.set(b.x,16-b.y,.31);
 
-   marble.scale.setScalar(b.s*b.a);marble.visible=!b.hide;
+   const size=b.mat==='steel'?1.15:1;
+   marble.position.z=.31*size;
+   marble.scale.setScalar(size*b.s*b.a);marble.visible=!b.hide;
    marble.material=materials[b.mat];
    marble.rotation.set(b.rot,b.rot*.4,0);
    halo.visible=b.mat==='ember'&&!b.hide;halo.position.copy(marble.position);halo.scale.copy(marble.scale);halo.rotation.copy(marble.rotation);

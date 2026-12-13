@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 3.0 · The Alchemist’s Labyrinth</title>
+<title>Transmute 3.1 · The Alchemist’s Labyrinth</title>
 <meta name="claude:search" content="Transmute is a tilt-controlled marble puzzle game for phones set on an alchemist's wooden workbench. Tilt the device to roll a ball through ten mazes and roll over pads that turn it into steel, glass, cork or a burning ember, each with its own powers and weaknesses: glass crosses cracked boards but shatters, cork floats, embers burn wooden gates, steel presses plates and is pulled by magnets. Collect coins and beat best times.">
 <style>
 :root{color-scheme:dark;--bg:#1d3327;--bg2:#13231a;--ink:#f3ead8;--mut:#c3d2c6;--brass:#e0b04a;--wal:#3a2414;--wal2:#4a2e19}
@@ -123,24 +123,44 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 #hLvl{color:var(--brass)}
 #viewMode{font-size:13px;margin-top:14px;color:var(--mut)}
 @media(max-width:365px){.cover .row button{padding:0 8px}}
+
+/* Keep all play controls reachable without covering the maze. */
+#app{background:linear-gradient(#06161344,#04111055)}
+#app header{flex-wrap:nowrap;justify-content:space-between;padding:6px 8px;gap:4px}
+#app .hud{display:grid;grid-template-columns:auto auto;justify-items:start;gap:2px 9px;font-size:14px}
+#hMat{padding:0;background:none}
+#app .bar{padding:0;gap:4px;flex-wrap:nowrap}
+#app .bar button{width:48px;padding:0;display:grid;place-content:center;justify-items:center;gap:2px;font-size:10px}
+#app .bar svg{width:18px;height:18px;fill:none;stroke:var(--brass);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#bMenu:before{display:none}
+#stage{padding:8px}
+#stage .frame{box-shadow:0 0 0 2px #291605,0 0 0 4px #f5cc80,0 0 0 6px #88522d,0 0 0 7px #23140c}
+.forge #stage .frame{box-shadow:0 0 0 2px #32130a,0 0 0 4px #f49961,0 0 0 6px #864127,0 0 0 7px #201210}
+.frame:after{inset:-7px;background-size:7px 7px;--bolt:radial-gradient(circle,#ffdd90 1px,#5a3414 2px,transparent 3px)}
+#toast{flex:none;min-height:44px;height:auto;margin:4px auto;font:500 14px/1.25 system-ui;pointer-events:auto;cursor:pointer;border:none;background:transparent}
+#toast:not(.on){font-size:13px;color:#e3d9be}
+#toast.on{color:#ffedbd}
+.mats canvas{display:inline-block;vertical-align:middle;width:32px;height:32px;margin-right:7px}
+@media(max-width:340px){#app .hud{font-size:13px;column-gap:6px}#app .bar button{width:45px}#toast{font-size:13px}}
+@media(max-height:500px){#app header{padding-block:1px}#toast{min-height:26px;margin:0 auto;font-size:12px}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <div class="hud"><span id="hLvl">Level 1</span><span id="hTime">0:00.0</span><span><i class="coin"></i><span id="hCoin">0/3</span></span><span id="hMat"><i class="mb steel"></i>Steel</span></div>
-  </header>
   <div class="bar">
-    <button id="bMenu">Pause</button>
-    <button id="bRe">Restart</button>
-    <button id="bCal" hidden>Recenter</button>
+    <button id="bMenu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4V20 M16 4V20"/></svg>Pause</button>
+    <button id="bRe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7 M4 5v6h6"/></svg>Restart</button>
+    <button id="bCal" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-.01 0 M12 2v5 M12 17v5 M2 12h5 M17 12h5 M12 12h.1"/></svg>Recenter</button>
 
   </div>
+  </header>
   <div id="stage"><div class="frame"><canvas id="cv" aria-label="Game board"></canvas></div></div>
 
-<div id="toast" role="status"></div></div>
+<button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 3.1</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -203,7 +223,7 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
   <p class="note">On iPhone, tilting can flip the screen. To stop it, swipe down from the top right corner to open Control Center and turn on Rotation Lock (the padlock with an arrow).</p>
 </div></div>
 
-<script src="three.min.js"></script><script src="workshop.js"></script><script>
+<script src="three.min.js"></script><script src="workshop.js?v=31"></script><script>
 {
 // Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
@@ -225,7 +245,7 @@ const LEVELS=[
   '.*...######.',
   '.....#......',
   '.....#.....G']},
- {name:'Glass',tip:'Blue pad: become glass. Glass is fast and light enough for cracked boards, but a hard knock shatters it.',map:[
+ {name:'Glass',tip:'Blue diamond for glass. Glass is fast and light enough for cracked boards, but a hard knock shatters it.',map:[
   'S....#......',
   '.....#..*...',
   '..g..#......',
@@ -242,7 +262,7 @@ const LEVELS=[
   '.#..####..#.',
   '.#..O..#..#.',
   '....O..#..*G']},
- {name:'Cork',tip:'Tan pad: become cork. Cork is slow, but it floats. Everything else sinks.',map:[
+ {name:'Cork',tip:'Oak leaf for cork. Cork is slow, but it floats. Everything else sinks.',map:[
   'S......#....',
   '.......#.*..',
   '..c....#....',
@@ -259,7 +279,7 @@ const LEVELS=[
   's...~~~...O.',
   '....~~~.....',
   '............']},
- {name:'Ember',tip:'Orange pad: become an ember. Embers burn through wooden gates. Water puts them out.',map:[
+ {name:'Ember',tip:'Flame for ember. Embers burn through wooden gates. Water puts them out.',map:[
   'S....#......',
   '.....#..*...',
   '..e..W......',
@@ -632,9 +652,9 @@ const sfx={
 /* ---------- layout and static board ---------- */
 function resize(){
   const r=stage.getBoundingClientRect();
-  cs=Math.max(8,Math.floor(Math.min((r.width-40)/COLS,(r.height-36)/ROWS)));
+  cs=Math.max(8,Math.min((r.width-16)/COLS,(r.height-16)/ROWS));
   dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=cs*COLS*dpr;cv.height=cs*ROWS*dpr;
+  cv.width=Math.round(cs*COLS*dpr);cv.height=Math.round(cs*ROWS*dpr);
   cv.style.width=cs*COLS+'px';cv.style.height=cs*ROWS+'px';
   if(L)buildBg()}
 
@@ -670,13 +690,9 @@ function buildBg(){
   // open doors leave a slot
   if(L.open)each(t=>t=='D',(r,c,x,y)=>{g.fillStyle='rgba(50,30,15,.35)';g.fillRect(x,y,cs*.12,cs);g.fillRect(x+cs*.88,y,cs*.12,cs)});
   // pads
-  L.pads.forEach(p=>{const x=p.x*cs,y=p.y*cs,r=cs*.38,[a,b]=SW[p.m];
-    g.fillStyle='#3a2414';g.beginPath();g.arc(x,y,r,0,7);g.fill();
-    const pg=g.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r*.8);pg.addColorStop(0,a);pg.addColorStop(1,b);
-    g.fillStyle=pg;g.beginPath();g.arc(x,y,r*.75,0,7);g.fill();
-    g.strokeStyle='#e0b04a';g.lineWidth=cs*.04;g.beginPath();g.arc(x,y,r*.92,0,7);g.stroke();
-    g.fillStyle='rgba(0,0,0,.55)';g.font=`700 ${Math.round(cs*.36)}px "Alegreya Sans",sans-serif`;g.textAlign='center';g.textBaseline='middle';
-    g.fillText(MAT[p.m].name[0],x,y+cs*.02)});
+  L.pads.forEach(p=>{
+    g.save();g.translate((p.x-.5)*cs,(p.y-.5)*cs);g.scale(cs,cs);paintPad(g,p.m[0]);g.restore()
+  });
   // plates
   L.plates.forEach(p=>{const x=p.x*cs,y=p.y*cs,s=cs*.36,d=L.open?cs*.03:cs*.08;
     g.fillStyle='rgba(40,18,4,.4)';g.fillRect(x-s+d,y-s+d,s*2,s*2);
@@ -730,7 +746,7 @@ const SPECK=[[.2,.3],[.55,1.4],[.7,2.6],[.35,3.7],[.6,4.6],[.15,5.5],[.8,.9],[.4
 
 function drawBall(t){
   if(ball.hide)return;
-  const m=ball.mat,bx=ball.x*cs,by=ball.y*cs+(m=='cork'&&ball.onWater?Math.sin(t*5)*cs*.03:0),r=BR*cs*ball.s;
+  const m=ball.mat,bx=ball.x*cs,by=ball.y*cs+(m=='cork'&&ball.onWater?Math.sin(t*5)*cs*.03:0),r=BR*cs*ball.s*(m==='steel'?1.15:1);
   ctx.globalAlpha=ball.a*ball.s;
   if(!ball.onWater||m!='cork'){ctx.fillStyle=m=='glass'?'rgba(40,90,110,.25)':'rgba(40,18,4,.38)';ctx.beginPath();ctx.ellipse(bx+r*.28-tilt.x*r*.15,by+r*.38-tilt.y*r*.15,r*1.05,r*.95,0,0,7);ctx.fill()}
   else{ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=cs*.03;ctx.beginPath();ctx.ellipse(bx,by+r*.5,r*(1.3+.15*Math.sin(t*4)),r*.45,0,0,7);ctx.stroke()}
@@ -759,6 +775,30 @@ function drawBall(t){
     for(let k=0;k<3;k++){const a=ball.rot+k*2.1;ctx.beginPath();ctx.moveTo(bx+Math.cos(a)*r*.2,by+Math.sin(a)*r*.2);ctx.lineTo(bx+Math.cos(a+.4)*r*.8,by+Math.sin(a+.4)*r*.8);ctx.stroke()}}
   ctx.globalAlpha=1}
 
+// One set of pad emblems for WebGL textures, the canvas fallback and the guide.
+function paintPad(g,ch){
+  const [outline,icon,accent,base]={
+    s:['M50 4L91 27V73L50 96L9 73V27Z','M50 15L81 33V67L50 85L19 67V33Z M68 50A18 18 0 1 0 32 50A18 18 0 1 0 68 50','#f1f8ff','#293442'],
+    g:['M50 2L98 50L50 98L2 50Z','M15 49L34 29H66L85 49L50 83Z','#92f7ff','#003b7c'],
+    c:['M50 4A46 46 0 1 1 49.9 4Z','M47 78Q18 70 24 57L32 56Q10 33 33 38Q30 21 43 28Q50 3 59 28Q73 22 68 39Q91 32 69 56L78 57Q81 70 55 78L55 88H47Z','#ffe28a','#643411'],
+    e:['M50 2L96 89H4Z','M49 81Q21 76 37 49Q39 61 45 58Q39 42 52 25Q51 39 63 49Q83 75 49 81Z','#ffce39','#ac2004']
+  }[ch];
+  g.save();g.scale(.01,.01);g.lineJoin='round';
+  const shape=new Path2D(outline);
+  g.strokeStyle='#231407';g.lineWidth=8;g.stroke(shape);
+  g.fillStyle=base;g.fill(shape);
+  g.strokeStyle=accent;g.lineWidth=4;g.stroke(shape);
+  g.fillStyle=accent;g.fill(new Path2D(icon),'evenodd');
+  if(ch!=='s'){
+    g.strokeStyle=base;g.lineWidth=5;
+    g.stroke(new Path2D({g:'M19 49H81 M37 30L50 78L63 30',c:'M51 74V36 M51 62L36 48 M51 55L64 43',e:'M47 81Q40 73 51 62Q62 74 54 81'}[ch]))
+  }
+  g.restore()
+}
+for(const icon of document.querySelectorAll('.mats .mb')){
+  const c=document.createElement('canvas');c.width=c.height=96;
+  const g=c.getContext('2d');g.scale(96,96);paintPad(g,icon.classList[1][0]);icon.replaceWith(c)
+}
 let render3D;
 function fallback(error){
   console.warn('Switching to canvas',error);
@@ -768,7 +808,7 @@ function fallback(error){
   buildBg()
 }
 try{
-  render3D=workshop(THREE,cv.parentElement,LEVELS,field);
+  render3D=workshop(THREE,cv.parentElement,LEVELS,field,paintPad);
   $('#viewMode').textContent='3D graphics · WebGL';
   cv.parentElement.querySelector('canvas:not(#cv)').addEventListener('webglcontextlost',fallback)
 }catch(error){
@@ -874,6 +914,12 @@ function draw(t){
   shade.addColorStop(0,'#54260000');shade.addColorStop(1,'#39160333');
   ctx.fillStyle=shade;ctx.fillRect(0,0,cs*12,cs*16);
   drawBall(t);
+  }
+  if(ball.mat==='steel'&&!ball.hide){
+    ctx.save();ctx.globalAlpha=ball.a;
+    ctx.beginPath();ctx.arc(ball.x*cs,ball.y*cs,BR*1.15*cs*ball.s,0,Math.PI*2);
+    ctx.strokeStyle='#131b25';ctx.lineWidth=cs*.105;ctx.stroke();
+    ctx.strokeStyle='#f4fcff';ctx.lineWidth=cs*.052;ctx.stroke();ctx.restore()
   }
   drawParts();
   if(drag.on){const b=cv.getBoundingClientRect(),ox=drag.ox-b.left,oy=drag.oy-b.top,R=cs*1.4;
@@ -1038,11 +1084,22 @@ function renderMenu(){
 
 function openMenu(){screenFor('menu');renderMenu();$('#win').classList.remove('on');$('#menu').classList.add('on')}
 
-function hint(){
-  $('#toast').textContent=(control==='tilt'?'Tilt to roll':'Drag to roll or use arrow keys')+' · Target '+fmt(targets[li])
-}
 let tt=0;
-function toast(m,ms=4500){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove('on');hint()},ms)}
+function hint(){
+  clearTimeout(tt);
+  const e=$('#toast');
+  e.classList.remove('on');
+  e.textContent='Show hint  ·  Target '+fmt(targets[li])
+}
+function toast(m,ms=4500){
+  const e=$('#toast');
+  e.textContent=m;e.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(hint,ms)
+}
+$('#toast').onclick=()=>{
+  if($('#toast').classList.contains('on'))hint();
+  else toast(LEVELS[li].tip,8000)
+};
 
 function onOri(e){
   if(e.beta==null||e.gamma==null)return;
