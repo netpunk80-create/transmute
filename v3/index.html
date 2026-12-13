@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 3.4.2 · The Alchemist’s Labyrinth</title>
+<title>Transmute 3.5 · The Alchemist’s Labyrinth</title>
 <meta name="claude:search" content="Transmute is a tilt-controlled marble puzzle game for phones set on an alchemist's wooden workbench. Tilt the device to roll a ball through ten mazes and roll over pads that turn it into steel, glass, cork or a burning ember, each with its own powers and weaknesses: glass crosses cracked boards but shatters, cork floats, embers burn wooden gates, steel presses plates and is pulled by magnets. Collect coins and beat best times.">
 <style>
 :root{color-scheme:dark;--bg:#1d3327;--bg2:#13231a;--ink:#f3ead8;--mut:#c3d2c6;--brass:#e0b04a;--wal:#3a2414;--wal2:#4a2e19}
@@ -169,6 +169,28 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 #settings output{font-variant-numeric:tabular-nums;color:var(--brass)}
 #awards span{display:inline-block;animation:chime .33s ease-out backwards}
 @keyframes chime{from{opacity:0;transform:scale(.55)}70%{transform:scale(1.16)}}
+#home #trophies{display:block;margin:10px auto 0;padding:6px;width:min(290px,94%);color:#ffdf9c;background:linear-gradient(120deg,#372317,#523524,#291c15)}
+#trophies #total{display:block;margin:2px 0 0;font-size:12px;font-weight:500}
+#home #seal{max-width:26dvh}
+@media(max-height:700px){#home #seal{max-width:18dvh}#home .credit{margin:5px 0}}
+#cabinet .panel{background:linear-gradient(#1a140fda,#1c130ef2),url(walnut.webp) center/cover}
+#cabinet h2{font-size:clamp(21px,6vw,30px)}
+#cabinet h3{margin:14px 0 6px;color:#ffdfa0}
+#cabinet .etch{letter-spacing:.14em}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.ledger div{padding:8px 10px;border:1px solid #deb77945;border-radius:6px;background:#120e0a88}
+.ledger b,.ledger small,#medals small{display:block}
+.ledger b{font-size:16px;color:#ffe0a2;font-variant-numeric:tabular-nums}
+.ledger small,#medals small{color:#e0cfb4;line-height:1.3}
+#medals{list-style:none;margin:0;padding:0}
+#medals li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #d4b48355}
+#medals svg,#honour svg{border-radius:50%;width:52px;flex:none;padding:3px;background:radial-gradient(circle at 32% 22%,#fff3b4,#e8a841 57%,#814518);box-shadow:0 3px 6px #0009,inset 0 0 0 2px #edc989;color:#613300;stroke-linejoin:round}
+#medals .locked svg{filter:grayscale(1) brightness(.63)}
+#honour{text-align:center;color:#ffe2a5}
+#honour svg{display:block;margin:12px auto;width:82px;animation:award .85s ease-out both}
+#earned{color:var(--brass);font-size:14px}
+#earned:empty{display:none}
+@keyframes award{from{opacity:0;transform:rotateY(160deg) scale(.45)}70%{transform:rotateY(-15deg) scale(1.12)}}
 </style>
 </head>
 <body>
@@ -186,7 +208,7 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 3.4.2</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 3.5</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -202,13 +224,15 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 <h1>Transmute</h1><div class="etch">✦ &nbsp; The Alchemist’s Labyrinth &nbsp; ✦</div>
 <button class="pri" id="play">Play</button>
 <button id="dailyButton"><span aria-hidden="true">☾</span><span>Daily Transmutation<small id="dailySummary"></small></span></button>
-<div class="row"><button id="levels">Chapters</button><button id="help">How to play</button><button id="prefs">Settings</button></div><p id="total"></p>
+<div class="row"><button id="levels">Chapters</button><button id="help">How to play</button><button id="prefs">Settings</button></div><button id="trophies"><strong>⚜ &nbsp; Trophy cabinet</strong><small id="total"></small></button>
 <p class="credit">A game by <strong>RDG Interactive</strong></p>
 </main></div>
 <div class="ov" id="settings"><div class="panel"><h2>Settings</h2><p id="viewMode"></p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
 <label>Tilt sensitivity <output id="percent"></output><input type="range" id="gain" min="50" max="180" step="5"></label>
 <p class="note">Auto tilt uses motion sensors when available. Drag and arrow keys always work.</p>
+<label>Race my personal best<input type="checkbox" id="ghost"></label>
+<p class="note" id="ghostNote">A translucent marble follows your fastest recorded run. Recordings begin with new best times in 3.5.</p>
 <label>Keep screen awake during play<input id="awake" type="checkbox"></label>
 <p class="note" id="awakeNote"></p>
 <label>Music <output id="musicValue"></output><input type="range" id="music" min="0" max="100" step="1"></label>
@@ -250,10 +274,21 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 <div id="dailyShare"><button id="share" style="margin-top:14px">Share results</button>
 <div role="status" id="shareStatus"></div><textarea id="shareText" readonly hidden rows="6" aria-label="Results to copy"></textarea></div>
 </div></div>
+<div class="ov" id="cabinet"><div class="panel">
+<button id="closeCabinet" style="float:right">Home</button>
+<h2>Trophy cabinet</h2><p class="etch" id="collection"></p>
+<div id="career" class="ledger"></div>
+<p id="storageWarning" class="note" hidden>Browser storage is unavailable or full. Some records may only last for this session.</p>
+<h3>Since 3.5</h3>
+<div class="ledger" id="runs"></div>
+<p class="note">Campaign and daily play combined. Attempts start when you move.</p>
+<h3>Distance rolled</h3><div class="ledger" id="travel"></div>
+<h3>Medallions</h3><ul id="medals"></ul>
+</div></div>
 <div class="ov" id="win"><div class="panel">
   <h2 id="wT">Cleared</h2>
   <p id="wSub" class="note"></p>
-  <div id="awards"></div><div class="stats">
+  <div id="honour" hidden></div><div id="awards"></div><p id="earned"></p><div class="stats">
     <div><b id="wTime">0:00.0</b><small>Time</small></div>
     <div><b id="wCoin">0/3</b><small>Coins</small></div>
     <div><b id="wBest">0:00.0</b><small>Best</small></div>
@@ -675,7 +710,7 @@ function mix(){
 }
 function scoreName(){
   if(mode==='daily')return 'daily';
-  if(['home','menu','guide'].includes(mode)||mode==='settings'&&returnTo==='home')return 'menu';
+  if(['home','menu','guide','cabinet'].includes(mode)||mode==='settings'&&returnTo==='home')return 'menu';
   return li===DAILY?'daily':themes[li<10?0:1][(li%10)%3]
 }
 // Load only the selected score into a looping Web Audio buffer. Discard stale
@@ -1161,6 +1196,7 @@ function draw(t){
     }
     ctx.restore()
   }
+  drawGhost();
   drawParts();
   if(drag.on){const b=cv.getBoundingClientRect(),ox=drag.ox-b.left,oy=drag.oy-b.top,R=cs*1.4;
     ctx.strokeStyle='rgba(255,244,220,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,R,0,7);ctx.stroke();
@@ -1292,6 +1328,7 @@ function startLevel(i,retry){
   L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
+  beginRun();
   if(!retry)toast(LEVELS[i].tip,li===0?3000:6500);
   else if(!$('#toast').classList.contains('on'))hint()}
 
@@ -1299,10 +1336,12 @@ function showWin(){
   screenFor('win');mode='done';
   $('#bLv').textContent=li===DAILY?'Daily':'Levels';
   $('#bAgain').textContent='Retry';
-  if(li===DAILY){dailyWin();return}
+  const before=progress();
+  if(li===DAILY){dailyWin(before);return}
   const b=save.b[li],rec=!b||timer<b.t;
   save.b[li]={t:rec?timer:b.t,c:Math.max(b?b.c:0,got)};
   save.u=Math.max(save.u,Math.min(DAILY,li+2));store();
+  finishRun(before,rec);
   const last=li==DAILY-1;
   celebrate(stars(li));
   $('#wT').textContent=last?'All levels cleared':'Level '+(li+1)+' cleared';
@@ -1434,11 +1473,12 @@ function dailyLobby(){
   $('#shareStatus').textContent='';$('#shareText').hidden=true;
   updateClock()
 }
-function dailyWin(){
+function dailyWin(before){
   const day=LEVELS[li].day;
   readDaily();
   const old=historyDaily[day],best=Daily.record(historyDaily,day,timer,got);
   try{localStorage.setItem(dailyKey,JSON.stringify(historyDaily));dailySaved=true}catch{dailySaved=false}
+  finishRun(before,!old||timer<old.t);
   $('#wT').textContent='Daily complete';
   $('#wSub').textContent=LEVELS[li].name+' · '+Daily.streak(historyDaily,day)+'-day streak · Target '+fmt(targets[li])+(old&&timer<old.t?' · New best!':'')+(dailySaved?'':' · Session only');
   celebrate(stars(li));
@@ -1499,6 +1539,134 @@ $('#awake').checked=save.awake!==false && !!navigator.wakeLock;
 $('#awake').disabled=!navigator.wakeLock;
 $('#awakeNote').textContent=navigator.wakeLock?'Pausing lets the screen sleep again.':'This browser cannot keep the screen awake. Try a longer screen timeout.';
 $('#awake').onchange=e=>{save.awake=e.target.checked;store();syncWake()};
+// Mastery uses separate storage so old clients can still read campaign scores.
+const masteryKey='transmute.mastery.v1',ghostPrefix='transmute.ghost.';
+function loadRecord(key){
+  try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+}
+let storageWarning=false;
+function writeRecord(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value))}
+  catch{storageWarning=true}
+}
+function freshStats(){
+  return {seconds:0,attempts:0,wins:0,coins:0,glass:false,clean:[],flawless:false,
+    distance:{steel:0,glass:0,cork:0,ember:0}}
+}
+let stats=loadRecord(masteryKey)||freshStats();
+const persistStats=()=>writeRecord(masteryKey,stats);
+addEventListener('pagehide',persistStats);
+const badgeList=[
+  ['First Steps','Clear your first campaign level.','M15 31L25 41L46 17'],
+  ['Glass Master','Clear a level using glass without shattering.','M9 26L19 14H41L51 26L30 48ZM9 26H51M19 14L30 48L41 14'],
+  ['Treasure Hunter','Collect all 60 campaign coins.','M11 24Q11 14 21 14H39Q49 14 49 24V44H11ZM11 27H49M27 26V34H33V26'],
+  ['Flawless','Clear five different campaign levels without dying.','M30 10L47 17V29Q46 42 30 50Q14 42 13 29V17ZM21 28L28 35L40 22'],
+  ['Speed Demon','Beat every campaign target time.','M34 9L15 33H28L25 51L46 24H32Z'],
+  ['Perfectionist','Earn all 60 campaign stars.','M30 9L36 23L51 25L40 35L43 50L30 42L17 50L20 35L9 25L24 23Z'],
+  ['Dedicated Alchemist','Complete seven consecutive daily challenges.','M41 41A19 19 0 1 1 23 12Q16 37 41 41ZM39 11V25M32 18H46'],
+  ['Master Alchemist','Unlock all seven other medallions.','M12 40L9 19L21 29L30 12L39 29L51 19L48 40ZM14 46H46']
+];
+function progress(){
+  let cleared=0,coins=0,fast=0,longest=0,span=0,previous=-2;
+  for(let i=0;i<DAILY;i++){
+    const best=save.b[i];if(!best)continue;
+    cleared++;coins+=best.c;if(best.t<targets[i])fast++
+  }
+  for(const d of Object.keys(historyDaily).map(Number).sort((a,b)=>a-b)){
+    span=d===previous+1?span+1:1;longest=Math.max(span,longest);previous=d
+  }
+  const starsWon=total();
+  const badges=[cleared>0,stats.glass||!!save.b[1],coins===60,stats.flawless,
+    fast===DAILY,starsWon===60,longest>=7];
+  badges.push(badges.every(Boolean));
+  return {cleared,coins,fast,longest,starsWon,badges}
+}
+function medal(i){
+  return '<svg aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="currentColor"><circle cx="30" cy="30" r="27" stroke-dasharray="1 3" stroke-width="3"/><circle cx="30" cy="30" r="24"/><path d="'+badgeList[i][2]+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+}
+function cabinet(){
+  readDaily();
+  const p=progress();
+  $('#collection').textContent=p.badges.filter(Boolean).length+' / 8 medallions';
+  $('#medals').innerHTML=badgeList.map(([name,tip],i)=>{
+    const extra=['','',' · '+p.coins+'/60',' · '+(stats.flawless?5:stats.clean.length)+'/5',' · '+p.fast+'/20',' · '+p.starsWon+'/60',' · '+Math.min(7,p.longest)+'/7',''][i];
+    return '<li class="'+(p.badges[i]?'earned':'locked')+'">'+medal(i)+'<div><strong>'+name+'</strong><small>'+(p.badges[i]?'Earned':'Locked')+' · '+tip+extra+'</small></div></li>'
+  }).join('');
+  const time=Math.floor(stats.seconds);
+  const grid=rows=>rows.map(([label,v])=>'<div><b>'+v+'</b><small>'+label+'</small></div>').join('');
+  $('#career').innerHTML=grid([['Levels',p.cleared+'/20'],['Coins',p.coins+'/60'],['Stars',p.starsWon+'/60'],['Best daily streak',p.longest+' days']]);
+  $('#runs').innerHTML=grid([['Active time',Math.floor(time/3600)+'h '+Math.floor(time/60)%60+'m '+time%60+'s'],['Attempts',stats.attempts],['Successful runs',stats.wins],['Coins picked up',stats.coins]]);
+  $('#travel').innerHTML=grid(Object.keys(MAT).map(m=>[MAT[m].name,stats.distance[m].toFixed(1)+' tiles']));
+  $('#storageWarning').hidden=!storageWarning;
+  screenFor('cabinet');$('#cabinet .panel').scrollTop=0
+}
+$('#trophies').onclick=cabinet;
+$('#closeCabinet').onclick=()=>screenFor('home');
+$('#ghost').checked=!!save.ghost;
+$('#ghost').onchange=e=>{save.ghost=e.target.checked;store()};
+let run,ghost=null;
+function beginRun(){
+  const day=li===DAILY?LEVELS[li].day:null;
+  const key=ghostPrefix+(day===null?li:'daily');
+  const best=day===null?save.b[li]:historyDaily[day];
+  const old=loadRecord(key);
+  ghost=old&&old.day===day&&old.time===best?.t&&old.points?.length>=6?old:null;
+  run={day,key,started:false,glass:false,coins:0,interval:.05,points:[0,ball.x,ball.y],lastSave:0};
+  $('#ghostNote').textContent=ghost?'Your fastest route is available on this board.':'Set a new best time to record your route. Earlier times have no recording.'
+}
+function measureStep(){
+  const {x,y,mat}=ball;
+  step(1/120);
+  if(!running&&mode==='play')return;
+  if(!run.started){run.started=true;stats.attempts++}
+  stats.distance[mat]+=Math.hypot(ball.x-x,ball.y-y);
+  if(ball.mat==='glass'||mat==='glass')run.glass=true;
+  stats.coins+=got-run.coins;run.coins=got
+}
+function trackRun(){
+  if(!run.started)return;
+  const pts=run.points;
+  if(timer-pts[pts.length-3]>=run.interval||mode==='win'){
+    pts.push(+timer.toFixed(3),+ball.x.toFixed(3),+ball.y.toFixed(3));
+    // Thin very long attempts rather than letting a single replay fill storage.
+    if(pts.length>9000){
+      run.points=pts.filter((_,i)=>i%6<3);run.interval*=2
+    }
+  }
+  if(mode==='fail'){stats.clean=[];persistStats()}
+  else if(timer-run.lastSave>=5){persistStats();run.lastSave=timer}
+}
+function drawGhost(){
+  if(!save.ghost||!ghost||!running||mode!=='play'||timer>=ghost.time)return;
+  const p=ghost.points;
+  let lo=0,hi=p.length/3-1;
+  while(hi-lo>1){const mid=(lo+hi)>>1;if(p[mid*3]<=timer)lo=mid;else hi=mid}
+  const i=lo*3,k=clamp((timer-p[i])/Math.max(.001,p[i+3]-p[i]),0,1);
+  const x=p[i+1]+(p[i+4]-p[i+1])*k,y=p[i+2]+(p[i+5]-p[i+2])*k;
+  const opacity=clamp((Math.hypot(x-ball.x,y-ball.y)-.5)*2,0,1);
+  if(!opacity)return;
+  ctx.save();ctx.scale(cs,cs);ctx.globalAlpha=opacity;
+  ctx.beginPath();ctx.arc(x,y,BR,0,Math.PI*2);
+  ctx.fillStyle='#a6edff55';ctx.fill();ctx.strokeStyle='#dffaffdd';ctx.lineWidth=.047;
+  ctx.setLineDash([.12,.075]);ctx.stroke();ctx.restore()
+}
+function finishRun(before,record){
+  stats.wins++;stats.glass||=run.glass;
+  if(li!==DAILY&&!stats.clean.includes(li)&&!stats.flawless){
+    stats.clean.push(li);if(stats.clean.length===5)stats.flawless=true
+  }
+  persistStats();
+  if(record&&timer>0)writeRecord(run.key,{time:timer,day:run.day,points:run.points});
+  const after=progress();
+  const names=badgeList.filter((_,i)=>after.badges[i]&&!before.badges[i]).map(b=>b[0]);
+  $('#earned').textContent=names.length?'Medallions earned · '+names.join(' · '):'';
+  const perfect=after.starsWon===60;
+  const show=li!==DAILY&&after.cleared===DAILY&&
+    (before.cleared<DAILY||before.starsWon<60&&perfect||li===DAILY-1);
+  $('#honour').hidden=!show;
+  if(show)$('#honour').innerHTML=medal(perfect?5:7)+'<strong>'+(perfect?'Perfect campaign · 60 stars':'Campaign complete · 20 levels')+'</strong>'
+}
+
 function screenFor(id){
   mode=id;
   if(id!=='play'){quiet();score()}
@@ -1519,6 +1687,7 @@ function clearInput(){
 function pause(){
   if(mode!=='play')return;
   clearInput();
+  persistStats();
   $('#objective').textContent=LEVELS[li].name+' · Target '+fmt(targets[li])+' · '+rating(li)+' — '+LEVELS[li].tip;
   screenFor('pause')
 }
@@ -1561,7 +1730,7 @@ document.addEventListener('visibilitychange',()=>{
 addEventListener('blur',pause);
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.repeat){
-    if(mode==='play')pause();else if(mode==='pause')resume()
+    if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='cabinet')screenFor('home')
   }
 });
 for(let i=0;i<12;i++){
@@ -1576,7 +1745,9 @@ $('#bNext').onclick=()=>startLevel(li+1);
 $('#bAgain').onclick=()=>li===DAILY&&LEVELS[li].day!==Daily.today()?dailyLobby():startLevel(li,true);
 $('#bLv').onclick=()=>li===DAILY?dailyLobby():openMenu();
 let resetArm=false;
-$('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Tap again to erase both versions';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
+$('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Erase campaign, stats & ghosts? Tap again';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
+  stats=freshStats();persistStats();
+  try{for(let i=0;i<DAILY;i++)localStorage.removeItem(ghostPrefix+i)}catch{storageWarning=true}
   chapter=0;save.u=1;save.b={};store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
 
 stage.addEventListener('pointerdown',e=>{if(mode!='play')return;drag.on=true;drag.ox=drag.x=e.clientX;drag.oy=drag.y=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1601,10 +1772,11 @@ function frame(now){
     readInput();
     if(grace>0){grace-=elapsed;tilt.x=tilt.y=0}
     carry+=Math.min(elapsed,.25);
-    while(carry>=1/120&&mode==='play'){step(1/120);carry-=1/120}
-    if(running)timer+=elapsed;
+    while(carry>=1/120&&mode==='play'){measureStep();carry-=1/120}
+    if(running){timer+=elapsed;stats.seconds+=elapsed}
+    trackRun();
     hud()
-  }else if(mode==='pause'||mode==='settings'||mode==='home'||mode==='menu'||mode==='guide'||mode==='done'){
+  }else if(mode==='pause'||mode==='settings'||mode==='home'||mode==='menu'||mode==='guide'||mode==='cabinet'||mode==='done'){
     carry=0;
     requestAnimationFrame(frame);return
   }

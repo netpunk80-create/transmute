@@ -1,4 +1,4 @@
-# Transmute 3.4.1
+# Transmute 3.5
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 
@@ -27,3 +27,11 @@ The eight original instrumental loops use synthesized voices, percussion and cir
 Run `node sound-test.cjs` with Playwright and Chromium to verify the decoded lengths, victory ducking, crossfades, retry continuity, music and effects signals, mute, persistence and victory screen.
 
 Each chapter rotates three scores in sequence. Workshop, Sundial and Maple run 72, 80 and 64 seconds. Foundry, Anvil and Embers run 80, 72 and 90 seconds. The music drops to 12% of its normal gain at the goal and stays low on the results screen. Advancing crossfades to the next track once loaded. Retrying keeps the current track.
+
+## Trophy cabinet and ghosts in 3.5
+
+Open Trophy cabinet from Home for eight medallions, campaign totals and the longest daily streak. Existing campaign and daily results count toward awards. Active time, attempts, successful runs, coin pickups, distance by material and death-free streaks start in 3.5. An attempt starts when you move.
+
+Enable **Race my personal best** in Settings to see your fastest recorded route. Playback defaults to off. New personal bests record locally even with playback off. Earlier times have no route. Each campaign board has its own recording and the daily challenge uses one rotating slot.
+
+Run `node mastery-test.cjs` with Playwright and Chromium to check returning saves, medals, completion awards, retries, counters and ghost playback across reloads.
