@@ -9,12 +9,24 @@ A tilt-controlled marble puzzle game for phones. Roll the ball across an alchemi
 | Cork | Floats on water | Slow |
 | Ember | Burns through wooden gates | Water puts it out |
 
-**Play:** https://netpunk80-create.github.io/transmute/
+**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 3.0)
 
-- 10 levels, coins to collect, best times saved in your browser.
-- Sound effects are generated in code. Use the Sound button to mute.
-- The angle you hold the phone at when you start counts as flat. Tap **Recenter** to reset it.
+## Editions
+
+| Edition | Link | What it is |
+|---|---|---|
+| 3.0 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 20 levels in two chapters including The Foundry |
+| 2.1 | [/v2/](https://netpunk80-create.github.io/transmute/v2/) | 2D edition with the same 20 levels |
+| Classic | [/classic/](https://netpunk80-create.github.io/transmute/classic/) | The original 10-level game |
+
+2.1 and 3.0 share progress and settings. Classic keeps its own best times.
+
+See [v3/README.md](v3/README.md) for development notes and tests.
+
+## Controls
+
+- Tilt the phone. The angle you hold it at when you start counts as flat; tap **Recenter** to reset it.
 - On iPhone, turn on Rotation Lock so tilting doesn't flip the screen.
 - No motion sensors? Drag on the board, or use the arrow keys (or WASD). Press R to restart.
 
-Single file: `index.html`, no build step.
+No build step. Every edition is static files served by GitHub Pages.
