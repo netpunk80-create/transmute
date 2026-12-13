@@ -237,7 +237,6 @@ function workshop(T,host,levels,field,paintPad){
  }
  const corkMap=new T.CanvasTexture(speck);corkMap.colorSpace=T.SRGBColorSpace;
  const cork=new T.MeshStandardMaterial({map:corkMap,bumpMap:corkMap,bumpScale:.022,roughness:.92});
- steel.envMapIntensity=1.45;steel.emissive.setHex(0x394558);
  glass.transparent=true;glass.opacity=.65;glass.envMapIntensity=1.65;ember.emissive.setHex(0xff3600);
  const marble=mesh(new T.SphereGeometry(.3,40,24),steel,.5,.5,.31);
  const glow=new T.PointLight(0xff6109,0,2);scene.add(glow);

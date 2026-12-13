@@ -223,7 +223,7 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
   <p class="note">On iPhone, tilting can flip the screen. To stop it, swipe down from the top right corner to open Control Center and turn on Rotation Lock (the padlock with an arrow).</p>
 </div></div>
 
-<script src="three.min.js"></script><script src="workshop.js?v=31"></script><script>
+<script src="three.min.js"></script><script src="workshop.js?v=311"></script><script>
 {
 // Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
@@ -914,12 +914,6 @@ function draw(t){
   shade.addColorStop(0,'#54260000');shade.addColorStop(1,'#39160333');
   ctx.fillStyle=shade;ctx.fillRect(0,0,cs*12,cs*16);
   drawBall(t);
-  }
-  if(ball.mat==='steel'&&!ball.hide){
-    ctx.save();ctx.globalAlpha=ball.a;
-    ctx.beginPath();ctx.arc(ball.x*cs,ball.y*cs,BR*1.15*cs*ball.s,0,Math.PI*2);
-    ctx.strokeStyle='#131b25';ctx.lineWidth=cs*.105;ctx.stroke();
-    ctx.strokeStyle='#f4fcff';ctx.lineWidth=cs*.052;ctx.stroke();ctx.restore()
   }
   drawParts();
   if(drag.on){const b=cv.getBoundingClientRect(),ox=drag.ox-b.left,oy=drag.oy-b.top,R=cs*1.4;
