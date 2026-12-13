@@ -9,17 +9,17 @@ A tilt-controlled marble puzzle game for phones. Roll the ball across an alchemi
 | Cork | Floats on water | Slow |
 | Ember | Burns through wooden gates | Water puts it out |
 
-**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 3.5.1)
+**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 4.0)
 
 ## Editions
 
 | Edition | Link | What it is |
 |---|---|---|
-| 3.5.1 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 20 levels in two chapters including The Foundry, daily challenges, eight achievements, statistics, ghost racing and local backups |
-| 2.1 | [/v2/](https://netpunk80-create.github.io/transmute/v2/) | 2D edition with the same 20 levels |
+| 4.0 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 50 levels in five chapters, three campaign modes, daily challenges, 16 achievements, statistics, ghost racing and local backups |
+| 2.1 | [/v2/](https://netpunk80-create.github.io/transmute/v2/) | 2D edition with the original 20 levels |
 | Classic | [/classic/](https://netpunk80-create.github.io/transmute/classic/) | The original 10-level game |
 
-2.1 and 3.5.1 share progress and settings. Classic keeps its own best times.
+2.1 and 4.0 share progress and settings. Classic keeps its own best times.
 
 See [v3/README.md](v3/README.md) for development notes and tests.
 

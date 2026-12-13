@@ -1,4 +1,12 @@
-# Transmute 3.5.1
+# Transmute 4.0
+
+Five chapters offer 50 boards, 150 stars and 16 medallions. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates a selection from the original score.
+
+Choose a campaign mode in Settings. Adventure has no time limit. Against the Clock requires a finish before the target. Master Challenge also requires three coins in the same run. All modes advance shared campaign progress and use the fastest overall ghost. Each timed mode has its own best times. Daily play stays untimed.
+
+The original 20 boards retain their geometry, physics, targets and awards. The shared save keeps the 2.1 unlock pointer at or below 20 and stores later results under extended. Version 3.5.1 backups can be imported. Use the current edition to restore new backups.
+
+Run node challenge-test.cjs for mode and progression checks. The additional solution paths used by routes.cjs are in expansion-routes.json.
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 
@@ -30,7 +38,7 @@ Each chapter rotates three scores in sequence. Workshop, Sundial and Maple run 7
 
 ## Trophy cabinet and ghosts in 3.5
 
-Open Trophy cabinet from Home for eight medallions, campaign totals and the longest daily streak. Existing campaign and daily results count toward awards. Active time, attempts, successful runs, coin pickups, distance by material and death-free streaks start in 3.5. An attempt starts when you move.
+Open Trophy cabinet from Home for 16 medallions, campaign totals and the longest daily streak. Existing campaign and daily results count toward awards. Active time, attempts, successful runs, coin pickups, distance by material and death-free streaks start in 3.5. An attempt starts when you move.
 
 Enable **Race my personal best** in Settings to see your fastest recorded route. Playback defaults to off. New personal bests record locally even with playback off. Earlier times have no route. Each campaign board has its own recording and the daily challenge uses one rotating slot.
 

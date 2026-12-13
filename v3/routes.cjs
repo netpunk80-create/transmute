@@ -4,7 +4,7 @@ eval(src.slice(src.indexOf('const LEVELS'),src.indexOf('/* ---------- sound'))+s
 function fail(k){mode=k}
 const documentDummy=0,sfx=new Proxy({},{get:()=>()=>{}}),toast=()=>{},burst=()=>{},buildBg=()=>{};
 const assert=require('node:assert/strict');
-assert.equal(LEVELS.length,20);
+assert.equal(LEVELS.length,50);
 LEVELS.forEach(({map},i)=>{
  assert.equal(map.length,ROWS);
  assert(map.every(row=>row.length===COLS));
@@ -30,13 +30,14 @@ for(const [i,path] of [
 [18, '20 60 62 92 95 55 57 59 19 1b 1d 9d 9f'],
 [19, '20 24 64 84 81 84 64 69 99 9d 2d 2f 3f'],
 [20, '20 24 64 94 74 77 78 7a 2a 2d 6d 6e 6f 8f'],
-[19, '20 24 14 16 19 1d 1f 3f']]){
+[19, '20 24 14 16 19 1d 1f 3f'],...require('./expansion-routes.json')]){
  li=i-1; L=parse(li);ball={...L.s,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';got=0;let mats=new Set(['steel'])
  for(let pt of path.split(' ')){let [x,y]=[...pt].map(v=>parseInt(v,16)+.5)
  for(let j=0;j<360&&mode=='play';j++){let dx=x-ball.x,dy=y-ball.y;if(Math.hypot(dx,dy)<.055)break
  tilt.x=clamp((95*dx-16*ball.vx)/MAT[ball.mat].acc);tilt.y=clamp((95*dy-16*ball.vy)/MAT[ball.mat].acc);step(1/120);mats.add(ball.mat)}
  if(mode!='play')break}
  if(i===19)assert.equal(L.open,!mats.has('glass'));
+ if(i>20&&got!==3)process.exitCode=1;
  if(mode!=='win')process.exitCode=1
- console.log(i,mode,...mats,ball.x.toFixed(1),ball.y.toFixed(1))}
+ console.log(i,mode,got,...mats,ball.x.toFixed(1),ball.y.toFixed(1))}
 `)

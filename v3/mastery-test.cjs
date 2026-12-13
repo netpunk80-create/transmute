@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     localStorage['transmute.daily.v1']=JSON.stringify(Object.fromEntries(Array.from({length:7},(_,i)=>[20100+i,{t:12,c:3}])))
   });
   await p.reload();await shot('home');await click('trophies');await shot('cabinet');
-  assert.equal(await p.locator('.earned').count(),3);
+  assert.equal(await p.locator('.earned').count(),4);
   assert.match(await p.innerText('#runs'),/0\s+attempts/i);
   await click('closeCabinet');await click('prefs');assert.equal(await p.isChecked('#ghost'),false);
   await click('ghost');await click('back');await click('play');
@@ -38,9 +38,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.keyboard.down('ArrowRight');await p.waitForTimeout(480);await p.keyboard.up('ArrowRight');
   await p.evaluate(()=>__tm.L.coins.forEach(c=>Object.assign(c,__tm.ball)));
   await p.waitForFunction(()=>document.querySelector('#hCoin').textContent==='3/3');
-  await clear();await shot('perfect');assert.match(await p.innerText('#honour'),/60 stars/);
+  await clear();await shot('perfect');assert.match(await p.innerText('#wSub'),/60\/150 stars/);
   const record=await read('ghost.19');assert(record.points.length>9);
-  await p.reload();await click('play');await p.keyboard.down('ArrowDown');
+  await p.reload();assert.match(await p.innerText('#play'),/21/);await click('levels');await p.selectOption('#book','1');await p.click('[data-i="19"]');await p.keyboard.down('ArrowDown');
   await p.waitForFunction(()=>window.traces>0);await p.keyboard.up('ArrowDown');
   await p.evaluate(()=>Object.assign(__tm.ball,__tm.L.holes[0],{vx:0,vy:0}));
   await p.waitForFunction(()=>__tm.mode==='fail');await p.waitForFunction(()=>__tm.mode==='play');
@@ -50,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await p.evaluate(i=>__tm.startLevel(i),i);await clear()
   }
   await click('bLv');await click('homeBtn');await click('trophies');
-  assert.equal(await p.locator('.earned').count(),8);
+  assert.equal(await p.locator('.earned').count(),10);
   assert.deepEqual(errors,[]);
   console.log('Legacy results, all eight medals, award, counters, retries and persistent ghost passed')
  }finally{await browser.close()}

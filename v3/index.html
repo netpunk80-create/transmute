@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 3.5.1 · The Alchemist’s Labyrinth</title>
-<meta name="description" content="Roll through 20 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
+<title>Transmute 4.0 · The Alchemist’s Labyrinth</title>
+<meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:title" content="Transmute · The Alchemist’s Labyrinth">
-<meta property="og:description" content="Roll through 20 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
+<meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://netpunk80-create.github.io/transmute/v3/">
 <style>
@@ -195,6 +195,11 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 #earned{color:var(--brass);font-size:14px}
 #earned:empty{display:none}
 @keyframes award{from{opacity:0;transform:rotateY(160deg) scale(.45)}70%{transform:rotateY(-15deg) scale(1.12)}}
+body[data-chapter="2"],body[data-chapter="2"] .ov,body[data-chapter="2"] #home{background:radial-gradient(ellipse at top,#236178,#061927)}
+body[data-chapter="3"],body[data-chapter="3"] .ov,body[data-chapter="3"] #home{background:radial-gradient(ellipse at top,#74502a,#201315)}
+body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{background:radial-gradient(ellipse at top,#543a6c,#140f22)}
+#book,#challenge{max-width:75%;min-height:44px}
+#hTime.low{color:#ffc35b}#hTime.urgent{color:#ff867f}
 </style>
 </head>
 <body>
@@ -212,7 +217,7 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 3.5.1</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 4.0</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -232,6 +237,8 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 <p class="credit">A game by <strong>RDG Interactive</strong></p>
 </main></div>
 <div class="ov" id="settings"><div class="panel"><h2>Settings</h2><p id="viewMode"></p>
+<label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
+<p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
 <label>Tilt sensitivity <output id="percent"></output><input type="range" id="gain" min="50" max="180" step="5"></label>
 <p class="note">Auto tilt uses motion sensors when available. Drag and arrow keys always work.</p>
@@ -262,7 +269,8 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 <p>Use arrows or WASD to move, R to restart and Esc to pause.</p>
 <button class="pri" id="closeGuide">Back</button></div></div>
 <div class="ov" id="menu"><div class="panel"><button id="homeBtn" style="float:right">Home</button><h2>Chapters</h2>
-<div class="chapters"><button id="workshop">I · The Workshop</button><button id="foundry">II · The Foundry</button></div>
+<label>Chapter<select id="book"></select></label>
+<p id="modeNote"></p>
 <p class="note" id="chapterInfo"></p>
   <div class="levels" id="lvls"></div>
   <div class="row"><button class="link" id="bReset">Reset shared progress</button></div>
@@ -655,8 +663,37 @@ const LEVELS=[
   '....#.......',
   '....T....R..',
   '.*..#..O....',
-  '....#...G...']}
-];
+  '....#...G...']},
+{"name": "Headwaters", "map": ["...#.....#S#", ".#.#.#.###.#", ".#...#.#...#", ".#####.#c###", "...#...#.~~#", "##.#.#####.#", "...#.....#.#", ".#####.###.#", ".#.#...#..*#", ".#.#.###.###", ".#...#W.e#*#", ".#####.###.#", ".#...#...*.#", ".#.#.#####.#", "...#G.~~.c.#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 31},
+{"name": "Millrace", "map": [".....#.....#", ".#####.###.#", ".......#...#", ".#######.#.#", ".#.....#.#.#", ".#####.#.#.#", ".......#.#.#", ".#####.#.#.#", ".#..*#.#G#.#", ".#.#.###*#.#", ".#~#.#.~~#.#", "##~#.#c###.#", ".c.#e#...#.#", ".###.###*#.#", "..S#W....#.#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 28},
+{"name": "Twin Locks", "map": ["*#S..#.....#", ".###.#.###.#", ".#c..#.#...#", ".#.#####.###", ".~~#..*#...#", ".###.#.###.#", "*#.O.#.#...#", ".###W#.#.#.#", "...e.#.#.#.#", "######c#.###", ".#G.~~.#...#", ".#.#######.#", "...#.......#", ".###.#####.#", ".....#.....#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 37},
+{"name": "Low Tide", "map": [".#.........#", ".#.#######.#", ".....#.~~#.#", "######c#.#.#", "..*....#G#.#", ".#######.#.#", ".#.....#...#", "W#####.###.#", ".#*..#.#...#", "e#.#~#.#.###", "...#~#...#.#", ".###.#.###.#", "..*#c#.....#", "####.#####.#", "S....#.....#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 37},
+{"name": "The Spillway", "map": ["~~*#T..#...#", ".#.#.#.###.#", "c#...#G#...#", ".#####.#.#.#", "....W#.#.#.#", "####.#.#.#.#", "...*e#...#.#", ".#########.#", ".~~#...#...#", ".#.###.#.###", ".#c#...#...#", ".#.#.#####.#", ".#.#.......#", ".#.#.#######", "*#S#.......#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 45},
+{"name": "Salt Steps", "map": ["....T..#S..#", ".#####.###.#", "*#...#G..#.#", ".###.#.###c#", ".~~#...#~~.#", ".#.#####.###", ".#c...W#.#.#", ".#####.#.#.#", "..*#.#e*.#.#", "##.#.#####.#", ".#.#.......#", ".#.###.###.#", ".#...#.#.#.#", ".###.#.#.#.#", ".......#...#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 45},
+{"name": "Deep Channel", "map": [".#.*......*#", "O#.#~#######", "...#~.c....#", ".#########W#", "T..#.....#.#", "##.#####.#e#", ".#G#.....#*#", ".#.#.#.###.#", ".#.#.#.#...#", ".#.#.#.#.#O#", ".#...#.#~#.#", ".#####.#~###", ".#.....#.c.#", ".#.#######.#", ".......#S..#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 46},
+{"name": "The Weir", "map": ["*#S#....G..#", ".#.#####.#.#", "...#..T..#.#", "c###.#####.#", ".#...#.#...#", "~#*###.#.###", "~#~#.......#", ".#~#######.#", ".#.c...#.#.#", ".#####.#.#.#", "..*e.W.#...#", "########.###", "...#...#.#.#", ".#.#.#.#.#.#", ".#...#.....#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 40},
+{"name": "Undertow", "map": ["S#....*#...#", ".#.###e###.#", ".#~#.W.#...#", ".#~#.###.###", ".c.#...#...#", "######.#.#.#", ".#T..#c#.#.#", ".#.#.#.#.#.#", "G*.#.#~#.#.#", ".###.#~#.#.#", "...#..*#.#.#", "##.#######.#", ".#...#.....#", ".###.#.###.#", ".......#...#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 38},
+{"name": "The Floodgate", "map": [".....#G~.O.#", ".#.###.#c###", ".#...#.#...#", "####.#.###.#", "~..#.....#.#", "~#.#######.#", ".#..T..#e.W#", "c#####.#.#O#", "..*#.O.*.#.#", ".#.#######.#", ".#.#...~~#.#", ".#W#.###.###", ".#.e.#.#c..#", ".#####.###.#", "*........#S#", "############"], "tip": "Take cork across water. Look down side passages for coins.", "target": 57},
+{"name": "Pendulum", "map": ["...#.......#", ".#.#.#.#####", ".#.#.#GW.e.#", "##.#.#####.#", "...#...#.#.#", ".#####.#.#.#", ".........#.#", ".#######.#.#", "...#.*.#.#.#", "##.#T#.###T#", "...#.#.s.#*#", "####.###P#.#", "..g#.#*#.#.#", ".#.#.#.#D#.#", "S#x..#.....#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 49},
+{"name": "Tick Tock", "map": ["...#.......#", ".###.#.###.#", ".#.e.#T..#*#", ".#W#####.#.#", "*#..G..#.#.#", ".#.#####D#.#", "...#.s.P.#.#", ".###.#####.#", "...#...#.#.#", "######*#.#.#", "g.x#.T.#.#.#", ".#.#.###.#.#", ".#...#.....#", ".#####.#####", "S#.........#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 63},
+{"name": "The Ratchet", "map": ["*#g...S#...#", ".#.#####.###", "..x#.......#", ".#########.#", ".#.........#", ".#.###.#####", ".#...#.#*..#", "T#.#.###.#.#", ".#.#.#...#.#", ".###.#.###.#", "*..#...#...#", "##.#####.#.#", "s..#.T...#e#", ".###.#####.#", "P.D..#..G.W#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 58},
+{"name": "Escapement", "map": ["...#.......#", "##.#.#.###.#", "...#.#...#.#", ".###.###.###", ".......#...#", ".#########.#", ".....#D..#.#", "######.#.#.#", "....s.P#.#.#", ".#######*#.#", "*#x.g#..T#.#", ".#.#.#.###.#", ".#.#.#.#W*G#", "T#.#.#.#.#.#", "...#S#..e#.#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 44},
+{"name": "Hour Hand", "map": ["G..#......*#", ".#T#e###.###", ".#.#.#.#.T.#", ".#.#W#.###.#", ".#...#.#.D.#", ".#####.#P#.#", ".#.....#.#.#", ".###.###s#.#", ".....#*..#.#", "####.#.###.#", ".#...#..T#*#", ".#.#####.#.#", "...#x....#.#", "####.#####.#", "S...g#.....#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 63},
+{"name": "Bell Tower", "map": [".....T.#...#", ".###.#.###.#", "*#P.D#...#*#", "##.#####.#.#", "..s#...#.#.#", ".#####.#e#.#", "*..#...#.#.#", "##.#.###W#.#", "..T#...#...#", ".###.#.###.#", "..x#.#...#.#", "O#.#.#.###T#", ".#g#.#..G..#", ".#.###.#####", ".#..S#.....#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 69},
+{"name": "The Chimes", "map": ["...#.......#", "##.#.#.###.#", "...#.#.#..*#", ".###e#T#.###", ".#.W.#.#...#", ".#.###.###.#", "*#.#.#.#...#", ".#.#.#.###.#", ".#.#.#D.P#.#", ".#T#.###.###", "....G#.#s..#", "####.#.###*#", "..g#.....#.#", ".#.#######.#", "S#x.....T..#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 71},
+{"name": "Second Hand", "map": ["S#*....#...#", ".###.#.#.###", "..g.x#T#..*#", "######.###.#", ".....#...#.#", "##.#.###*#.#", "...#.#s..#.#", ".#.###.###.#", ".#.#D.P#...#", ".#.#.###.#.#", ".#.#...T.#.#", ".#########e#", ".......#.W.#", ".#.#####.###", ".#G..T...O.#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 64},
+{"name": "Silent Minute", "map": ["..*#S#.....#", "##.#.#####O#", "...#..g.x..#", ".#########.#", ".D.P.#.T...#", ".###s#.#####", "...#*..#*..#", "##.#######.#", ".#T......#.#", ".#######e#.#", ".#.....#.W.#", ".#.###.###.#", ".#...#G..#.#", ".###.###T#.#", ".......#...#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 73},
+{"name": "Midnight", "map": ["......e#...#", ".#####.###.#", ".T...#W..#.#", ".###.###.#.#", "...#W.e#.#.#", ".#####.#c#.#", "*#P.D#.#.#.#", "##.#T#.#~#.#", ".*s#...#G#.#", ".#######.#.#", ".#.T.#.....#", ".#.#.#####.#", "...#..x#...#", ".#####.#.###", "*#S...g#...#", "############"], "tip": "Wait for the bars to lift. Use steel on brass plates.", "target": 71},
+{"name": "The Seal", "map": ["G..........#", ".#########.#", ".#.#.......#", "T#.#.#######", ".#.#.#.#.W.#", ".#.#.#.#.#e#", ".#.....#.#.#", ".###.###*#.#", ".D.#.#T..#.#", ".#P###.###.#", ".#.#...#x..#", ".#s#.###.#.#", ".#.#...#g#*#", ".#.###c#.###", "*#..~~.#..S#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 65},
+{"name": "Gold Leaf", "map": ["*#S#.....#.#", ".#.#.#.#.#.#", ".#.#.#.#...#", ".#g#.#.#####", ".x.#.#G#..D#", ".###.#.#.#.#", ".#...#.T.#P#", ".###.#####.#", "...#.....#s#", "##e#.#####.#", "*#.#.#...#.#", ".#W#.#.#.#.#", ".#.#.#.#.#.#", ".#.###.#c#.#", "...*..T#.~~#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 68},
+{"name": "Quicksilver", "map": ["...........#", ".#####.###.#", ".#.P.#.#.#.#", "##s#D#.#.#.#", "...#.#...#.#", ".###.###.#.#", ".~~#..T#.#*#", "##.###.###.#", "..c#G......#", ".#########.#", ".#...*.#...#", ".#T###.#####", "....*#W.e..#", "##########.#", "S....g.x...#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 66},
+{"name": "The Crucible", "map": ["S....g.#*..#", "######x###.#", ".....#.....#", ".###.#####.#", ".#.......#e#", ".#.###.###.#", ".#.#...#..W#", ".#.#####*###", ".#....G#...#", "######.###T#", "....T..#...#", ".#######.###", ".D.P.s.#...#", ".#####.###.#", "....*#.~~.c#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 70},
+{"name": "Hidden Chamber", "map": ["....G..T...#", ".#######.#.#", "...#...#.#*#", "##.###.#.###", ".......#...#", ".#######O#T#", ".#.....#.#.#", "##~###.###D#", "c.~#*..s.P.#", ".#########O#", "......T..#.#", ".#######.###", "..*#g.x#..W#", ".###.#.###.#", ".#S..#....e#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 74},
+{"name": "Red Cipher", "map": [".#.....T...#", ".#.#######D#", ".#.#...#.P.#", ".#T###.#s###", "....G..#...#", ".#########.#", ".#...#c.~~.#", ".#.#.#.###.#", "*#W#*#.#...#", ".#.#T#.#.###", ".#e#...#*#.#", "##.#####.#.#", "...#.......#", ".#########.#", "x.g...S#...#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 78},
+{"name": "The Retort", "map": ["...#S#*....#", ".#.#.#.###.#", ".#.#.#.#.W.#", "##.#.###e#.#", "..G#g.x#.#.#", "T#.###.#.#.#", ".#...#...#.#", ".###.#####*#", "...#.....#T#", ".#.#######.#", ".#..T#...#.#", ".###.#.#.#.#", "..*#.#s#~#.#", "##.#.#.#~#.#", "...#D.P#.c.#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 80},
+{"name": "Grand Design", "map": [".........#.#", "######.#.#.#", "D*...#G#.#.#", ".###.#.#.#.#", "P#*..#.#...#", ".###T#T###.#", "s..#.#.#...#", "##.#.#.#.###", ".~~#...#...#", "c#########.#", ".#....x.g#.#", ".#.#####.#.#", ".#.e.W.#.#.#", ".#####.#.#.#", "..T*...#S#.#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 63},
+{"name": "Final Exchange", "map": ["...#S..#...#", ".#.###.#.#.#", ".#...#g.x#.#", ".#########e#", ".#...#...W.#", ".#.#.#.#####", ".#.#T*.#...#", ".#.#####.###", ".#c.~~.#*..#", ".#####.#.#.#", "..G..#.#.#.#", ".###T#s###.#", ".#...#.P.D.#", ".#.#######*#", ".#....T....#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 71},
+{"name": "The Philosopher’s Stone", "map": [".e...#.....#", "W###.#T###.#", "...#...#.T.#", "##c#####.#.#", ".#.#..*#.#.#", ".#~###.#D#.#", "G......#.#.#", "########P#.#", "..c.~#.s.#*#", ".###~#.###.#", ".#*....#...#", ".###########", "T#W.e.....x#", ".#.#######.#", "...O.#S...g#", "############"], "tip": "Plan each change. Burn wood with ember and cross water with cork.", "target": 93}];
 const COLS=12,ROWS=16,BR=.3,HR=.4,KEY='transmute.v1';
 const MAT={
   steel:{name:'Steel',acc:24,fr:1.1,rest:.25,max:11,roll:260},
@@ -665,7 +702,7 @@ const MAT={
   ember:{name:'Ember',acc:22,fr:1.2,rest:.3,max:10,roll:600}};
 const PAD={s:'steel',g:'glass',c:'cork',e:'ember'};
 const SW={steel:['#f4f6f8','#6c757d'],glass:['#e6fbff','#4fa3c4'],cork:['#ecd0a0','#9a6a35'],ember:['#ffe08a','#e2541a']};
-const FAILS={hole:'Down the hole.',sink:'Sank. Only cork floats.',shatter:'Shattered. Glass can\'t take hard knocks.',fizzle:'Fizzled out. Embers hate water.',crack:'Steel is too heavy for cracked boards.'};
+const FAILS={timeout:'Time’s up. Try again!',hole:'Down the hole.',sink:'Sank. Only cork floats.',shatter:'Shattered. Glass can\'t take hard knocks.',fizzle:'Fizzled out. Embers hate water.',crack:'Steel is too heavy for cracked boards.'};
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
 const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -683,7 +720,14 @@ function warnings(){
 }
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.b)save=Object.assign(save,s)}catch{unreadable.add(KEY)}
 if(save.b[9])save.u=Math.max(11,save.u);
-const store=()=>writeRecord(KEY,save);
+if(save.b[19]&&save.extended)Object.assign(save.b,save.extended);delete save.extended;
+save.challenge??=0;
+save.times??=[{}, {}, {}];
+function store(){
+ const b={},extended={};
+ for(const [k,v] of Object.entries(save.b)) (k<20?b:extended)[k]=v;
+ writeRecord(KEY,{...save,b,extended,u:Math.min(20,save.u)})
+}
 
 let cs=30,dpr=1,bg=null,L=null,li=0,mode='home',ball={},timer=0,running=false,anim=0,got=0,seed=1,failKind='';
 let control='none',raw=null,neutral=null,oriSeen=false,asked=false;
@@ -705,7 +749,13 @@ function parse(i){
     if(ch=='P')o.plates.push(p);if(ch=='M')o.mags.push(p);if(ch=='~')o.water.push(p);
     if(PAD[ch])o.pads.push({...p,m:PAD[ch]})})});
   return o}
-const DAILY=LEVELS.length;
+const DAILY=LEVELS.length, maximum=DAILY*3;
+const chapters=['The Workshop','The Foundry','The Aqueduct','The Clocktower','The Alchemist’s Vault'];
+const chapterOf=i=>Math.floor(i/10);
+const modes=['Adventure','Against the Clock','Master Challenge'];
+let challenge=0;
+const unlocked=()=>Math.min(DAILY,Math.max(save.u,...Object.keys(save.b).map(k=>Number(k)+2)));
+
 const COINS=LEVELS.map((l,i)=>parse(i).coins.length);
 const tile=(r,c)=>r<0||c<0||r>=ROWS||c>=COLS?'#':L.t[r][c];
 const solid=(r,c)=>{const t=tile(r,c);return L.gates.some(g=>g.closed&&g.x===c+.5&&g.y===r+.5)||t=='#'||t=='W'||t=='M'||(t=='D'&&!L.open)};
@@ -729,7 +779,7 @@ function mix(){
 function scoreName(){
   if(mode==='daily')return 'daily';
   if(['home','menu','guide','cabinet'].includes(mode)||mode==='settings'&&returnTo==='home')return 'menu';
-  return li===DAILY?'daily':themes[li<10?0:1][(li%10)%3]
+  return li===DAILY?'daily':[...themes,['maple','sundial','workshop'],['anvil','sundial','foundry'],['embers','workshop','anvil']][chapterOf(li)][(li%10)%3]
 }
 // Load only the selected score into a looping Web Audio buffer. Discard stale
 // fetches and fades when the player moves between screens in quick succession.
@@ -1307,13 +1357,13 @@ function step(dt){
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast('Clunk. The iron doors are open.')}}
   const pull=(p)=>{const dx=p.x-ball.x,dy=p.y-ball.y,d=Math.hypot(dx,dy);
     if(d<HR+BR*.3){ball.vx+=dx*14*dt;ball.vy+=dy*14*dt}return d};
-  if(pull(L.goal)<HR-BR*.25){mode='win';$('#app').inert=true;anim=0;ball.tx=L.goal.x;ball.ty=L.goal.y;buzz([40,60,40,60,120]);sfx.win();return}
+  if(pull(L.goal)<HR-BR*.25){if(challenge===2&&got<L.coins.length){toast('Collect all three coins first.');return}mode='win';$('#app').inert=true;anim=0;ball.tx=L.goal.x;ball.ty=L.goal.y;buzz([40,60,40,60,120]);sfx.win();return}
   for(const h of L.holes){if(pull(h)<HR-BR*.25){ball.tx=h.x;ball.ty=h.y;fail('hole');return}}}
 
 function fail(kind){
   mode='fail';failKind=kind;anim=0;buzz(kind=='shatter'?[60,30,120]:220);
   const x=ball.x,y=ball.y;
-  if(kind=='hole'){sfx.fall()}
+  if(kind=='hole'||kind==='timeout'){sfx.fall()}
   if(kind=='crack'){ball.tx=Math.floor(x)+.5;ball.ty=Math.floor(y)+.5;sfx.crack();burst(x,y,14,{s:2,l:.6,c:['#8a5a2a','#5a3a1a','#c99a5b'],z:.05,k:'shard'})}
   if(kind=='sink'){sfx.splash();burst(x,y,22,{s:3,l:.6,c:['#cfeaf7','#8fc6e0','#fff'],z:.045,up:-1.5,g:6})}
   if(kind=='fizzle'){sfx.fizzle();burst(x,y,26,{s:1.2,l:1,c:['#e6e6e6','#bdbdbd','#fff'],z:.08,g:-2})}
@@ -1329,8 +1379,10 @@ function animFail(dt){
 
 /* ---------- flow ---------- */
 function hud(){
-  $('#hLvl').textContent=li===DAILY?'Daily':(li<10?'Level ':'Forge ')+(li+1);
-  $('#hTime').textContent=fmt(timer);
+  $('#hLvl').textContent=li===DAILY?'Daily':'Level '+(li+1);
+  const left=Math.max(0,targets[li]-timer);
+  $('#hTime').textContent=challenge?'⌛ '+fmt(left):fmt(timer);
+  $('#hTime').className=!challenge||left>10?'':left<=5?'urgent':'low';
   $('#hCoin').textContent=got+'/'+L.coins.length;
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
@@ -1338,8 +1390,8 @@ function startLevel(i,retry){
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
-  li=i;
-  if(i!==DAILY)chapter=i>=10?1:0;
+  li=i;challenge=i===DAILY?0:save.challenge;
+  if(i!==DAILY)chapter=chapterOf(i);
   theme(i!==DAILY&&chapter);
   document.body.classList.toggle('night',i===DAILY);
   $('#quit').textContent=i===DAILY?'Exit daily':'Exit to levels';
@@ -1347,7 +1399,7 @@ function startLevel(i,retry){
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
   beginRun();
-  if(!retry)toast(LEVELS[i].tip,li===0?3000:6500);
+  if(!retry)toast((challenge?modes[challenge]+' · '+fmt(targets[i])+' · ':'')+LEVELS[i].tip,li===0?3000:6500);
   else if(!$('#toast').classList.contains('on'))hint()}
 
 function showWin(){
@@ -1356,37 +1408,42 @@ function showWin(){
   $('#bAgain').textContent='Retry';
   const before=progress();
   if(li===DAILY){dailyWin(before);return}
+  if(challenge)save.times[challenge][li]=Math.min(timer,save.times[challenge][li]??Infinity);
   const b=save.b[li],rec=!b||timer<b.t;
   save.b[li]={t:rec?timer:b.t,c:Math.max(b?b.c:0,got)};
-  save.u=Math.max(save.u,Math.min(DAILY,li+2));store();
+  save.u=Math.min(20,Math.max(save.u,li+2));store();
   finishRun(before,rec);
   const last=li==DAILY-1;
   celebrate(stars(li));
   $('#wT').textContent=last?'All levels cleared':'Level '+(li+1)+' cleared';
   $('#wSub').textContent=rec?(b?'New best time.':'First clear. Now beat that time.'):'Best stays at '+fmt(save.b[li].t)+'.';
-  $('#wSub').textContent+=' Target '+fmt(targets[li])+' · '+total()+'/60 stars';
+  $('#wSub').textContent+=(challenge?' '+modes[challenge]+' best '+fmt(save.times[challenge][li])+' · ':' ')+'Target '+fmt(targets[li])+' · '+total()+'/'+maximum+' stars';
   $('#wTime').textContent=fmt(timer);
   $('#wCoin').textContent=got+'/'+L.coins.length;
   $('#wBest').textContent=fmt(save.b[li].t);
-  $('#bNext').textContent=li===9?'Enter The Foundry':'Next level';
-  if(li===9)$('#wT').textContent='The Workshop complete';
+  $('#bNext').textContent=(li+1)%10===0&&!last?'Enter '+chapters[chapter+1]:'Next level';
+  if((li+1)%10===0)$('#wT').textContent=chapters[chapter]+' complete';
   if(last)$('#wT').textContent='The Philosopher’s Stone recovered';
   $('#bNext').hidden=last;
   $('#win').classList.add('on');
   setTimeout(()=>($('#bNext').hidden?$('#bAgain'):$('#bNext')).focus(),50)}
 
-let chapter=save.u>10?1:0;
-function theme(foundry){document.body.classList.toggle('forge',!!foundry)}
-$('#workshop').onclick=()=>{chapter=0;renderMenu()};
-$('#foundry').onclick=()=>{chapter=1;renderMenu()};
+let chapter=chapterOf(unlocked()-1);
+function theme(n){
+ document.body.classList.toggle('forge',n===1);
+ document.body.dataset.chapter=n||0
+}
+chapters.forEach((name,i)=>$('#book').add(new Option((i+1)+' · '+name,i)));
+$('#book').onchange=e=>{chapter=+e.target.value;renderMenu()};
 function renderMenu(){
   theme(chapter);
-  $('#workshop').setAttribute('aria-pressed',String(!chapter));
-  $('#foundry').setAttribute('aria-pressed',String(!!chapter));
+  $('#book').value=chapter;
+  $('#modeNote').textContent=modes[save.challenge]+' · Change in Settings';
   const earned=Array.from({length:10},(_,i)=>stars(i+chapter*10)).reduce((a,b)=>a+b);
-  $('#chapterInfo').textContent=chapter&&save.u<11?'Clear Level 10 to unlock The Foundry.':(chapter?'Levels 11–20':'Levels 1–10')+' · ★ '+earned+' / 30';
-  $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const b=save.b[i],lock=i>=save.u;
-    return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${l.name}</span><small>${lock?'Locked':b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${b?rating(i):""}</span></button>`}).join('')}
+  const base=chapter*10;
+  $('#chapterInfo').textContent=unlocked()<=base?'Clear Level '+base+' to unlock this chapter.':'Levels '+(base+1)+'–'+(base+10)+' · ★ '+earned+' / 30';
+  $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const b=save.b[i],lock=i>=unlocked(),time=save.times[save.challenge][i];
+    return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${l.name}</span><small>${lock?'Locked':save.challenge?(time?'Best '+fmt(time):'Limit '+fmt(targets[i])):b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${b?rating(i):""}</span></button>`}).join('')}
 
 function openMenu(){screenFor('menu');renderMenu();$('#win').classList.remove('on');$('#menu').classList.add('on')}
 
@@ -1446,7 +1503,7 @@ document.addEventListener('keydown',()=>{if(!ac){audio();score()}});
 
 $('#lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||b.disabled)return;enableTilt();lockPortrait();startLevel(+b.dataset.i);audio()});
 
-const targets=[25,32,26,35,32,45,45,55,60,75,40,45,50,45,55,55,55,65,60,75];
+const targets=[25,32,26,35,32,45,45,55,60,75,40,45,50,45,55,55,55,65,60,75,...LEVELS.slice(20).map(l=>l.target)];
 const stars=i=>{
   const b=i===DAILY?historyDaily[LEVELS[i].day]:save.b[i];
   return b?1+Number(b.c===COINS[i])+Number(b.t<targets[i]):0
@@ -1581,13 +1638,16 @@ addEventListener('pagehide',persistStats);
 const badgeList=[
   ['First Steps','Clear your first campaign level.','M15 31L25 41L46 17'],
   ['Glass Master','Clear a level using glass without shattering.','M9 26L19 14H41L51 26L30 48ZM9 26H51M19 14L30 48L41 14'],
-  ['Treasure Hunter','Collect all 60 campaign coins.','M11 24Q11 14 21 14H39Q49 14 49 24V44H11ZM11 27H49M27 26V34H33V26'],
+  ['Treasure Hunter','Collect 60 coins in Chapters I and II.','M11 24Q11 14 21 14H39Q49 14 49 24V44H11ZM11 27H49M27 26V34H33V26'],
   ['Flawless','Clear five different campaign levels without dying.','M30 10L47 17V29Q46 42 30 50Q14 42 13 29V17ZM21 28L28 35L40 22'],
-  ['Speed Demon','Beat every campaign target time.','M34 9L15 33H28L25 51L46 24H32Z'],
-  ['Perfectionist','Earn all 60 campaign stars.','M30 9L36 23L51 25L40 35L43 50L30 42L17 50L20 35L9 25L24 23Z'],
+  ['Speed Demon','Beat all targets in Chapters I and II.','M34 9L15 33H28L25 51L46 24H32Z'],
+  ['Perfectionist','Earn 60 stars in Chapters I and II.','M30 9L36 23L51 25L40 35L43 50L30 42L17 50L20 35L9 25L24 23Z'],
   ['Dedicated Alchemist','Complete seven consecutive daily challenges.','M41 41A19 19 0 1 1 23 12Q16 37 41 41ZM39 11V25M32 18H46'],
   ['Master Alchemist','Unlock all seven other medallions.','M12 40L9 19L21 29L30 12L39 29L51 19L48 40ZM14 46H46']
 ];
+for(const [title,tip] of [...chapters.map(n=>[n,'Clear every board in this chapter.']),['Crown of Stars','Earn every campaign star.'],['Timekeeper','Win Against the Clock.'],['Grandmaster','Win a Master Challenge.']]){
+ badgeList.push([title,tip,badgeList[badgeList.length%8][2]])
+}
 function progress(){
   let cleared=0,coins=0,fast=0,longest=0,span=0,previous=-2;
   for(let i=0;i<DAILY;i++){
@@ -1598,10 +1658,15 @@ function progress(){
     span=d===previous+1?span+1:1;longest=Math.max(span,longest);previous=d
   }
   const starsWon=total();
-  const badges=[cleared>0,stats.glass||!!save.b[1],coins===60,stats.flawless,
-    fast===DAILY,starsWon===60,longest>=7];
+  const first=Array.from({length:20},(_,i)=>save.b[i]);
+  const originalCoins=first.reduce((n,b)=>n+(b?.c||0),0);
+  const originalFast=first.filter((b,i)=>b&&b.t<targets[i]).length;
+  const badges=[cleared>0,stats.glass||!!save.b[1],originalCoins===60,stats.flawless,
+    originalFast===20,originalCoins===60&&originalFast===20,longest>=7];
   badges.push(badges.every(Boolean));
-  return {cleared,coins,fast,longest,starsWon,badges}
+  for(let i=0;i<chapters.length;i++)badges.push(Array.from({length:10},(_,j)=>save.b[i*10+j]).every(Boolean));
+  badges.push(starsWon===maximum,Object.keys(save.times[1]).length>0,Object.keys(save.times[2]).length>0);
+  return {originalStars:first.reduce((n,b,i)=>n+stars(i),0),originalCoins,originalFast,cleared,coins,fast,longest,starsWon,badges}
 }
 function medal(i){
   return '<svg aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="currentColor"><circle cx="30" cy="30" r="27" stroke-dasharray="1 3" stroke-width="3"/><circle cx="30" cy="30" r="24"/><path d="'+badgeList[i][2]+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -1609,14 +1674,14 @@ function medal(i){
 function cabinet(){
   readDaily();
   const p=progress();
-  $('#collection').textContent=p.badges.filter(Boolean).length+' / 8 medallions';
+  $('#collection').textContent=p.badges.filter(Boolean).length+' / '+badgeList.length+' medallions';
   $('#medals').innerHTML=badgeList.map(([name,tip],i)=>{
-    const extra=['','',' · '+p.coins+'/60',' · '+(stats.flawless?5:stats.clean.length)+'/5',' · '+p.fast+'/20',' · '+p.starsWon+'/60',' · '+Math.min(7,p.longest)+'/7',''][i];
+    const extra=['','',' · '+p.originalCoins+'/60',' · '+(stats.flawless?5:stats.clean.length)+'/5',' · '+p.originalFast+'/20',' · '+p.originalStars+'/60',' · '+Math.min(7,p.longest)+'/7',''][i]||'';
     return '<li class="'+(p.badges[i]?'earned':'locked')+'">'+medal(i)+'<div><strong>'+name+'</strong><small>'+(p.badges[i]?'Earned':'Locked')+' · '+tip+extra+'</small></div></li>'
   }).join('');
   const time=Math.floor(stats.seconds);
   const grid=rows=>rows.map(([label,v])=>'<div><b>'+v+'</b><small>'+label+'</small></div>').join('');
-  $('#career').innerHTML=grid([['Levels',p.cleared+'/20'],['Coins',p.coins+'/60'],['Stars',p.starsWon+'/60'],['Best daily streak',p.longest+' days']]);
+  $('#career').innerHTML=grid([['Levels',p.cleared+'/'+DAILY],['Coins',p.coins+'/'+maximum],['Stars',p.starsWon+'/'+maximum],['Best daily streak',p.longest+' days']]);
   $('#runs').innerHTML=grid([['Active time',Math.floor(time/3600)+'h '+Math.floor(time/60)%60+'m '+time%60+'s'],['Attempts',stats.attempts],['Successful runs',stats.wins],['Coins picked up',stats.coins]]);
   $('#travel').innerHTML=grid(Object.keys(MAT).map(m=>[MAT[m].name,stats.distance[m].toFixed(1)+' tiles']));
   $('#storageWarning').hidden=!storageWarning;
@@ -1666,12 +1731,20 @@ function validateBackup({format,records:r}){
  for(const k of ['attempts','wins','coins'])check(int(m[k]));
  for(const k of Object.keys(MAT))check(num(m.distance[k]));
  for(const [i,key] of slots.entries()){
-   const g=r[key];if(g===null)continue;
+   if(i>=20&&i<DAILY&&!(key in r))r[key]=null;const g=r[key];if(g===null)continue;
    check(obj(g)&&num(g.time)&&(i===DAILY?int(g.day):g.day===null));
    const p=g.points;
    check(Array.isArray(p)&&p.length>=3&&p.length<=9000&&p.length%3===0&&p.every(num));
    for(let j=0;j<p.length;j+=3)check(p[j+1]<=COLS&&p[j+2]<=ROWS&&(!j||p[j]>=p[j-3]))
  }
+ check([0,1,2].includes(c.challenge??0));
+ if(c.times!==undefined){
+   check(Array.isArray(c.times)&&c.times.length===3);
+   for(const t of c.times)check(obj(t)&&Object.entries(t).every(([i,v])=>int(+i)&&+i<DAILY&&num(v)))
+ }
+ for(const [i,v] of Object.entries(c.extended??{}))check(int(+i)&&+i>=20&&+i<DAILY&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3);
+ c.extended=Object.fromEntries(Object.entries(c.b).filter(([k])=>+k>=20));
+ c.b=Object.fromEntries(Object.entries(c.b).filter(([k])=>+k<20));c.u=Math.min(c.u,20);
  return r
 }
 $('#restore').onclick=()=>$('#file').click();
@@ -1682,7 +1755,7 @@ $('#file').onchange=async e=>{
    if(file.size>16000000)throw Error();
    r=validateBackup(JSON.parse(await file.text()))
  }catch{return report('Invalid or unsupported backup. Nothing changed.')}
- if(mode!=='settings'||!confirm('Restore '+Object.keys(r[KEY].b).length+' cleared boards and '+Object.keys(r[dailyKey]).length+' daily results? This replaces shared campaign progress, settings, daily history, stats and ghosts.'))return;
+ if(mode!=='settings'||!confirm('Restore '+(Object.keys(r[KEY].b).length+Object.keys(r[KEY].extended).length)+' cleared boards and '+Object.keys(r[dailyKey]).length+' daily results? This replaces shared campaign progress, settings, daily history, stats and ghosts.'))return;
  const changed=[],old=new Map(),keys=[KEY,dailyKey,masteryKey,...slots];
  restoring=true;
  try{
@@ -1759,11 +1832,11 @@ function finishRun(before,record){
   const after=progress();
   const names=badgeList.filter((_,i)=>after.badges[i]&&!before.badges[i]).map(b=>b[0]);
   $('#earned').textContent=names.length?'Medallions earned · '+names.join(' · '):'';
-  const perfect=after.starsWon===60;
+  const perfect=after.starsWon===maximum;
   const show=li!==DAILY&&after.cleared===DAILY&&
-    (before.cleared<DAILY||before.starsWon<60&&perfect||li===DAILY-1);
+    (before.cleared<DAILY||before.starsWon<maximum&&perfect||li===DAILY-1);
   $('#honour').hidden=!show;
-  if(show)$('#honour').innerHTML=medal(perfect?5:7)+'<strong>'+(perfect?'Perfect campaign · 60 stars':'Campaign complete · 20 levels')+'</strong>'
+  if(show)$('#honour').innerHTML=medal(perfect?5:7)+'<strong>'+(perfect?'Perfect campaign · '+maximum+' stars':'Campaign complete · '+DAILY+' levels')+'</strong>'
 }
 
 function screenFor(id){
@@ -1774,9 +1847,9 @@ function screenFor(id){
   $('#app').inert=id!=='play';
   if(id==='home'){
     document.body.classList.remove('night');refreshSummary();
-    theme(save.u>10);chapter=save.u>10?1:0;
-    $('#total').textContent='★  '+total()+' / 60 stars   ·   '+Object.keys(save.b).length+' / 20 boards cleared';
-    $('#play').textContent=save.b[19]?'Replay The Foundry finale':save.u===1?'Begin the journey':'Play '+save.u+' · '+LEVELS[save.u-1].name
+    chapter=chapterOf(unlocked()-1);theme(chapter);
+    $('#total').textContent='★  '+total()+' / '+maximum+' stars   ·   '+Object.keys(save.b).length+' / '+DAILY+' boards cleared';
+    $('#play').textContent=(save.challenge?modes[save.challenge]+' · ':'')+(save.b[DAILY-1]?'Replay finale':unlocked()===1?'Begin the journey':'Play '+unlocked()+' · '+LEVELS[unlocked()-1].name)
   }
 }
 function clearInput(){
@@ -1797,12 +1870,13 @@ function resume(){
 }
 function settings(){
   returnTo=mode;screenFor('settings');
-  $('#input').value=save.input;$('#gain').value=save.gain;
+  $('#challenge').value=save.challenge;$('#input').value=save.input;$('#gain').value=save.gain;
   $('#percent').value=save.gain+'%';vibrationLabel()
 }
 function vibrationLabel(){$('#buzz').textContent='Vibration '+(save.vibrate===false?'off':'on')}
 $('#buzz').onclick=()=>{save.vibrate=save.vibrate===false;store();vibrationLabel();buzz(40)};
 $('#gain').oninput=e=>{save.gain=+e.target.value;$('#percent').value=save.gain+'%';store()};
+$('#challenge').onchange=e=>{save.challenge=+e.target.value;store()};
 $('#input').onchange=e=>{
   save.input=e.target.value;store();
   control=save.input==='manual'?'drag':oriSeen?'tilt':'drag';
@@ -1816,7 +1890,7 @@ $('#levels').onclick=openMenu;
 $('#quit').onclick=()=>li===DAILY?dailyLobby():openMenu();
 $('#help').onclick=()=>screenFor('guide');
 $('#closeGuide').onclick=$('#homeBtn').onclick=()=>screenFor('home');
-$('#play').onclick=()=>{enableTilt();lockPortrait();startLevel(save.u-1);audio()};
+$('#play').onclick=()=>{enableTilt();lockPortrait();startLevel(unlocked()-1);audio()};
 $('#bMenu').onclick=pause;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){pause();quiet()}
@@ -1847,7 +1921,7 @@ let resetArm=false;
 $('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Erase campaign, stats & ghosts? Tap again';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
   stats=freshStats();persistStats();
   try{for(let i=0;i<DAILY;i++){pending.delete(ghostPrefix+i);localStorage.removeItem(ghostPrefix+i)}}catch{storageWarning=true}
-  chapter=0;save.u=1;save.b={};store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
+  chapter=0;save.u=1;save.b={};save.extended={};save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
 
 stage.addEventListener('pointerdown',e=>{if(mode!='play')return;drag.on=true;drag.ox=drag.x=e.clientX;drag.oy=drag.y=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(drag.on){drag.x=e.clientX;drag.y=e.clientY}});
@@ -1868,11 +1942,18 @@ function frame(now){
   if(rot){clearInput();carry=0;wasRotated=true}
   else if(mode==='play'){
     if(wasRotated&&raw){neutral={...raw};wasRotated=false;grace=.45}
+    if(challenge&&running&&timer+elapsed>=targets[li]){
+      stats.seconds+=targets[li]-timer;timer=targets[li];running=false;
+      fail('timeout');trackRun();hud();requestAnimationFrame(frame);return
+    }
     readInput();
     if(grace>0){grace-=elapsed;tilt.x=tilt.y=0}
     carry+=Math.min(elapsed,.25);
     while(carry>=1/120&&mode==='play'){measureStep();carry-=1/120}
-    if(running){timer+=elapsed;stats.seconds+=elapsed}
+    if(running){
+      const delta=challenge?Math.min(elapsed,targets[li]-timer):elapsed;
+      timer+=delta;stats.seconds+=delta
+    }
     trackRun();
     hud()
   }else if(mode==='pause'||mode==='settings'||mode==='home'||mode==='menu'||mode==='guide'||mode==='cabinet'||mode==='done'){

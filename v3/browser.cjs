@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
       await page.reload();
       assert.match(await page.innerText('#play'),/11/);
       await page.click('#play');
-      for (const i of fallback ? [10] : Array.from({length:20},(_,n)=>n)) {
+      for (const i of fallback ? [10] : Array.from({length:50},(_,n)=>n)) {
         const result = await page.evaluate(async i => {
           __tm.startLevel(i);
           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -49,7 +49,7 @@ const assert = require('node:assert/strict');
       await page.evaluate(i=>{
         __tm.startLevel(i);
         Object.assign(__tm.ball,__tm.L.goal)
-      },fallback?10:19);
+      },fallback?10:49);
       await page.waitForSelector('#win.on');
       assert.deepEqual(errors,[]);
       console.log(await page.innerText('#viewMode'),await page.innerText('#wT'));

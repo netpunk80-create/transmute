@@ -69,7 +69,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    g.strokeStyle=color;g.lineWidth=width;g.beginPath();
    for(const [x,y] of p)g.lineTo(x,y);g.stroke()
  }
- const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:oak,color:night?0xb9d7ff:forge?0xd6ada6:0xffffff}),6,8,0);
+ const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:oak,color:night?0xb9d7ff:[0xffffff,0xd6ada6,0x87cfe4,0xffcb82,0xc7a1ed][Math.floor(level/10)]}),6,8,0);
  floor.castShadow=false;
  const gates=[],coins=[],switches=[],magnets=[],timed=[],rotors=[];
  // Coalesce adjacent wall cells without changing the playable footprint.
