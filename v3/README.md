@@ -1,4 +1,4 @@
-# Transmute 3.5
+# Transmute 3.5.1
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 
@@ -35,3 +35,9 @@ Open Trophy cabinet from Home for eight medallions, campaign totals and the long
 Enable **Race my personal best** in Settings to see your fastest recorded route. Playback defaults to off. New personal bests record locally even with playback off. Earlier times have no route. Each campaign board has its own recording and the daily challenge uses one rotating slot.
 
 Run `node mastery-test.cjs` with Playwright and Chromium to check returning saves, medals, completion awards, retries, counters and ghost playback across reloads.
+
+## Saved progress
+
+In Settings, choose Save backup to download a JSON file. Restore backup previews campaign and daily counts before replacing this browser's shared campaign, settings, daily results, statistics and recordings. Restore reloads the game. Backups exclude unfinished runs and Classic. Keep the file until you verify the restored results.
+
+Run node backup-test.cjs with Playwright to check blocked writes, invalid backups, rollback and recovery.
