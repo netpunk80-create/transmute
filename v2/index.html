@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute</title>
+<title>Transmute 2.1 · The Foundry</title>
 <meta name="claude:search" content="Transmute is a tilt-controlled marble puzzle game for phones set on an alchemist's wooden workbench. Tilt the device to roll a ball through ten mazes and roll over pads that turn it into steel, glass, cork or a burning ember, each with its own powers and weaknesses: glass crosses cracked boards but shatters, cork floats, embers burn wooden gates, steel presses plates and is pulled by magnets. Collect coins and beat best times.">
 <style>
 :root{color-scheme:dark;--bg:#1d3327;--bg2:#13231a;--ink:#f3ead8;--mut:#c3d2c6;--brass:#e0b04a;--wal:#3a2414;--wal2:#4a2e19}
@@ -88,6 +88,13 @@ input{accent-color:#e6b968;max-width:48%}
 #win.on #awards{animation:rise .55s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ .chapters{display:flex;gap:8px;margin:18px 0 10px}
+.chapters button{flex:1;padding:6px}
+.chapters [aria-pressed=true]{background:#f8cd88;color:#321a12}
+body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at 50% 35%,#713b27,#301d21 60%,#140f17)}
+.forge .panel,.forge button:not(.pri):not([aria-pressed=true]){background:#382029}
+.forge .lv:not(:disabled){background:linear-gradient(125deg,#773e2c,#47252a)}
+.forge .frame{border-color:#ffb471;box-shadow:0 0 28px #fb812633,inset 0 0 0 3px #412127,inset 0 0 0 4px #dd8656}
 </style>
 </head>
 <body>
@@ -120,7 +127,7 @@ input{accent-color:#e6b968;max-width:48%}
 </g></svg>
 <h1>Transmute</h1><div class="etch">✦ &nbsp; The Alchemist’s Labyrinth &nbsp; ✦</div>
 <button class="pri" id="play">Play</button>
-<div class="row"><button id="levels">Levels</button><button id="help">How to play</button><button id="prefs">Settings</button></div><p id="total"></p>
+<div class="row"><button id="levels">Chapters</button><button id="help">How to play</button><button id="prefs">Settings</button></div><p id="total"></p>
 </main></div>
 <div class="ov" id="settings"><div class="panel"><h2>Settings</h2>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -142,7 +149,9 @@ input{accent-color:#e6b968;max-width:48%}
 <p>Earn a star for clearing a board, collecting all coins, and beating the target time. You can earn them on separate runs.</p>
 <p>Use arrows or WASD to move, R to restart and Esc to pause.</p>
 <button class="pri" id="closeGuide">Back</button></div></div>
-<div class="ov" id="menu"><div class="panel"><button id="homeBtn" style="float:right">Home</button><h2>Levels</h2>
+<div class="ov" id="menu"><div class="panel"><button id="homeBtn" style="float:right">Home</button><h2>Chapters</h2>
+<div class="chapters"><button id="workshop">I · The Workshop</button><button id="foundry">II · The Foundry</button></div>
+<p class="note" id="chapterInfo"></p>
   <div class="levels" id="lvls"></div>
   <div class="row"><button class="link" id="bReset">Reset progress</button></div>
 </div></div>
@@ -338,7 +347,177 @@ const LEVELS=[
   'xxxx###.####',
   '...O.....O..',
   '.O...~~~..*.',
-  '....O~~~...G']}
+  '....O~~~...G']},
+ {name:"Reignition",tip:"Burn either passage. The glass workshop holds a bonus coin.",map:[
+  'S....#....*.',
+  '..e..#..g...',
+  '.....#......',
+  '##W#####WW##',
+  '.....#......',
+  '..O..W..O...',
+  '.....#......',
+  '.*...#..xxxx',
+  '.....#..x..*',
+  '.....#..x...',
+  '##W#####WW##',
+  '.....O......',
+  '.O......O...',
+  '............',
+  '...##..##...',
+  '.....G......']},
+ {name:"The Mill",tip:"Let the rotating arms sweep past, then slip behind them.",map:[
+  'S.......#..*',
+  '........W...',
+  '....R...#...',
+  '........#...',
+  '..##...##...',
+  '............',
+  '##..O....e..',
+  '.*..####W###',
+  '....#.......',
+  '..O.#.......',
+  '....#..R....',
+  '....W.......',
+  '#W###.......',
+  '........##..',
+  '..*..O......',
+  '...........G']},
+ {name:"Magnetic North",tip:"Red rings pull steel. Cross during the quiet phase and find the plate.",map:[
+  'S....#....*.',
+  '..M..#......',
+  '.....#.M.P..',
+  '.....#......',
+  '............',
+  '.M......M...',
+  '#####D######',
+  '............',
+  '...M..#...*.',
+  '......#.....',
+  '..#####..M..',
+  '......#.....',
+  '..O...#.....',
+  '....M.......',
+  '.*......O...',
+  '.....G......']},
+ {name:"The Reservoir",tip:"Cork drifts with the arrows. Steer into the current to stay on course.",map:[
+  'S......#...*',
+  '..c....#....',
+  '.......#....',
+  '~~~>>>~#....',
+  '~~~>>>~####~',
+  '~~~>>>~~~~~~',
+  '##~~~##~~~<<',
+  '.*...##~~~<<',
+  '.....##~~~<<',
+  '.###........',
+  '...###..####',
+  '~~~<<<~~~~~~',
+  '~~~<<<~~~~~*',
+  '............',
+  '...O....O...',
+  '.G..........']},
+ {name:"Tempered Glass",tip:"Brake before turns. A red rim warns of a hard impact.",map:[
+  'S....#....*.',
+  '.g...#......',
+  '.....#..##..',
+  'xxxxxx..##..',
+  '............',
+  '..O..O....O.',
+  '#######xx###',
+  '.*...#......',
+  '.....#....O.',
+  '............',
+  '..O...###...',
+  '##xx#####..*',
+  '.....#..####',
+  '............',
+  '.O....O.....',
+  '.........G..']},
+ {name:"The Clockwork",tip:"Cross when the bars retract. The dial counts down to the next change.",map:[
+  'S......#...*',
+  '.......#....',
+  '..O....#....',
+  '###T#####T##',
+  '............',
+  '.....O......',
+  '.*......O...',
+  '#########T##',
+  '....#.......',
+  '............',
+  '....#..O....',
+  '##T######...',
+  '....#...#...',
+  '............',
+  '..O...*.#...',
+  '.........G..']},
+ {name:"Undertow",tip:"Use the side basins to line up a crossing. Follow the arrows for speed.",map:[
+  'S.c.#......*',
+  '....#.......',
+  '~~>>>~~~##~~',
+  '~~>>>~~~##~~',
+  '~~~~~~~v~~<<',
+  '######~v~###',
+  '.*...#~v~#..',
+  '.~~~<#~v~#..',
+  '.~~~<<~~~~~~',
+  '###~^~###~~~',
+  '..#~^~#..~~~',
+  '..#~^~#.*~~~',
+  '..~~~~>>>~~~',
+  '..#######~~~',
+  '..O......~~~',
+  '.........G..']},
+ {name:"The Crucible",tip:"Burn through, return to steel for the plate, then float to the glassworks.",map:[
+  'S.e.W......*',
+  '....#....O..',
+  '....#.s..P..',
+  '.*..#.......',
+  '##W##...M...',
+  '....W.......',
+  '#####D######',
+  '~~~>>c~~~~~~',
+  '~~~>>>~~~~~~',
+  '............',
+  '..O.....#...',
+  '.g....O.#.*.',
+  'xxxxxxxxxxxx',
+  '............',
+  '...O...O....',
+  '.........G..']},
+ {name:"Furnace II",tip:"Open the iron shortcut with steel or take the glass route. Ember connects both wings.",map:[
+  'S.e.W..#...*',
+  '....#..#P...',
+  '....#..#..O.',
+  '##W##..#....',
+  '......s.....',
+  '....#..#....',
+  '.g..##D#####',
+  '....#.......',
+  'xxxx#...O...',
+  '....#....e..',
+  '.*..W.......',
+  '..O.#.###W##',
+  '....#...#...',
+  '............',
+  '...##.O...*.',
+  '...G........']},
+ {name:"The Philosopher’s Stone",tip:"Light the forge, press the plate and ride the stream. Watch the final gate.",map:[
+  'S.e....#...*',
+  '.......#....',
+  '##W#####..M.',
+  '.....#......',
+  '......s..P..',
+  '.M...#......',
+  '.....#......',
+  '#######D####',
+  '~~~>>>~c~~~~',
+  '~~~>>>~~~~~*',
+  '..g.........',
+  'xxxx########',
+  '....#.......',
+  '....T....R..',
+  '.*..#..O....',
+  '....#...G...']}
 ];
 const COLS=12,ROWS=16,BR=.3,HR=.4,KEY='transmute.v1';
 const MAT={
@@ -356,6 +535,7 @@ const fmt=t=>{t=Math.round(t*10)/10;const m=Math.floor(t/60),s=t-m*60;return m+'
 const buzz=p=>{try{save.vibrate!==false&&navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let save={gain:100,input:"auto",u:1,b:{},m:false};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.b)save=Object.assign(save,s)}catch(e){}
+if(save.b[9])save.u=Math.max(11,save.u);
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 
 let cs=30,dpr=1,bg=null,L=null,li=0,mode='home',ball={},timer=0,running=false,anim=0,got=0,seed=1,failKind='';
@@ -364,17 +544,23 @@ const tilt={x:0,y:0},drag={on:false,ox:0,oy:0,x:0,y:0},keys={},parts=[];
 const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 function parse(i){
-  const o={t:[],holes:[],coins:[],pads:[],plates:[],mags:[],water:[],s:null,goal:null,open:false};
+  const o={age:0,rotors:[],gates:[],flows:[],t:[],holes:[],coins:[],pads:[],plates:[],mags:[],water:[],s:null,goal:null,open:false};
   LEVELS[i].map.forEach((row,r)=>{o.t[r]=[];[...row].forEach((ch,c)=>{
     const p={x:c+.5,y:r+.5};
     o.t[r][c]='#WMD~x'.includes(ch)?ch:'.';
+    if(ch==='R')o.rotors.push(p);
+    if(ch==='T')o.gates.push({...p,closed:true});
+    if('><^v'.includes(ch)){
+      o.flows.push({...p,angle:'>v<^'.indexOf(ch)*Math.PI/2});
+      o.t[r][c]='~';o.water.push(p)
+    }
     if(ch=='O')o.holes.push(p);if(ch=='*')o.coins.push(p);if(ch=='S')o.s=p;if(ch=='G')o.goal=p;
     if(ch=='P')o.plates.push(p);if(ch=='M')o.mags.push(p);if(ch=='~')o.water.push(p);
     if(PAD[ch])o.pads.push({...p,m:PAD[ch]})})});
   return o}
 const COINS=LEVELS.map((l,i)=>parse(i).coins.length);
 const tile=(r,c)=>r<0||c<0||r>=ROWS||c>=COLS?'#':L.t[r][c];
-const solid=(r,c)=>{const t=tile(r,c);return t=='#'||t=='W'||t=='M'||(t=='D'&&!L.open)};
+const solid=(r,c)=>{const t=tile(r,c);return L.gates.some(g=>g.closed&&g.x===c+.5&&g.y===r+.5)||t=='#'||t=='W'||t=='M'||(t=='D'&&!L.open)};
 
 /* ---------- sound ---------- */
 let ac=null,master=null,nb=null,rollG=null,rollF=null;
@@ -427,7 +613,8 @@ function buildBg(){
   const g=bg.getContext('2d');g.scale(dpr,dpr);
   const W=cs*COLS,H=cs*ROWS;
   let gr=g.createLinearGradient(0,0,W,H);
-  gr.addColorStop(0,'#e4b77d');gr.addColorStop(.5,'#d8a367');gr.addColorStop(1,'#c88f55');
+  const wood=li>=10?['#f7bd84','#dc9567','#ba6946']:['#e4b77d','#d8a367','#c88f55'];
+  wood.forEach((color,i)=>gr.addColorStop(i/2,color));
   g.fillStyle=gr;g.fillRect(0,0,W,H);
   seed=li*977+13;
   const grain=(n,col)=>{for(let i=0;i<n;i++){const y0=rnd()*H,a=rnd()*.12+.04,amp=rnd()*cs*.17,fq=rnd()*3+1,ph=rnd()*6;
@@ -474,7 +661,7 @@ function buildBg(){
       g.strokeStyle='rgba(255,244,210,.8)';g.lineWidth=cs*.03;g.beginPath();g.arc(x,y,r+cs*.08,1.1*Math.PI,1.6*Math.PI);g.stroke()}};
   L.holes.forEach(p=>hole(p));hole(L.goal,true);
   // solid blocks: shadows first, then faces
-  const cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(solid(r,c))cells.push([r,c,L.t[r][c]]);
+  const cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(L.t[r][c]!=='.'&&solid(r,c))cells.push([r,c,L.t[r][c]]);
   g.save();g.shadowColor='rgba(40,18,4,.6)';g.shadowBlur=cs*.25;g.shadowOffsetX=cs*.08;g.shadowOffsetY=cs*.13;
   g.fillStyle='#7a4422';cells.forEach(([r,c])=>g.fillRect(c*cs,r*cs,cs,cs));g.restore();
   gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#94582c');gr.addColorStop(1,'#7a4422');
@@ -553,6 +740,7 @@ function draw(t){
     ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
   }
   if(ball.mat==='steel')for(const p of L.mags){
+    if(!field(p)){halo(p,.49,'#b1fff4');continue}
     ctx.setLineDash([.14,.12]);ctx.lineDashOffset=-t*.28;
     halo(p,.77,'#981f2388');halo(p,1.05,'#981f2355');ctx.setLineDash([])
   }
@@ -561,6 +749,35 @@ function draw(t){
   ctx.shadowColor='#ffd05d';ctx.shadowBlur=cs*.28;
   halo(L.goal,.46,'#fff1a1',.07);
   ctx.setLineDash([.08,.19]);ctx.lineDashOffset=t*.25;halo(L.goal,.56,'#fff5bd',.065);
+  ctx.restore();
+  ctx.save();ctx.scale(cs,cs);
+  for(const p of L.flows){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+    ctx.translate((L.age*1.6%1-.5)*.32,0);
+    ctx.strokeStyle='#c2fcff';ctx.lineWidth=.075;ctx.beginPath();
+    ctx.moveTo(-.12,-.19);ctx.lineTo(.1,0);ctx.lineTo(-.12,.19);ctx.stroke();ctx.restore()
+  }
+  for(const g of L.gates){
+    ctx.save();ctx.translate(g.x,g.y);
+    ctx.fillStyle=g.closed?'#382423':'#104a4480';ctx.fillRect(-.5,-.5,1,1);
+    ctx.fillStyle=g.closed?'#f29b54':'#88fae3';
+    for(const x of [-.38,0,.38])ctx.fillRect(x-.06,-.5,.12,g.closed?1:.14);
+    ctx.beginPath();ctx.arc(0,0,.31,0,7);ctx.fillStyle='#211a18';ctx.fill();
+    ctx.lineWidth=.09;ctx.strokeStyle=g.closed?'#ff9b51':'#80ffe0';ctx.beginPath();
+    const phase=L.age%5;
+    ctx.arc(0,0,.25,-Math.PI/2,-Math.PI/2+Math.PI*2*(phase<2?1-phase/2:(5-phase)/3));ctx.stroke();ctx.restore()
+  }
+  for(const p of L.rotors){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(L.age*.72);
+    ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-1.35,0);ctx.lineTo(1.35,0);
+    ctx.strokeStyle='#442121';ctx.lineWidth=.33;ctx.stroke();
+    ctx.strokeStyle='#ffaa51';ctx.lineWidth=.2;ctx.stroke();
+    for(const x of [-1.3,0,1.3]){
+      ctx.beginPath();ctx.arc(x,0,x ? .105 : .24,0,7);ctx.fillStyle='#371d18';ctx.fill();
+      ctx.strokeStyle='#ffdf95';ctx.lineWidth=.055;ctx.stroke()
+    }
+    ctx.restore()
+  }
   ctx.restore();
   const gp=L.goal;
   ctx.fillStyle=`rgba(255,214,120,${.14+.1*Math.sin(t*3)})`;ctx.beginPath();ctx.arc(gp.x*cs,gp.y*cs,(HR+.24)*cs,0,7);ctx.fill();
@@ -615,11 +832,39 @@ function collide(){
       if(-vn>1.2&&ball.cool<=0){sfx.hit(ball.mat,-vn);ball.cool=.06}
       if(-vn>2.5)buzz(Math.min(40,Math.round(-vn*4)))}}}
 
+// Only simulation time advances the machinery. Gates wait for clearance.
+function field(m){
+  return li!==12&&li!==19 || (L.age+(Math.floor(m.x)%2)*3)%6<3
+}
+function machinery(dt){
+  L.age+=dt;
+  for(const g of L.gates){
+    const clear=Math.abs(ball.x-g.x)>.5+BR || Math.abs(ball.y-g.y)>.5+BR;
+    g.closed=L.age%5<2 && (g.closed||clear)
+  }
+  if(ball.mat==='cork')for(const p of L.flows){
+    if(Math.abs(ball.x-p.x)<.5&&Math.abs(ball.y-p.y)<.5){
+      ball.vx+=Math.cos(p.angle)*4*dt;ball.vy+=Math.sin(p.angle)*4*dt
+    }
+  }
+  // Closest point on each turning arm, with tangential velocity at contact.
+  for(const p of L.rotors){
+    const a=L.age*.72,x=Math.cos(a),y=Math.sin(a);
+    const dx=ball.x-p.x,dy=ball.y-p.y,u=clamp(dx*x+dy*y,-1.35,1.35);
+    const rx=dx-u*x,ry=dy-u*y,d=Math.hypot(rx,ry);
+    if(d>=BR+.15)continue;
+    const nx=d?rx/d:-y,ny=d?ry/d:x;
+    ball.x+=nx*(BR+.15-d);ball.y+=ny*(BR+.15-d);
+    const v=(ball.vx+.72*u*y)*nx+(ball.vy-.72*u*x)*ny;
+    if(v<0){ball.vx-=1.25*v*nx;ball.vy-=1.25*v*ny}
+  }
+}
 function step(dt){
+  machinery(dt);
   const M=MAT[ball.mat];
   ball.cool-=dt;
   ball.vx+=tilt.x*M.acc*dt;ball.vy+=tilt.y*M.acc*dt;
-  if(ball.mat=='steel')for(const m of L.mags){const dx=m.x-ball.x,dy=m.y-ball.y,d=Math.hypot(dx,dy);
+  if(ball.mat=='steel')for(const m of L.mags){if(!field(m))continue;const dx=m.x-ball.x,dy=m.y-ball.y,d=Math.hypot(dx,dy);
     if(d<3.5&&d>.01){const f=Math.min(18,16/(d*d+.3));ball.vx+=dx/d*f*dt;ball.vy+=dy/d*f*dt}}
   const f=Math.exp(-M.fr*dt);ball.vx*=f;ball.vy*=f;
   let sp=Math.hypot(ball.vx,ball.vy);
@@ -662,7 +907,7 @@ function animFail(dt){
 
 /* ---------- flow ---------- */
 function hud(){
-  $('#hLvl').textContent='Level '+(li+1);
+  $('#hLvl').textContent=li<10?'Level '+(li+1):'Forge '+(li+1);
   $('#hTime').textContent=fmt(timer);
   $('#hCoin').textContent=got+'/'+L.coins.length;
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
@@ -670,7 +915,7 @@ function hud(){
 function startLevel(i,retry){
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
-  li=i;L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
+  li=i;chapter=li>=10?1:0;theme(chapter);L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
   timer=0;running=false;got=0;mode='play';parts.length=0;buildBg();hud();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
   if(!retry)toast(LEVELS[i].tip,li===0?3000:6500);
@@ -685,16 +930,28 @@ function showWin(){
   $('#awards').textContent=rating(li);
   $('#wT').textContent=last?'All levels cleared':'Level '+(li+1)+' cleared';
   $('#wSub').textContent=rec?(b?'New best time.':'First clear. Now beat that time.'):'Best stays at '+fmt(save.b[li].t)+'.';
-  $('#wSub').textContent+=' Target '+fmt(targets[li])+' · '+total()+'/30 stars';
+  $('#wSub').textContent+=' Target '+fmt(targets[li])+' · '+total()+'/60 stars';
   $('#wTime').textContent=fmt(timer);
   $('#wCoin').textContent=got+'/'+L.coins.length;
   $('#wBest').textContent=fmt(save.b[li].t);
+  $('#bNext').textContent=li===9?'Enter The Foundry':'Next level';
+  if(li===9)$('#wT').textContent='The Workshop complete';
+  if(last)$('#wT').textContent='The Philosopher’s Stone recovered';
   $('#bNext').hidden=last;
   $('#win').classList.add('on');
   setTimeout(()=>($('#bNext').hidden?$('#bAgain'):$('#bNext')).focus(),50)}
 
+let chapter=save.u>10?1:0;
+function theme(foundry){document.body.classList.toggle('forge',!!foundry)}
+$('#workshop').onclick=()=>{chapter=0;renderMenu()};
+$('#foundry').onclick=()=>{chapter=1;renderMenu()};
 function renderMenu(){
-  $('#lvls').innerHTML=LEVELS.map((l,i)=>{const b=save.b[i],lock=i>=save.u;
+  theme(chapter);
+  $('#workshop').setAttribute('aria-pressed',String(!chapter));
+  $('#foundry').setAttribute('aria-pressed',String(!!chapter));
+  const earned=Array.from({length:10},(_,i)=>stars(i+chapter*10)).reduce((a,b)=>a+b);
+  $('#chapterInfo').textContent=chapter&&save.u<11?'Clear Level 10 to unlock The Foundry.':(chapter?'Levels 11–20':'Levels 1–10')+' · ★ '+earned+' / 30';
+  $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const b=save.b[i],lock=i>=save.u;
     return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${l.name}</span><small>${lock?'Locked':b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${b?rating(i):""}</span></button>`}).join('')}
 
 function openMenu(){screenFor('menu');renderMenu();$('#win').classList.remove('on');$('#menu').classList.add('on')}
@@ -728,7 +985,7 @@ function setSound(){$('#bSnd').textContent=save.m?'Sound off':'Sound on';$('#bSn
 
 $('#lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||b.disabled)return;enableTilt();audio();lockPortrait();startLevel(+b.dataset.i)});
 
-const targets=[25,32,26,35,32,45,45,55,60,75];
+const targets=[25,32,26,35,32,45,45,55,60,75,40,45,50,45,55,55,55,65,60,75];
 const stars=i=>{
   const b=save.b[i];
   return b?1+Number(b.c===COINS[i])+Number(b.t<targets[i]):0
@@ -767,8 +1024,9 @@ function screenFor(id){
   document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));
   $('#app').inert=id!=='play';
   if(id==='home'){
-    $('#total').textContent='★  '+total()+' / 30 stars   ·   '+Object.keys(save.b).length+' / 10 boards cleared';
-    $('#play').textContent=save.u===1?'Begin the journey':'Play '+save.u+' · '+LEVELS[save.u-1].name
+    theme(save.u>10);chapter=save.u>10?1:0;
+    $('#total').textContent='★  '+total()+' / 60 stars   ·   '+Object.keys(save.b).length+' / 20 boards cleared';
+    $('#play').textContent=save.b[19]?'Replay The Foundry finale':save.u===1?'Begin the journey':'Play '+save.u+' · '+LEVELS[save.u-1].name
   }
 }
 function clearInput(){
@@ -828,7 +1086,7 @@ $('#bAgain').onclick=()=>startLevel(li,true);
 $('#bLv').onclick=openMenu;
 let resetArm=false;
 $('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Tap again to erase all progress';setTimeout(()=>{resetArm=false;e.target.textContent='Reset progress'},3000);return}
-  save.u=1;save.b={};store();resetArm=false;e.target.textContent='Reset progress';renderMenu();toast('Progress erased.')};
+  chapter=0;save.u=1;save.b={};store();resetArm=false;e.target.textContent='Reset progress';renderMenu();toast('Progress erased.')};
 
 stage.addEventListener('pointerdown',e=>{if(mode!='play')return;drag.on=true;drag.ox=drag.x=e.clientX;drag.oy=drag.y=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(drag.on){drag.x=e.clientX;drag.y=e.clientY}});
