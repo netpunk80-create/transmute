@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 4.5 · The Alchemist’s Labyrinth</title>
+<title>Transmute 4.6 · The Alchemist’s Labyrinth</title>
 <meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:title" content="Transmute · The Alchemist’s Labyrinth">
 <meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
@@ -242,7 +242,7 @@ body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{b
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 4.5</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 4.6</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -1964,7 +1964,7 @@ function startLevel(i,retry){
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
   beginRun();
-  if(!retry)toast((challenge?modes[challenge]+' · '+fmt(targets[i])+' · ':'')+boardTip(),li===0?3000:6500);
+  if(!retry)toast((i===DAILY?'':challenge?modes[challenge]+' · '+fmt(targets[i])+' · ':'Star under '+fmt(targets[i])+' · ')+boardTip(),li===0?3000:6500);
   else if(!$('#toast').classList.contains('on'))hint()}
 
 let scoreFrame=0;
@@ -2005,8 +2005,12 @@ function showWin(){
   const last=li==DAILY-1;
   celebrate(stars(li));
   $('#wT').textContent=last?'All levels cleared':'Level '+(li+1)+' cleared';
-  $('#wSub').textContent=rec?(b?'New best time.':'First clear. Now beat that time.'):'Best stays at '+fmt(records[li].t)+'.';
+  $('#wSub').textContent=rec?(b?'New best time.':'First clear.'):'Best stays at '+fmt(records[li].t)+'.';
   $('#wSub').textContent+=(challenge?' '+modes[challenge]+' best '+fmt(times[challenge][li])+' · ':' ')+'Target '+fmt(targets[li])+' · '+total()+'/'+maximum+' stars';
+  const bestNow=combined(li),goals=[];
+  if(hardRun?!(save.hardStars[li]&2):bestNow.c<COINS[li])goals.push('collect all three coins in one run');
+  if(hardRun?!(save.hardStars[li]&4):!hasTimeStar(li,bestNow))goals.push('finish under '+fmt(targets[li]));
+  $('#wSub').textContent+=goals.length?'. To earn '+(hardRun?'Hardcore ':'')+'stars, '+goals.join(' and ')+(goals.length===2?' (separate runs count).':'.'):' · '+(hardRun?'Hardcore ':'')+'All three stars earned.'
   $('#wTime').textContent=fmt(timer);
   $('#wCoin').textContent=got+'/'+L.coins.length;
   $('#wBest').textContent=fmt(records[li].t);
@@ -2125,9 +2129,16 @@ document.addEventListener('keydown',()=>{if(!ac){audio();score()}});
 $('#lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||b.disabled)return;enableTilt();lockPortrait();startLevel(+b.dataset.i);audio()});
 
 const targets=[25,32,26,35,32,45,45,55,60,75,40,45,50,45,55,55,55,65,60,75,...LEVELS.slice(20).map(l=>l.target)];
+const adjustedTargets={9:60,19:55,39:56,43:57,49:62};
+// Snapshot pre-4.6 time stars once, including imported 4.5 saves.
+if(!Array.isArray(save.legacySpeed)){
+  save.legacySpeed=Object.keys(adjustedTargets).map(Number).filter(i=>combined(i)?.t<targets[i])
+}
+Object.assign(targets,adjustedTargets);
+const hasTimeStar=(i,b)=>b.t<targets[i]||(i!==DAILY&&save.legacySpeed.includes(i));
 const stars=i=>{
   const b=i===DAILY?historyDaily[LEVELS[i].day]:combined(i);
-  return b?1+Number(b.c===COINS[i])+Number(b.t<targets[i]):0
+  return b?1+Number(b.c===COINS[i])+Number(hasTimeStar(i,b)):0
 };
 const total=()=>LEVELS.slice(0,DAILY).reduce((sum,_,i)=>sum+stars(i),0);
 // Migrate the furthest playable level once, before applying the new gates.
@@ -2281,7 +2292,7 @@ function progress(){
   let cleared=0,coins=0,fast=0,longest=0,span=0,previous=-2;
   for(let i=0;i<DAILY;i++){
     const best=combined(i);if(!best)continue;
-    cleared++;coins+=best.c;if(best.t<targets[i])fast++
+    cleared++;coins+=best.c;if(hasTimeStar(i,best))fast++
   }
   for(const d of Object.keys(historyDaily).map(Number).sort((a,b)=>a-b)){
     span=d===previous+1?span+1:1;longest=Math.max(span,longest);previous=d
@@ -2289,7 +2300,7 @@ function progress(){
   const starsWon=total();
   const first=Array.from({length:20},(_,i)=>combined(i));
   const originalCoins=first.reduce((n,b)=>n+(b?.c||0),0);
-  const originalFast=first.filter((b,i)=>b&&b.t<targets[i]).length;
+  const originalFast=first.filter((b,i)=>b&&hasTimeStar(i,b)).length;
   const badges=[cleared>0,stats.glass||!!save.b[1],originalCoins===60,stats.flawless,
     originalFast===20,originalCoins===60&&originalFast===20,longest>=7];
   badges.push(badges.every(Boolean));
@@ -2373,6 +2384,7 @@ function validateBackup({format,records:r}){
  check(c.finish===undefined||int(c.finish)&&c.finish<finishes.length);
  check(c.hardcore===undefined||typeof c.hardcore==='boolean');
  if(c.hardStars!==undefined)check(obj(c.hardStars)&&Object.entries(c.hardStars).every(([k,v])=>int(+k)&&String(+k)===k&&+k<DAILY&&int(v)&&v<=7));
+ if(c.legacySpeed!==undefined)check(Array.isArray(c.legacySpeed)&&c.legacySpeed.length<=5&&c.legacySpeed.every(i=>int(i)&&Object.hasOwn(adjustedTargets,i)));
  check(c.original===undefined||typeof c.original==='boolean');
  check(c.archive===undefined||typeof c.archive==='boolean');
  if(c.refinedBest!==undefined){
@@ -2588,7 +2600,7 @@ let resetArm=false;
 $('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Erase campaign, stats & ghosts? Tap again';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
   stats=freshStats();persistStats();
   try{for(const k of slots)if(k!==ghostPrefix+'daily'){pending.delete(k);localStorage.removeItem(k)}}catch{storageWarning=true}
-  chapter=0;save.path=0;save.hardStars={};save.finish=0;save.u=1;save.b={};save.extended={};save.refinedBest={};save.refinedTimes=[{},{},{}];save.elementBest={};save.elementTimes=[{},{},{}];save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
+  chapter=0;save.legacySpeed=[];save.path=0;save.hardStars={};save.finish=0;save.u=1;save.b={};save.extended={};save.refinedBest={};save.refinedTimes=[{},{},{}];save.elementBest={};save.elementTimes=[{},{},{}];save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
 
 stage.addEventListener('pointerdown',e=>{if(mode!='play')return;drag.on=true;drag.ox=drag.x=e.clientX;drag.oy=drag.y=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(drag.on){drag.x=e.clientX;drag.y=e.clientY}});

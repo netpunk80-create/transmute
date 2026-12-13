@@ -1,9 +1,14 @@
 const document={querySelector:()=>({getContext:()=>{}})}
 const src=require('fs').readFileSync(require('path').join(__dirname,'index.html'),'utf8')
-eval(src.slice(src.indexOf('const LEVELS'),src.indexOf('/* ---------- sound'))+src.slice(src.indexOf('function burn'),src.indexOf('function fail('))+`
+eval(src.slice(src.indexOf('const LEVELS'),src.indexOf('/* ---------- sound'))+src.slice(src.indexOf('function burn'),src.indexOf('function fail('))+src.slice(src.indexOf('const targets='),src.indexOf('const total=()'))+`
 function fail(k){mode=k}
 const documentDummy=0,sfx=new Proxy({},{get:()=>()=>{}}),toast=()=>{},burst=()=>{},buildBg=()=>{};
 const assert=require('node:assert/strict');
+for(const [k,t] of Object.entries(adjustedTargets)){
+ const i=+k;
+ assert(!hasTimeStar(i,{t}));
+ assert(hasTimeStar(i,{t:t-.01}));
+}
 assert.equal(LEVELS.length,50);
 save.archive=true;li=49;L=parse(li);
 const device=L.elements;
@@ -57,6 +62,6 @@ for(const [i,path,variant] of [
  if(i===19)assert.equal(L.open,!mats.has('glass'));
  if(variant!=='direct'&&(i>20||variant==='coins')&&got!==3)process.exitCode=1;
  if(mode!=='win')process.exitCode=1
- if(variant&&(L.elements&&(!L.elements.open||L.elements.ice&&(i!==48||variant===true||variant==="ice"))||elapsed>=(LEVELS[li].target??75)))process.exitCode=1;
- console.log(i,mode,elapsed.toFixed(1),LEVELS[li].target,L.elements?.open,got,...mats,ball.x.toFixed(1),ball.y.toFixed(1))}
+ if((L.elements&&(!L.elements.open||L.elements.ice&&(i!==48||variant===true||variant==="ice"))||elapsed>=targets[li]))process.exitCode=1;
+ console.log(i,mode,elapsed.toFixed(1),targets[li],L.elements?.open,got,...mats,ball.x.toFixed(1),ball.y.toFixed(1))}
 `)

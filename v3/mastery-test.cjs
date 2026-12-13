@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const shot=name=>process.env.SHOTS?p.screenshot({path:'/tmp/'+name+'35.png'}):null;
   await p.goto('https://game.test/?debug');
   await p.evaluate(()=>{
-    localStorage['transmute.v1']=JSON.stringify({m:true,u:20,b:Object.fromEntries(Array.from({length:19},(_,i)=>[i,{t:15,c:3}]))});
+    localStorage['transmute.v1']=JSON.stringify({m:true,u:20,b:Object.fromEntries(Array.from({length:19},(_,i)=>[i,{t:i===9?70:15,c:3}]))});
     localStorage['transmute.daily.v1']=JSON.stringify(Object.fromEntries(Array.from({length:7},(_,i)=>[20100+i,{t:12,c:3}])))
   });
   await p.reload();await shot('home');await click('trophies');await shot('cabinet');

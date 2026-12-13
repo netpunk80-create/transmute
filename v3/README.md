@@ -1,4 +1,18 @@
-# Transmute 4.5
+# Transmute 4.6
+
+The main campaign uses tighter time-star targets on five boards. Adventure stays untimed. Against the Clock and Master Challenge use the same revised limits. The opening tip shows the target and the results screen identifies remaining star goals. All layouts share these limits.
+
+| Level | Previous seconds | New seconds | Refined three-coin simulation |
+| --- | ---: | ---: | ---: |
+| 10 | 75 | 60 | 37.5 |
+| 20 | 75 | 55 | 34.9 |
+| 40 | 71 | 56 | 41.0 |
+| 44 | 70 | 57 | 43.1 |
+| 50 | 93 | 62 | 39.6 |
+
+These are automated route times. Physical phone testing is still needed to evaluate tilt difficulty. The other 45 targets stay unchanged. Existing time stars remain credited on upgrade or restore, including for achievements and chapter progress. Hardcore keeps its existing separate star flags.
+
+## Transmute 4.5
 
 Refined is the new default. Levels 10, 20, 22, 29, 30, 34, 40, 44, 48 and 50 have new routes. Select Elements in Settings for the 4.4 boards or Original for the earlier layouts. Existing Original selections carry over. Stars and unlocks carry across sets. Each changed layout keeps separate best times and ghosts.
 
