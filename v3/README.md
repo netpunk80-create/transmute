@@ -1,4 +1,14 @@
-# Transmute 4.6
+# Transmute 4.7 · The Living Workshop
+
+Material changes, water wakes, pressure plates, float switches, ice, torches and fuses have new visual cues. Failed attempts show the cause during the existing retry animation. Physics, level layouts, targets and progression are unchanged.
+
+After clearing a chapter, opening the next one or reaching 30 stars, the results panel shows chapter totals and a preview of what comes next. Each chapter has a musical flourish.
+
+In Settings, **Reduce visual effects** suppresses decorative particles, simplifies animation and caps canvas pixel density. System reduced motion also suppresses decorative effects. Moving hazards, gate timing and fan activity remain visible.
+
+Run `node effects-test.cjs` with Playwright and CHROMIUM_PATH set to test transformations, chapter results, compact controls and the saved effects preference in both renderers.
+
+## Transmute 4.6
 
 The main campaign uses tighter time-star targets on five boards. Adventure stays untimed. Against the Clock and Master Challenge use the same revised limits. The opening tip shows the target and the results screen identifies remaining star goals. All layouts share these limits.
 

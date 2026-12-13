@@ -262,14 +262,15 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    if(renderer.domElement.width!==cv.width)renderer.setSize(cv.width,cv.height,false);
    for(const {i,j,group} of gates)group.visible=L.t[j][i]==='W'||(L.t[j][i]==='D'&&!L.open);
    coins.forEach((c,i)=>{c.visible=!L.coins[i].got;c.position.z=.032*Math.sin(3*t+i)});
-   switches.forEach(o=>o.position.z=L.open?.065:.16);
+   const travelPlate=L.press&&!L.press.buoy?Math.min(1,(L.age-L.press.start)/.16):1;
+   switches.forEach(o=>o.position.z=L.open?.16-.095*travelPlate:.16);
    timed.forEach((o,i)=>o.visible=L.gates[i].closed);
    rotors.forEach(o=>o.rotation.z=-L.age*.72);
    magnets.forEach((o,i)=>o.material=field(L.mags[i])?emberLight:mint);
    water.uniforms.t.value=t*.54;
    const floating=b.mat==='cork'&&b.onWater;
    const bob=floating ? .032*Math.sin(t*5):0;
-   marble.position.set(b.x,16-b.y+bob,.31*visualScale+bob);
+   marble.position.set(b.x,16-b.y+bob+(b.lift||0),.31*visualScale+bob);
    marble.scale.setScalar(visualScale*b.s*b.a);
    marble.visible=!b.hide;
    marble.material=materials[b.mat];
