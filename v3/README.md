@@ -1,4 +1,4 @@
-# Transmute 3.4
+# Transmute 3.4.1
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 
@@ -22,6 +22,8 @@ Run `node daily-test.cjs` to simulate all 512 three-coin routes. Run `node daily
 
 Music starts after a tap or keypress. Settings stores separate music and effects levels, master mute and vibration preferences in the campaign save. Default levels are 38% music and 82% effects. Master mute affects both audio channels and leaves vibration independently adjustable.
 
-The four original instrumental loops use synthesized voices, percussion and circular room reverb. They are generated without external samples. Run `python audio/compose.py` with NumPy, SciPy and FFmpeg to rebuild them. The browser loads the selected track on demand. Sound effects use the Web Audio API.
+The eight original instrumental loops use synthesized voices, percussion and circular room reverb. They are generated without external samples. Run `python audio/compose.py` with NumPy, SciPy and FFmpeg to rebuild them. The browser loads the selected track on demand. Sound effects use the Web Audio API.
 
-Run `node sound-test.cjs` with Playwright and Chromium to verify the decoded lengths, music and effects signals, mute, persistence and victory screen.
+Run `node sound-test.cjs` with Playwright and Chromium to verify the decoded lengths, victory ducking, crossfades, retry continuity, music and effects signals, mute, persistence and victory screen.
+
+Each chapter rotates three scores in sequence. Workshop, Sundial and Maple run 72, 80 and 64 seconds. Foundry, Anvil and Embers run 80, 72 and 90 seconds. The music drops to 12% of its normal gain at the goal and stays low on the results screen. Advancing crossfades to the next track once loaded. Retrying keeps the current track.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 3.4 · The Alchemist’s Labyrinth</title>
+<title>Transmute 3.4.1 · The Alchemist’s Labyrinth</title>
 <meta name="claude:search" content="Transmute is a tilt-controlled marble puzzle game for phones set on an alchemist's wooden workbench. Tilt the device to roll a ball through ten mazes and roll over pads that turn it into steel, glass, cork or a burning ember, each with its own powers and weaknesses: glass crosses cracked boards but shatters, cork floats, embers burn wooden gates, steel presses plates and is pulled by magnets. Collect coins and beat best times.">
 <style>
 :root{color-scheme:dark;--bg:#1d3327;--bg2:#13231a;--ink:#f3ead8;--mut:#c3d2c6;--brass:#e0b04a;--wal:#3a2414;--wal2:#4a2e19}
@@ -186,7 +186,7 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 3.4</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 3.4.1</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -660,7 +660,12 @@ const solid=(r,c)=>{const t=tile(r,c);return L.gates.some(g=>g.closed&&g.x===c+.
 /* ---------- sound ---------- */
 let ac=null,master=null,output=null,musicBus=null,nb=null,rollG=null,rollF=null;
 let playing=null,requested='',loading=null,room=null;
-const lengthSeconds={menu:30,workshop:24,foundry:80/3,daily:38.4};
+const lengthSeconds={menu:30,workshop:72,sundial:80,maple:64,foundry:80,anvil:72,embers:90,daily:38.4};
+const themes=[['workshop','sundial','maple'],['foundry','anvil','embers']];
+function scoreLevel(){
+  if(mode==='win'||mode==='done')return .12;
+  return mode==='pause'? .32:1
+}
 function mix(){
   if(!ac)return;
   const now=ac.currentTime;
@@ -671,15 +676,16 @@ function mix(){
 function scoreName(){
   if(mode==='daily')return 'daily';
   if(['home','menu','guide'].includes(mode)||mode==='settings'&&returnTo==='home')return 'menu';
-  return li===DAILY?'daily':li<10?'workshop':'foundry'
+  return li===DAILY?'daily':themes[li<10?0:1][(li%10)%3]
 }
 // Load only the selected score into a looping Web Audio buffer. Discard stale
 // fetches and fades when the player moves between screens in quick succession.
 async function score(){
   if(!ac)return;
   const name=scoreName();
-  if(playing?.name===name&&requested===name){
-    playing.gain.gain.setTargetAtTime(mode==='pause'? .32:1,ac.currentTime,.16);
+  if(playing?.name===name){
+    if(requested!==name){loading?.abort();loading=null;requested=name}
+    playing.gain.gain.setTargetAtTime(scoreLevel(),ac.currentTime,.1);
     return
   }
   if(save.m||!save.music||document.hidden||requested===name)return;
@@ -687,7 +693,7 @@ async function score(){
   const job=new AbortController();
   loading=job;requested=name;
   try{
-    const res=await fetch('audio/'+name+'.mp3',{signal:job.signal});
+    const res=await fetch('audio/'+name+'.mp3?v=341',{signal:job.signal});
     if(!res.ok)throw Error('Score unavailable');
     const data=await res.arrayBuffer();
     if(job!==loading)return;
@@ -697,11 +703,11 @@ async function score(){
     source.buffer=buffer;source.loop=true;
     source.loopEnd=Math.min(lengthSeconds[name],buffer.duration);
     source.connect(gain);gain.connect(musicBus);
-    gain.gain.value=0;gain.gain.setTargetAtTime(mode==='pause'? .32:1,now,.2);
+    gain.gain.value=0;gain.gain.setTargetAtTime(scoreLevel(),now,.31);
     source.onended=()=>{source.disconnect();gain.disconnect()};
     if(playing){
-      playing.gain.gain.setTargetAtTime(0,now,.09);
-      playing.source.stop(now+.65)
+      playing.gain.gain.setTargetAtTime(0,now,.31);
+      playing.source.stop(now+1.8)
     }
     source.start();playing={source,gain,name}
   }catch(e){
@@ -736,11 +742,11 @@ function audio(){
     }
     const roll=bed(260,.9);rollG=roll.gain;rollF=roll.filter;
     room={stream:bed(820,.58).gain,hum:bed(122,0,'sine').gain,
-      gears:bed(290,2).gain,metal:bed(684,10).gain,fire:bed(2400,.7).gain};
+      gears:bed(290,2).gain,metal:bed(684,10).gain};
     score()
   }catch(e){console.warn('Audio unavailable',e);ac=null}
 }
-let roomTick=0,lastGear=-1,lastGate='',wasWet=false;
+let nextCoal=0,roomTick=0,lastGear=-1,lastGate='',wasWet=false;
 function quiet(){
   if(!ac||!room)return;
   for(const g of [rollG,...Object.values(room)])g.gain.setTargetAtTime(0,ac.currentTime,.035);
@@ -757,19 +763,23 @@ function atmosphere(rot){
   const wet=m==='cork'&&ball.onWater,gear=near(L.rotors,6);
   const magnet=m==='steel'?near(L.mags.filter(field),3.5):0;
   const set=(node,v)=>node.gain.setTargetAtTime(v,now,.055);
-  set(rollG,speed*(wet? .045:m==='cork'? .1:.19));
+  set(rollG,speed*(wet? .045:m==='cork'? .1:m==='ember'? .047:.19));
   rollF.frequency.setTargetAtTime(MAT[m].roll*(.75+speed*.6),now,.045);
   room.metal.gain.setTargetAtTime(speed*(m==='glass'? .042:m==='steel'? .11:0),now,.05);
   set(room.stream,near(L.water,4)*(.061+.012*Math.sin(now*2.3))+(wet?speed*.17:0));
   set(room.hum,.042*magnet*(1+.14*Math.sin(now*19)));
   set(room.gears,gear*(.11+.03*Math.sin(L.age*14)));
-  set(room.fire,m==='ember'? .032+.012*Math.sin(now*13):0);
+  // Short, uneven low bursts leave quiet gaps between crackles.
+  if(m==='ember'&&now>=nextCoal){
+    nextCoal=now+.19+Math.random()*.59;
+    hiss(.22+Math.random()*.21,'bandpass',205+Math.random()*100,.12,118,0,1.6);
+    if(Math.random()<.72)sfx.crackle()
+  }
   const tick=Math.floor(L.age*3);
   if(tick!==lastGear&&gear>.03){
     tone(tick%2?420:355,.065,'triangle',gear*.052,185);
     hiss(.066,'bandpass',1100,gear*.084,370)
   }
-  if(tick!==lastGear&&m==='ember'&&tick%3===0)sfx.crackle();
   lastGear=tick;
   const gates=L.gates.map(g=>Number(g.closed)).join('');
   if(lastGate&&gates!==lastGate)sfx.door();
@@ -803,13 +813,21 @@ const sfx={
   fall:()=>tone(520,.45,'sine',.25,80),
   crack:()=>{hiss(.15,'bandpass',600,.45);tone(140,.35,'triangle',.25,60)},
   burn:()=>{hiss(.7,'bandpass',1400,.3,400,0,.6);for(let i=0;i<9;i++)hiss(.03,'highpass',3000,.15,0,Math.random()*.6)},
-  crackle:()=>hiss(.025,'highpass',3500,.07),
+  crackle:()=>{
+    const pitch=480+Math.random()*890;
+    hiss(.018+Math.random()*.035,'bandpass',pitch*2,.16,pitch);
+    tone(pitch,.037,'sine',.034,pitch*.37);
+    if(Math.random()<.32)hiss(.027,'bandpass',2500,.12,910,.045+Math.random()*.07)
+  },
   door:()=>{
     hiss(.46,'bandpass',410,.32,125);tone(112,.34,'triangle',.16,66);
     tone(185,.15,'triangle',.22,93,.32);tone(740,.21,'sine',.07,0,.33)
   },
   plate:()=>{tone(390,.07,'square',.07,170);tone(192,.14,'sine',.22,115,.04);sfx.door()},
-  win:()=>[392,523,659,784].forEach((f,i)=>tone(f,.37,'sine',.15,0,i*.082))
+  win:()=>{
+    if(playing)playing.gain.gain.setTargetAtTime(.12,ac.currentTime,.075);
+    [392,523,659,784].forEach((f,i)=>tone(f,.37,'sine',.15,0,i*.082))
+  }
 };
 
 function celebrate(count){

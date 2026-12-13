@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     return r.fulfill({path:path||'index.html'})
   });
   await p.addInitScript(()=>{
-    window.loops=[];
+    window.loops=[];window.channels=[];
     const start=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
       if(this.loop&&this.loopEnd)loops.push([this.loopEnd,this.buffer.duration]);
@@ -20,6 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     };
     const connect=AudioNode.prototype.connect;
     AudioNode.prototype.connect=function(dest,...args){
+      if(this.loop&&this.loopEnd)channels.push(dest.gain);
       if(dest===this.context.destination){
         window.analyser=this.context.createAnalyser();
         connect.call(this,analyser)
@@ -43,8 +44,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert(await p.evaluate(()=>peak()<.0001));await p.reload();await click('prefs');
   assert.equal(await p.inputValue('#music'),'42');assert.equal(await p.inputValue('#effects'),'64');
   assert.equal(await p.innerText('#bSnd'),'Unmute');
-  await click('bSnd');await track(30);await click('back');await click('play');await track(24);
-  await p.evaluate(()=>__tm.startLevel(11));await track(80/3);
+  await click('bSnd');await track(30);await click('back');await click('play');await track(72);
+  await p.waitForFunction(()=>channels.at(-1).value>.85);
+  await p.evaluate(()=>Object.assign(__tm.ball,__tm.L.goal));
+  await p.waitForSelector('#win.on');
+  await p.waitForFunction(()=>channels.at(-1).value<.14);
+  await click('bNext');await track(80);
+  await p.waitForFunction(()=>channels.at(-1).value>.1&&channels.at(-2).value>.003);
+  await p.waitForFunction(()=>channels.at(-2).value<.001);
+  for(const [index,duration] of [[2,64],[10,80],[11,72],[12,90]]){
+    const previous=await p.evaluate(()=>loops.length);
+    await p.evaluate(i=>__tm.startLevel(i),index);
+    await p.waitForFunction(([count,d])=>loops.length===count+1&&Math.abs(loops.at(-1)[1]-d)<.08,[previous,duration])
+  }
+  const before=await p.evaluate(()=>loops.length);
+  await click('bRe');await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(()=>loops.length),before);
   await click('bMenu');await click('quit');await click('homeBtn');await click('dailyButton');await track(38.4);
   await click('startDaily');await p.evaluate(()=>Object.assign(__tm.ball,__tm.L.goal));
   await p.waitForSelector('#win.on');assert.equal(await p.locator('#awards span').count(),3);

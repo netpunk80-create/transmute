@@ -78,8 +78,65 @@ def percussion(at,deep):
     else:wave=(np.sin(1390*t*tau)+rng.normal(size=t.size)*.65)*np.exp(-115*t)
     add(wave,at,.21 if deep else .033,0 if deep else .42)
 
+# Two new compositions per chapter alongside longer arrangements of the
+# opening themes. Each eight-bar phrase gets a bridge and a varied reprise.
+scores.update({
+ 'sundial':(72,[
+  (38,[50,57,60,65],[74,0,69,65,0,69,0,0]),
+  (43,[50,55,59,62],[67,0,71,0,74,0,0,0]),
+  (36,[48,55,60,64],[76,0,0,74,72,0,67,0]),
+  (33,[52,57,60,64],[69,0,0,0,0,0,64,0]),
+  (41,[53,57,60,67],[65,0,67,69,0,72,0,0]),
+  (40,[52,55,59,64],[71,0,67,64,0,0,0,0]),
+  (38,[50,53,57,60],[62,0,65,69,0,72,0,0]),
+  (43,[50,55,59,62],[71,0,0,0,67,0,0,0])]),
+ 'maple':(90,[
+  (43,[50,55,59,62],[71,74,0,79,0,0,78,0]),
+  (38,[50,54,57,64],[76,0,74,0,69,0,0,0]),
+  (40,[52,55,59,62],[67,0,71,0,74,76,0,0]),
+  (36,[48,55,60,64],[72,0,0,67,0,0,0,0]),
+  (33,[52,57,60,64],[69,72,0,76,0,0,74,0]),
+  (35,[50,54,59,62],[71,0,69,0,66,0,0,0]),
+  (36,[52,55,60,64],[64,0,67,0,72,0,71,0]),
+  (38,[50,54,57,62],[69,0,0,0,66,0,0,0])]),
+ 'anvil':(80,[
+  (33,[45,52,57,60],[57,0,0,64,0,0,67,0]),
+  (33,[45,52,55,59],[64,0,60,0,59,0,0,0]),
+  (29,[48,53,57,60],[60,0,0,65,0,69,0,0]),
+  (31,[47,50,55,62],[67,0,62,0,0,0,0,0]),
+  (38,[50,53,57,60],[65,0,0,69,0,0,72,0]),
+  (36,[48,52,55,60],[67,0,64,0,60,0,0,0]),
+  (35,[47,50,53,57],[62,0,0,65,0,59,0,0]),
+  (28,[47,52,56,59],[64,0,0,0,56,0,0,0])]),
+ 'embers':(64,[
+  (40,[47,52,55,62],[71,0,0,0,67,0,0,0]),
+  (36,[48,55,59,64],[64,0,67,0,72,0,71,0]),
+  (31,[47,50,55,59],[67,0,0,0,62,0,0,0]),
+  (38,[50,54,57,64],[66,0,0,69,0,64,0,0]),
+  (33,[48,52,57,60],[72,0,0,76,0,0,74,0]),
+  (40,[47,52,55,59],[71,0,67,0,0,0,0,0]),
+  (36,[48,52,55,62],[64,0,67,0,62,0,60,0]),
+  (35,[47,54,59,63],[59,0,0,0,63,0,0,0])])})
+
+def arrange(bars):
+    bridge=[]
+    for i,k in enumerate([4,2,5,3,1,6,0,7]):
+        root,c,_=bars[k]
+        bridge.append((root,c,[0,c[2],0,c[1],0,0,c[3]+12 if i%2==0 else 0,0]))
+    reprise=[]
+    for i,(root,c,m) in enumerate(bars):
+        phrase=m.copy()
+        phrase[4:]=[c[2]+12,0,c[1]+12,0] if i%2==0 else [0,0,0,0]
+        reprise.append((root,c,phrase))
+    return bars+bridge+reprise
+
 for idx,(name,(bpm,bars)) in enumerate(scores.items()):
     rng=np.random.default_rng(340+idx)
+    if name not in ('menu','daily'):
+        bars=arrange(bars)
+        rate=32000
+    else:
+        rate=44100
     unit=30/bpm
     n=round(rate*unit*8*len(bars))
     mix=np.zeros((2,n))
@@ -89,8 +146,27 @@ for idx,(name,(bpm,bars)) in enumerate(scores.items()):
         for j,key in enumerate(chord):
             note('bow',key,b-1+j*.12,.077,(j-1.5)*.34)
         for j,key in enumerate(melody):
-            note('bell' if name=='daily' else 'key',key,b+j,.129 if name=='foundry' else .164,.12)
-        if name=='workshop':
+            note('bell' if name in ('daily','embers') else 'key',key,b+j,.129 if name=='foundry' else .164,.12)
+        if i>=16:
+            note('bell',chord[1]+12,b+3,.044,.46)
+        if name=='sundial':
+            for j,k in enumerate([0,2,1,3]):
+                note('key',chord[k],b+2*j,.11,-.36)
+            note('bell',chord[3]+12,b+5,.04,.38)
+        elif name=='maple':
+            for j,k in zip([0,1,3,4,6],[0,1,3,2,1]):
+                note('pluck',chord[k],b+j,.18,-.38)
+            percussion(b+2,False)
+            percussion(b+6,False)
+        elif name=='anvil':
+            for j in [0,3,6]:percussion(b+j,True)
+            for j in [1,4,7]:note('iron',chord[0]+12,b+j,.055,.35)
+            note('bow',root+12,b,.19,-.43)
+        elif name=='embers':
+            note('bow',chord[1],b-.6,.19,-.28)
+            note('iron',chord[3],b+2,.065,.31)
+            if i%2==0:percussion(b,True)
+        elif name=='workshop':
             for j,k in enumerate([0,1,3,2,0,2,1,3]):
                 note('pluck',chord[k],b+j,.16 if j%4==0 else .09,-.3)
             for j in [0,2,4,6]:percussion(b+j,False)
