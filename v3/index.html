@@ -70,6 +70,9 @@ button:active{transform:translateY(1px)}
 #play{display:block;width:min(290px,94%);margin:24px auto 12px;min-height:54px;font-size:17px}
 .cover .row{justify-content:center;gap:7px}
 #total{margin:22px 0 0;color:#d6c8a5;font-size:14px}
+.credit{margin:12px 0 0;font:italic 14px Georgia,serif;color:#decfb1}
+.credit strong{font:600 14px system-ui;letter-spacing:.05em;color:#ffda91}
+@media(max-height:620px){#home #seal{max-width:26dvh}#home .cover{padding:4px 0}#total{margin-top:10px}}
 #app{max-width:740px;margin:auto}
 header,.bar{justify-content:center;padding:4px 6px;gap:6px}
 .hud{font-size:14px;gap:9px;justify-content:center}
@@ -153,6 +156,7 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 <h1>Transmute</h1><div class="etch">✦ &nbsp; The Alchemist’s Labyrinth &nbsp; ✦</div>
 <button class="pri" id="play">Play</button>
 <div class="row"><button id="levels">Chapters</button><button id="help">How to play</button><button id="prefs">Settings</button></div><p id="total"></p>
+<p class="credit">A game by <strong>RDG Interactive</strong></p>
 </main></div>
 <div class="ov" id="settings"><div class="panel"><h2>Settings</h2><p id="viewMode"></p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
