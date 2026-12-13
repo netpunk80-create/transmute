@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 3.4.1 · The Alchemist’s Labyrinth</title>
+<title>Transmute 3.4.2 · The Alchemist’s Labyrinth</title>
 <meta name="claude:search" content="Transmute is a tilt-controlled marble puzzle game for phones set on an alchemist's wooden workbench. Tilt the device to roll a ball through ten mazes and roll over pads that turn it into steel, glass, cork or a burning ember, each with its own powers and weaknesses: glass crosses cracked boards but shatters, cork floats, embers burn wooden gates, steel presses plates and is pulled by magnets. Collect coins and beat best times.">
 <style>
 :root{color-scheme:dark;--bg:#1d3327;--bg2:#13231a;--ink:#f3ead8;--mut:#c3d2c6;--brass:#e0b04a;--wal:#3a2414;--wal2:#4a2e19}
@@ -186,7 +186,7 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 3.4.1</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 3.4.2</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -741,12 +741,12 @@ function audio(){
       src.start();return {gain,filter}
     }
     const roll=bed(260,.9);rollG=roll.gain;rollF=roll.filter;
-    room={stream:bed(820,.58).gain,hum:bed(122,0,'sine').gain,
+    room={hum:bed(122,0,'sine').gain,
       gears:bed(290,2).gain,metal:bed(684,10).gain};
     score()
   }catch(e){console.warn('Audio unavailable',e);ac=null}
 }
-let nextCoal=0,roomTick=0,lastGear=-1,lastGate='',wasWet=false;
+let nextRipple=0,nextCoal=0,roomTick=0,lastGear=-1,lastGate='',wasWet=false;
 function quiet(){
   if(!ac||!room)return;
   for(const g of [rollG,...Object.values(room)])g.gain.setTargetAtTime(0,ac.currentTime,.035);
@@ -763,10 +763,23 @@ function atmosphere(rot){
   const wet=m==='cork'&&ball.onWater,gear=near(L.rotors,6);
   const magnet=m==='steel'?near(L.mags.filter(field),3.5):0;
   const set=(node,v)=>node.gain.setTargetAtTime(v,now,.055);
-  set(rollG,speed*(wet? .045:m==='cork'? .1:m==='ember'? .047:.19));
+  set(rollG,speed*(wet? 0:m==='cork'? .1:m==='ember'? .047:.19));
   rollF.frequency.setTargetAtTime(MAT[m].roll*(.75+speed*.6),now,.045);
   room.metal.gain.setTargetAtTime(speed*(m==='glass'? .042:m==='steel'? .11:0),now,.05);
-  set(room.stream,near(L.water,4)*(.061+.012*Math.sin(now*2.3))+(wet?speed*.17:0));
+  // Leave silence between small rising bubble sounds, even on long crossings.
+  const shore=near(L.water,2.5);
+  if(wet&&!wasWet){
+    tone(260,.13,'sine',.026,465);
+    tone(390,.09,'sine',.013,630,.085);
+    nextRipple=now+.8
+  }else if(shore>.1&&now>=nextRipple){
+    const moving=wet&&speed>.06;
+    const pitch=310+Math.random()*280;
+    const volume=.014*shore+(moving? .012*speed:0);
+    tone(pitch,.11,'sine',volume,pitch*1.45);
+    if(Math.random()<.4)tone(pitch*.74,.09,'sine',volume*.55,pitch*1.12,.12);
+    nextRipple=now+(moving? .65+Math.random()*.8:2+Math.random()*2.5)
+  }
   set(room.hum,.042*magnet*(1+.14*Math.sin(now*19)));
   set(room.gears,gear*(.11+.03*Math.sin(L.age*14)));
   // Short, uneven low bursts leave quiet gaps between crackles.
@@ -784,7 +797,6 @@ function atmosphere(rot){
   const gates=L.gates.map(g=>Number(g.closed)).join('');
   if(lastGate&&gates!==lastGate)sfx.door();
   lastGate=gates;
-  if(wet&&!wasWet){hiss(.35,'lowpass',1600,.14,350);tone(280,.13,'sine',.055,530)}
   wasWet=wet
 }
 function tone(f,d,type,v,f2,delay=0){if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
