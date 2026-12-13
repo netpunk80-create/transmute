@@ -58,14 +58,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#bNext');assert.match(await p.innerText('#hLvl'),/11/);
   await seed(4,30,true);
   await p.click('#trophies');
-  assert.equal(await p.locator('#medals li.earned:last-child').count(),0);
+  assert.equal(await p.locator('#medals li.earned:has-text("Hardcore champion")').count(),0);
   await p.evaluate(()=>{
     const save=JSON.parse(localStorage['transmute.v1']);
     save.hardStars=Object.fromEntries(Array.from({length:50},(_,i)=>[i,7]));
     localStorage['transmute.v1']=JSON.stringify(save)
   });
   await p.reload();await p.click('#trophies');
-  assert.equal(await p.locator('#medals li.earned:last-child').count(),1);
+  assert.equal(await p.locator('#medals li.earned:has-text("Hardcore champion")').count(),1);
   await p.click('#closeCabinet');await p.click('#levels');
   await p.click('#bReset');await p.click('#bReset');
   await p.reload();await p.click('#levels');

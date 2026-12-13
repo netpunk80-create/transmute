@@ -16,8 +16,8 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  let board,index=-1;
  host.prepend(renderer.domElement);
  function assemble(level,L){
- const night=levels[level].day!==undefined,forge=level>=10&&!night,map=L.map||levels[level].map;
- const chapter=night?0:Math.floor(level/10);
+ const night=levels[level].day!==undefined,forge=(L.trial?L.trial.n>0:level>=10)&&!night,map=L.map||levels[level].map;
+ const chapter=night?0:(L.trial?.n??Math.floor(level/10));
  const artMaps=chapter&&typeof Worlds!=='undefined'?Worlds.surfaces(chapter):null;
  function painted(canvas){
    const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;return t

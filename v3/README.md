@@ -1,4 +1,22 @@
-# Transmute 4.7 · The Living Workshop
+# Transmute 4.8 · The Alchemist’s Trials
+
+Open the Alchemist’s Journal from Home. Each chapter has a seal on one coin. Roll through the centre of the double gold square to add a chamber to the Journal immediately. The campaign run continues. The Journal can take you to the search board once you reach it in the campaign.
+
+Chambers are untimed and replayable. Each has its own best time, best single-run coin count and marble finish reward. Equip the finish in Settings. The five chambers add 15 coins outside the campaign. They do not change campaign stars, chapter gates, ghosts, daily scores or career statistics.
+
+| Chamber | Mechanism | Finish |
+| --- | --- | --- |
+| The Lens Room | Split a beam with glass | Moonstone |
+| The Brass Lift | Lower a counterweight with steel to raise a bridge | Bronze |
+| The Vapor Lock | Heat a boiler with ember, then ride steam with cork | Seafoam |
+| The Lodestone | Reverse magnetic polarity with steel | Black opal |
+| The Great Engine | Combine all four mechanisms | Aurora |
+
+The seven new medallions are Curious Mind, Keeper of Secrets, Master of Glass, Industrial Revolution, Opposites Attract, Hidden Riches and Grand Alchemist. Crown of Stars remains the reward for all 150 campaign stars. Backups include chamber discoveries, switches activated, best results and finishes. Older saves begin with undiscovered chambers. Resetting shared progress also clears the chambers.
+
+Run `node routes.cjs` for the campaign and seal routes, `node trials-test.cjs` for all five three-coin solutions and `node trials-browser.cjs` for discovery, rendering, rewards, save isolation and backup recovery. Browser checks use Playwright and CHROMIUM_PATH.
+
+## Transmute 4.7 · The Living Workshop
 
 Material changes, water wakes, pressure plates, float switches, ice, torches and fuses have new visual cues. Failed attempts show the cause during the existing retry animation. Physics, level layouts, targets and progression are unchanged.
 
@@ -66,7 +84,7 @@ Cork rides currents and triggers floating switches. Fans push cork across dry ti
 
 Run node routes.cjs to check both sets, including three-coin solutions before the deadline for all Elements variants.
 
-Five chapters offer 50 boards, 150 stars and 23 medallions. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates three original pieces.
+Five chapters offer 50 campaign boards and 150 stars. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates three original pieces.
 
 Choose a campaign mode in Settings. Adventure has no time limit. Against the Clock requires a finish before the target. Master Challenge also requires three coins in the same run. All modes advance shared campaign progress and use the fastest overall ghost. Each timed mode has its own best times. Daily play stays untimed.
 
@@ -104,7 +122,7 @@ Each chapter rotates three scores in sequence. Workshop, Sundial and Maple run 7
 
 ## Trophy cabinet and ghosts in 3.5
 
-Open Trophy cabinet from Home for 23 medallions, campaign totals and the longest daily streak. Existing campaign and daily results count toward awards. Active time, attempts, successful runs, coin pickups, distance by material and death-free streaks start in 3.5. An attempt starts when you move.
+Open Trophy cabinet from Home for 30 medallions, campaign totals and the longest daily streak. Existing campaign and daily results count toward awards. Active time, attempts, successful runs, coin pickups, distance by material and death-free streaks start in 3.5. An attempt starts when you move.
 
 Enable **Race my personal best** in Settings to see your fastest recorded route. Playback defaults to off. New personal bests record locally even with playback off. Earlier times have no route. Each campaign board has its own recording and the daily challenge uses one rotating slot.
 
