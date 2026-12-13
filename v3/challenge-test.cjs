@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    window.requestAnimationFrame=f=>frame(t=>f(t+(window.jump||0)))
  });
  await p.goto('https://game.test/?debug');
- await p.evaluate(()=>localStorage['transmute.v1']=JSON.stringify({u:20,b:Object.fromEntries(Array.from({length:20},(_,i)=>[i,{c:3,t:10}]))}));
+ await p.evaluate(()=>localStorage['transmute.v1']=JSON.stringify({u:20,original:true,b:Object.fromEntries(Array.from({length:20},(_,i)=>[i,{c:3,t:10}]))}));
  await p.reload();
  for(const mode of ['2','1']){
   await p.click('#prefs');await p.selectOption('#challenge',mode);await p.click('#back');

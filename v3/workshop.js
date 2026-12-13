@@ -16,7 +16,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  let board,index=-1;
  host.prepend(renderer.domElement);
  function assemble(level,L){
- const night=levels[level].day!==undefined,forge=level>=10&&!night,map=levels[level].map;
+ const night=levels[level].day!==undefined,forge=level>=10&&!night,map=L.map||levels[level].map;
  const scene=new T.Scene();
  scene.environment=studio;
  const sun=new T.DirectionalLight(night?0xd9ebff:forge?0xffdab3:0xfff0db,2.05);
@@ -284,7 +284,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  return {draw,dispose}
  }
  return function(t,L,b,cv,level){
-   const key=levels[level].day===undefined?level:"daily-"+levels[level].day;
+   const key=levels[level].day===undefined?level+(L.elements?'elements':'original'):"daily-"+levels[level].day;
    if(index!==key){
      if(board)board.dispose();
      board=assemble(level,L);index=key

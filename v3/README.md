@@ -1,4 +1,10 @@
-# Transmute 4.0
+# Transmute 4.1 · Elements of Alchemy
+
+Elements is the default board set. Switch to Original in Settings to replay 4.0 layouts. Changes apply on the next attempt. Revised boards (21–35, 37–39 and 41–50) have distinct times and ghost routes. Both sets contribute to the same stars and campaign unlocks. Backups include both sets.
+
+Cork rides currents and triggers floating switches. Fans push cork across dry tiles and pulse in later chapters. Light both torches with ember and wait for the fuse to reach the seal. Vault seals also need the float switch. Melt ice by touching it with ember.
+
+Run node routes.cjs to check both sets, including three-coin solutions before the deadline for all Elements variants.
 
 Five chapters offer 50 boards, 150 stars and 16 medallions. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates a selection from the original score.
 

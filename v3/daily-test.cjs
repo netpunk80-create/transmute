@@ -36,7 +36,7 @@ for(let d=0;d<512;d++){
  const board=Daily.puzzle(d),{a,b,bits,map}=board;
  maps.add(map.join(''));
  assert.equal(map.length,16);assert(map.every(row=>row.length===12));
- li=20; LEVELS[li]=board;L=parse(li);assert.equal(L.coins.length,3);
+ li=DAILY; LEVELS[li]=board;L=parse(li);assert.equal(L.coins.length,3);
  ball={...L.s,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';got=0;
  const route=(s,flip)=>s.split(' ').map(pt=>{
    let [x,y]=[...pt].map(v=>parseInt(v,16));return [flip?11-x:x,bits&4?15-y:y]

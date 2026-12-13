@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
       await page.reload();
       assert.match(await page.innerText('#play'),/11/);
       await page.click('#play');
-      for (const i of fallback ? [10] : Array.from({length:50},(_,n)=>n)) {
+      for (const i of fallback ? [10,20,32,49] : Array.from({length:50},(_,n)=>n)) {
         const result = await page.evaluate(async i => {
           __tm.startLevel(i);
           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -46,8 +46,23 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(()=>__tm.mode==='fail');
       await page.waitForFunction(()=>__tm.mode==='play'&&__tm.ball.mat==='steel');
       assert.equal(await page.locator('.frame canvas').count(),fallback?1:2);
+      await page.evaluate(()=>__tm.startLevel(49));
+      for(const n of [0,1]){
+        await page.evaluate(n=>Object.assign(__tm.ball,__tm.L.elements.torches[n],{mat:'ember',vx:0,vy:0}),n);
+        await page.waitForFunction(n=>__tm.L.elements.lit.size===n+1,n)
+      }
+      await page.evaluate(()=>Object.assign(__tm.ball,__tm.L.elements.buoy,{mat:'cork',vx:0,vy:0}));
+      await page.waitForFunction(()=>__tm.L.elements.pressed);
+      await page.evaluate(()=>Object.assign(__tm.ball,__tm.L.s,{vx:0,vy:0}));
+      await page.waitForFunction(()=>__tm.L.elements.open,null,{timeout:14000});
+      await page.evaluate(()=>Object.assign(__tm.ball,__tm.L.goal));
+      await page.waitForSelector('#win.on');
+      assert(await page.evaluate(()=>!!JSON.parse(localStorage['transmute.v1']).elementBest[49]));
+      await page.click('#bLv');await page.click('#homeBtn');await page.click('#prefs');
+      await page.selectOption('#layout','old');await page.click('#back');
       await page.evaluate(i=>{
         __tm.startLevel(i);
+        if(__tm.L.elements)throw Error('Original layout was not restored');
         Object.assign(__tm.ball,__tm.L.goal)
       },fallback?10:49);
       await page.waitForSelector('#win.on');
