@@ -1,6 +1,6 @@
-# Puzzle Design: Pilot Boards 6 to 10
+# Puzzle Design: Pilot Boards 6 to 11
 
-Select in Settings > Board set > **Puzzle pilot**. These boards replace boards 6 to 10 and have their own best times, ghosts and badges.
+Select in Settings > Board set > **Puzzle pilot**. These boards replace boards 6 to 11 and have their own best times, ghosts and badges.
 
 ## Why the old boards felt like mazes
 
@@ -12,7 +12,7 @@ Every mechanism only ever *opened* things. Plates opened gates, pads changed mat
 2. **Design backwards.** Start from the insight, then build walls that force it.
 3. **The catch.** The obvious move must be wrong. Players should try it, fail, and then see why (catch, then revelation).
 4. **Misdirection.** Bait pads sit where they look useful.
-5. **Teach, test, twist, combine.** Boards 6 to 10 follow that order.
+5. **Teach, test, twist, combine.** Boards 6 to 10 follow that order. Board 11 teaches a new rule.
 6. **Irreversible actions.** A puzzle needs at least one move that can ruin the run. No checkpoints: a wrong order means a restart.
 7. **Tips name the rule only.** Never the solution.
 
@@ -24,6 +24,7 @@ Every mechanism only ever *opened* things. Plates opened gates, pads changed mat
 | `=` | Wooden bridge over water. Anything can cross. |
 | Fire | On pilot boards, an ember touching wood burns every connected `W` and `=`. Burned walls become floor, burned bridges become water. |
 | Ember on a bridge | The bridge burns and the ball falls in. |
+| Ember on cracked boards | Cracked boards are wood. An ember that touches them burns every connected cracked board, gate and bridge, then bounces off. Burned cracked boards become pits that swallow any material. |
 
 ## The checker
 
@@ -46,6 +47,7 @@ A board fails the check if it is unsolvable, has no 3-coin solution, or has **no
 | 8 | Kindling | Fire spread | Grabbing the nearby ember | Ember burns the bridge you need; cross first |
 | 9 | Firebreak | Fire as a cost | Burning the fence right away | The plate is past the bridge; fire takes both |
 | 10 | Transmute | Combine all | Using either brittle pad early | Plate, then ember, then cork, in that order |
+| 11 | Tinder | Fire burns cracked boards | Grabbing the ember to burn the fence | The fence touches the cracked boards; take the long way to the plate |
 
 ## Playtest questions
 

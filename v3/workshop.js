@@ -76,7 +76,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  }
  const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:artMaps?painted(artMaps.floor):oak,color:night?0xb9d7ff:0xffffff}),6,8,0);
  floor.castShadow=false;
- const gates=[],coins=[],switches=[],magnets=[],timed=[],rotors=[],brittle=[];
+ const gates=[],coins=[],switches=[],magnets=[],timed=[],rotors=[],brittle=[],pits=[];
  // Coalesce adjacent wall cells without changing the playable footprint.
  const used=new Set();
  const wall=(x,y)=>map[y]?.[x]==='#'&&!used.has(y*12+x);
@@ -181,6 +181,10 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    switches.push(block(x,y,.57,.57,.13,.16,gold));
    for(const dx of [-.33,.33])for(const dy of [-.33,.33])disc(x+dx,y+dy,.039,.12,dark)
  }
+ // Pits left by burned cracked boards (pilot boards), hidden until they burn.
+ map.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='x')return;
+   const group=new T.Group();scene.add(group);pits.push({i,j,group});group.visible=false;
+   art(i+.5,j+.5,1,1,.03,g=>{const q=g.createRadialGradient(.5,.5,.05,.5,.5,.72);q.addColorStop(0,'#030100');q.addColorStop(1,'#2a1408');g.fillStyle=q;g.fillRect(0,0,1,1)},group)}));
  map.forEach((row,y)=>{
    for(const match of row.matchAll(/x+/g)){
      const length=match[0].length;
@@ -274,6 +278,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  function draw(t,L,b,cv){
    if(renderer.domElement.width!==cv.width)renderer.setSize(cv.width,cv.height,false);
    for(const {i,j,group} of gates)group.visible=L.t[j][i]==='W'||L.t[j][i]==='='||(L.t[j][i]==='D'&&!L.open);
+   for(const p of pits)p.group.visible=L.t[p.j][p.i]==='_';
    for(const p of brittle){const used=L.pads.some(q=>q.spent&&q.x===p.x&&q.y===p.y);p.group.visible=!used;p.off.visible=used}
    coins.forEach((c,i)=>{c.visible=!L.coins[i].got;c.position.z=.032*Math.sin(3*t+i)});
    const travelPlate=L.press&&!L.press.buoy?Math.min(1,(L.age-L.press.start)/.16):1;

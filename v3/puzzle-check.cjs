@@ -10,6 +10,8 @@
 // Fire: an ember that rolls into a gate or onto a bridge ignites every connected
 // W and = tile. An ember on a bridge falls into the water below.
 // Burned gates become floor and burned bridges become water.
+// Cracked boards are wood too: an ember that touches them burns the group and
+// bounces off; the burned boards leave pits nothing can cross.
 const PAD={s:'steel',g:'glass',c:'cork',e:'ember','1':'steel','2':'glass','3':'cork','4':'ember'};
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 
@@ -18,10 +20,10 @@ function analyze(map){
   // Connected wood groups.
   const group=map.map(row=>[...row].map(()=>-1));let groups=0;
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){
-    if(!'W='.includes(at(r,c))||group[r][c]>=0)continue;
+    if(!'W=x'.includes(at(r,c))||group[r][c]>=0)continue;
     const q=[[r,c]];group[r][c]=groups;
     while(q.length){const [y,x]=q.pop();for(const [dy,dx] of DIRS){const ny=y+dy,nx=x+dx;
-      if(ny<0||nx<0||ny>=H||nx>=W||group[ny][nx]>=0||!'W='.includes(at(ny,nx)))continue;group[ny][nx]=groups;q.push([ny,nx])}}
+      if(ny<0||nx<0||ny>=H||nx>=W||group[ny][nx]>=0||!'W=x'.includes(at(ny,nx)))continue;group[ny][nx]=groups;q.push([ny,nx])}}
     groups++}
   const brittle=[],coins=[];let start,goal;
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){const k=at(r,c);
@@ -40,7 +42,9 @@ function analyze(map){
       if(k==='='){if(isBurned){k='~'}else if(m==='ember')continue} // ember on a bridge burns it beneath itself
       if(k==='D'&&!open)continue;
       if(k==='~'&&m!=='cork')continue;
-      if(k==='x'&&m==='steel')continue;
+      if(k==='x'){
+        if(isBurned||m==='steel')continue;
+        if(m==='ember'){out.push([[r,c,m,open,burned|1<<g,spent,got],'burn']);continue}}
       const bi=brittle.indexOf(y*W+x);
       if(PAD[k]&&!(bi>=0&&(spent>>bi&1))&&PAD[k]!==m){nm=PAD[k];event=(bi>=0?'brittle ':'')+nm;if(bi>=0)ns|=1<<bi}
       if(k==='P'&&nm==='steel'&&!open){no=1;event='plate'}

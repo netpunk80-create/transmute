@@ -292,8 +292,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option><option value="puzzle">Puzzle pilot · boards 6–10</option></select></label>
-<p class="note">Refined changes ten boards, including all five finales. Puzzle pilot replaces boards 6–10 with ordering puzzles and uses Refined everywhere else. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option><option value="puzzle">Puzzle pilot · boards 6–11</option></select></label>
+<p class="note">Refined changes ten boards, including all five finales. Puzzle pilot replaces boards 6–11 with ordering puzzles and uses Refined everywhere else. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -410,7 +410,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 
 <script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=48"></script><script>
 {
-// Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards
+// Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards (pilot: embers burn them into pits)
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
 const LEVELS=[
  {name:'Steel',tip:'Roll into the brass ring. Avoid the holes.',map:[
@@ -1056,7 +1056,7 @@ const refined={
     "###########G"
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
-// Puzzle pilot: boards 6-10 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
+// Puzzle pilot: boards 6-11 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,target:35,name:'Brittle',tip:'Ringed pads power off after one use.',map:[
@@ -1143,7 +1143,24 @@ const puzzles={
 '.....#.*....',
 '..P..#....O.',
 '.....#..G...',
-'.O...#......']}
+'.O...#......']},
+10:{pilot:true,target:30,name:'Tinder',tip:'Cracked boards are wood. Fire burns them into pits.',map:[
+'S...D.....g.',
+'###.W.......',
+'.e#.W..*....',
+'..#.W.......',
+'.##.W.......',
+'....W.......',
+'P...W.......',
+'xxxxxxxxxxxx',
+'xxxxxxxxxxxx',
+'............',
+'.*........e.',
+'............',
+'#####W######',
+'...........*',
+'.....G......',
+'............']}
 };
 // end puzzles
 function revision(i){return save.puzzle&&puzzles[i]||!save.original&&!save.archive&&refined[i]}
@@ -1711,6 +1728,9 @@ function buildBg(){
     g.strokeStyle='rgba(45,20,5,.85)';g.lineWidth=cs*.04;g.beginPath();
     let px=x+cs*(.1+rnd()*.3),py=y;g.moveTo(px,py);for(let k=1;k<=4;k++){px=x+cs*(.15+rnd()*.7);py=y+cs*k/4;g.lineTo(px,py)}g.stroke();
     g.lineWidth=cs*.025;g.beginPath();g.moveTo(x+cs*.5,y+cs*.5);g.lineTo(x+cs*(.8+rnd()*.2),y+cs*(.2+rnd()*.3));g.stroke()});
+  // burned-out cracked boards leave a charred pit
+  each(t=>t=='_',(r,c,x,y)=>{const q=g.createRadialGradient(x+cs/2,y+cs/2,cs*.1,x+cs/2,y+cs/2,cs*.75);q.addColorStop(0,'#050201');q.addColorStop(1,'#2a1408');g.fillStyle=q;g.fillRect(x-.3,y-.3,cs+.6,cs+.6);
+    g.fillStyle='rgba(255,120,40,.35)';const e=cs*.06;if(tile(r-1,c)!='_')g.fillRect(x,y,cs,e);if(tile(r+1,c)!='_')g.fillRect(x,y+cs-e,cs,e);if(tile(r,c-1)!='_')g.fillRect(x,y,e,cs);if(tile(r,c+1)!='_')g.fillRect(x+cs-e,y,e,cs)});
   // start marker
   g.strokeStyle='rgba(110,60,24,.45)';g.lineWidth=cs*.04;g.setLineDash([cs*.1,cs*.08]);
   g.beginPath();g.arc(L.s.x*cs,L.s.y*cs,cs*.4,0,7);g.stroke();g.setLineDash([]);
@@ -2207,24 +2227,28 @@ function burn(r,c){
   const cells=[[r,c]],seen=new Set([r*COLS+c]);
   if(L.puzzle)for(let k=0;k<cells.length;k++){const [y,x]=cells[k];
     for(const [dy,dx] of [[1,0],[-1,0],[0,1],[0,-1]]){const ny=y+dy,nx=x+dx;
-      if(!'W='.includes(tile(ny,nx))||seen.has(ny*COLS+nx))continue;seen.add(ny*COLS+nx);cells.push([ny,nx])}}
+      if(!'W=x'.includes(tile(ny,nx))||seen.has(ny*COLS+nx))continue;seen.add(ny*COLS+nx);cells.push([ny,nx])}}
+  let pits=false;
   for(const [y,x] of cells){
-    L.t[y][x]=L.t[y][x]==='='?'~':'.';
+    const was=L.t[y][x];if(was==='x')pits=true;
+    L.t[y][x]=was==='='?'~':was==='x'?'_':'.';
     burst(x+.5,y+.5,cells.length>4?10:26,{s:2.5,l:.9,c:['#ffb03a','#ff6a1a','#ffe08a','#5a3a20'],z:.06,g:-2.5})}
   buildBg();sfx.burn();buzz([20,30,20]);
-  if(cells.length>1&&!L.spreadSeen){L.spreadSeen=true;toast('The fire spreads along the wood.')}}
+  if(pits&&!L.pitSeen){L.pitSeen=L.spreadSeen=true;toast('The cracked boards burned away.')}
+  else if(cells.length>1&&!L.spreadSeen){L.spreadSeen=true;toast('The fire spreads along the wood.')}}
 
 function collide(){
   const r0=Math.floor(ball.y),c0=Math.floor(ball.x),M=MAT[ball.mat];
   for(let r=r0-1;r<=r0+1;r++)for(let c=c0-1;c<=c0+1;c++){
-    if(!solid(r,c))continue;
+    const kindle=L.puzzle&&ball.mat==='ember'&&tile(r,c)==='x';
+    if(!solid(r,c)&&!kindle)continue;
     const px=clamp(ball.x,c,c+1),py=clamp(ball.y,r,r+1),dx=ball.x-px,dy=ball.y-py,d=Math.hypot(dx,dy);
     if(d>=BR||d===0)continue;
     if(ball.mat==='ember'&&L.elements?.ice?.x===c+.5&&L.elements.ice.y===r+.5){
       L.thaw={x:c+.5,y:r+.5,start:L.age};
       L.elements.ice=null;sfx.splash();burst(c+.5,r+.5,18,{s:2,l:.6,c:['#cffaff','#fff'],z:.05,g:-2});continue
     }
-    if(ball.mat=='ember'&&tile(r,c)=='W'){burn(r,c);continue}
+    if(ball.mat=='ember'&&(tile(r,c)=='W'||kindle)){burn(r,c);continue}
     const nx=dx/d,ny=dy/d;ball.x+=nx*(BR-d);ball.y+=ny*(BR-d);
     const vn=ball.vx*nx+ball.vy*ny;
     if(vn<0){
@@ -2388,6 +2412,8 @@ function step(dt){
   ball.onWater=cell=='~';
   if(cell=='~'&&ball.mat!='cork'){fail(ball.mat=='ember'?'fizzle':'sink');return}
   if(cell=='x'&&ball.mat=='steel'){fail('crack');return}
+  if(cell=='x'&&ball.mat=='ember'&&L.puzzle){burn(Math.floor(ball.y),Math.floor(ball.x));cell='_'}
+  if(cell=='_'){ball.tx=Math.floor(ball.x)+.5;ball.ty=Math.floor(ball.y)+.5;fail('hole');return}
   for(const p of L.coins){if(!p.got&&Math.hypot(p.x-ball.x,p.y-ball.y)<BR+.22){p.got=true;got++;buzz(25);sfx.coin();burst(p.x,p.y,10,{s:2,l:.5,c:['#ffe08a','#e0b04a'],z:.04})}}
   if(L.seal?.got&&Math.hypot(ball.x-L.seal.x,ball.y-L.seal.y)<.42){L.seal=null;findSeal()}
   for(const p of L.pads){if(!p.spent&&p.m!=ball.mat&&Math.hypot(p.x-ball.x,p.y-ball.y)<.38){ball.mat=p.m;sfx.morph();buzz(30);

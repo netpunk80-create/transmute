@@ -37,5 +37,11 @@ li=8;L=parse(li);burn(5,9);
 assert.equal(L.t[5][8],'.');assert.equal(L.t[8][8],'~');assert.equal(L.t[9][8],'~');
 li=7;L=parse(li);ball={x:5.5,y:5.5,mat:'ember',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
 assert.equal(mode,'fizzle');assert.equal(L.t[12][8],'.');
-console.log('Brittle pads, spreading fire and burning bridges behave as checked');
+// An ember touching the fence on Tinder burns the fence and every connected cracked board.
+li=10;L=parse(li);ball={x:3.5,y:3.5,mat:'ember',vx:6,vy:0,rot:0,cool:0};mode='play';
+for(let k=0;k<30&&L.t[3][4]==='W';k++){ball.vx=6;step(1/120)}
+assert.equal(L.t[3][4],'.');assert.equal(L.t[7][0],'_');assert.equal(L.t[8][11],'_');
+ball={x:5.5,y:9.6,mat:'cork',vx:0,vy:-3,rot:0,cool:0};mode='play';for(let k=0;k<60&&mode==='play';k++)step(1/120);
+assert.equal(mode,'hole');
+console.log('Brittle pads, spreading fire and burning bridges and pits behave as checked');
 `)
