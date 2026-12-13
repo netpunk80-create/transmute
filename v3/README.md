@@ -1,4 +1,14 @@
-# Transmute 4.1 · Elements of Alchemy
+# Transmute 4.2 · The Path to Mastery
+
+Clear all ten levels in each chapter. The next chapters require 18, 21, 24 and 27 stars respectively. Replaying any level can open the next chapter. Open chapters remain available, including those unlocked before 4.2.
+
+Master each chapter with 30 stars for its gold medallion and a matching finish in Settings. Choose Classic to hide the finish. Finishes decorate the campaign marble without changing its material, size or handling.
+
+Hardcore requires all 30 campaign stars to open each remaining chapter. It works alongside any campaign timer setting. Campaign stars earned previously still count for gates. Separate Hardcore awards count only objectives completed in Hardcore, across runs and board sets. Earn 30 such stars for Initiate and all 150 for Champion. Daily puzzles are independent.
+
+Run node path-test.cjs with Playwright to test thresholds, legacy access, replay unlocks, Hardcore and finish selection.
+
+## Elements of Alchemy
 
 Elements is the default board set. Switch to Original in Settings to replay 4.0 layouts. Changes apply on the next attempt. Revised boards (21–35, 37–39 and 41–50) have distinct times and ghost routes. Both sets contribute to the same stars and campaign unlocks. Backups include both sets.
 
@@ -6,7 +16,7 @@ Cork rides currents and triggers floating switches. Fans push cork across dry ti
 
 Run node routes.cjs to check both sets, including three-coin solutions before the deadline for all Elements variants.
 
-Five chapters offer 50 boards, 150 stars and 16 medallions. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates a selection from the original score.
+Five chapters offer 50 boards, 150 stars and 23 medallions. The Aqueduct, The Clocktower and The Alchemist’s Vault follow The Foundry. Each chapter rotates a selection from the original score.
 
 Choose a campaign mode in Settings. Adventure has no time limit. Against the Clock requires a finish before the target. Master Challenge also requires three coins in the same run. All modes advance shared campaign progress and use the fastest overall ghost. Each timed mode has its own best times. Daily play stays untimed.
 
@@ -44,7 +54,7 @@ Each chapter rotates three scores in sequence. Workshop, Sundial and Maple run 7
 
 ## Trophy cabinet and ghosts in 3.5
 
-Open Trophy cabinet from Home for 16 medallions, campaign totals and the longest daily streak. Existing campaign and daily results count toward awards. Active time, attempts, successful runs, coin pickups, distance by material and death-free streaks start in 3.5. An attempt starts when you move.
+Open Trophy cabinet from Home for 23 medallions, campaign totals and the longest daily streak. Existing campaign and daily results count toward awards. Active time, attempts, successful runs, coin pickups, distance by material and death-free streaks start in 3.5. An attempt starts when you move.
 
 Enable **Race my personal best** in Settings to see your fastest recorded route. Playback defaults to off. New personal bests record locally even with playback off. Earlier times have no route. Each campaign board has its own recording and the daily challenge uses one rotating slot.
 

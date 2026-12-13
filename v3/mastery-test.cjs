@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     localStorage['transmute.daily.v1']=JSON.stringify(Object.fromEntries(Array.from({length:7},(_,i)=>[20100+i,{t:12,c:3}])))
   });
   await p.reload();await shot('home');await click('trophies');await shot('cabinet');
-  assert.equal(await p.locator('.earned').count(),4);
+  assert.equal(await p.locator('.earned').count(),5);
   assert.match(await p.innerText('#runs'),/0\s+attempts/i);
   await click('closeCabinet');await click('prefs');assert.equal(await p.isChecked('#ghost'),false);
   await click('ghost');await click('back');await click('play');
@@ -50,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await p.evaluate(i=>__tm.startLevel(i),i);await clear()
   }
   await click('bLv');await click('homeBtn');await click('trophies');
-  assert.equal(await p.locator('.earned').count(),10);
+  assert.equal(await p.locator('.earned').count(),12);
   assert.deepEqual(errors,[]);
   console.log('Legacy results, all eight medals, award, counters, retries and persistent ghost passed')
  }finally{await browser.close()}
