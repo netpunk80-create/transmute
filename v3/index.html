@@ -325,8 +325,8 @@ body.lowFX *{animation:none!important;transition:none!important}
   <p>Progress and settings are shared with 2.1 on this browser.</p>
   <p>Tilt your phone to roll the ball into the brass ring. Roll over a pad to change what the ball is made of. Each material has a power and a weakness.</p>
   <div class="mats">
-    <div><b><i class="mb steel"></i>Steel</b>Heavy. Presses brass plates to open iron doors. Pulled by red magnets and breaks cracked boards.</div>
-    <div><b><i class="mb glass"></i>Glass</b>Fast and light enough for cracked boards. Shatters if it slams into a wall.</div>
+    <div><b><i class="mb steel"></i>Steel</b>Heavy. Presses brass plates to open iron doors. Pulled by red magnets. The only material that breaks cracked boards.</div>
+    <div><b><i class="mb glass"></i>Glass</b>Fast. Shatters if it slams into a wall.</div>
     <div><b><i class="mb cork"></i>Cork</b>Slow, but floats on water. Every other material sinks.</div>
     <div><b><i class="mb ember"></i>Ember</b>Burns through wooden gates. Water puts it out.</div>
   </div>
@@ -367,8 +367,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <div id="trialList"></div></div>
 <div id="fieldPage" hidden>
 <h3>Materials</h3>
-<article><strong><i class="mb steel"></i>Steel</strong><small>Press brass plates and follow magnets. Avoid water and cracked floors.</small></article>
-<article><strong><i class="mb glass"></i>Glass</strong><small>Cross cracked floors at speed. Slow down before hitting a wall.</small></article>
+<article><strong><i class="mb steel"></i>Steel</strong><small>Press brass plates and follow magnets. Avoid water and cracked floors. Every other material can cross cracks.</small></article>
+<article><strong><i class="mb glass"></i>Glass</strong><small>Fast. Slow down before hitting a wall.</small></article>
 <article><strong><i class="mb cork"></i>Cork</strong><small>Float, engage buoy switches and ride wind. Watch the direction of the current.</small></article>
 <article><strong><i class="mb ember"></i>Ember</strong><small>Burn timber, melt ice and light torches to ignite fuses. Water extinguishes the flame.</small></article>
 <h3>Chamber mechanisms</h3><div id="devices"></div>
@@ -430,7 +430,7 @@ const LEVELS=[
   '.*...######.',
   '.....#......',
   '.....#.....G']},
- {name:'Glass',tip:'Blue diamond for glass. Glass is fast and light enough for cracked boards, but a hard knock shatters it.',map:[
+ {name:'Glass',tip:'Blue diamond for glass. Glass is fast and crosses cracked boards like every material but steel, but a hard knock shatters it.',map:[
   'S....#......',
   '.....#..*...',
   '..g..#......',
@@ -797,7 +797,7 @@ const materialFX={
  ember:{s:1.6,l:.52,c:['#ff5730','#ffb331','#fff8b1'],z:.066,up:-1.4,g:-2}
 };
 const SW={steel:['#f4f6f8','#6c757d'],glass:['#e6fbff','#4fa3c4'],cork:['#ecd0a0','#9a6a35'],ember:['#ffe08a','#e2541a']};
-const FAILS={timeout:'Time’s up. Try again!',hole:'Down the hole.',sink:'Sank. Only cork floats.',shatter:'Shattered. Glass can\'t take hard knocks.',fizzle:'Fizzled out. Embers hate water.',crack:'Steel is too heavy for cracked boards.'};
+const FAILS={timeout:'Time’s up. Try again!',hole:'Down the hole.',sink:'Sank. Only cork floats.',shatter:'Shattered. Glass can\'t take hard knocks.',fizzle:'Fizzled out. Embers hate water.',crack:'Steel is too heavy for cracked boards. Any other material can cross.'};
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
 const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
