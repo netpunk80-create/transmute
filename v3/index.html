@@ -1059,7 +1059,7 @@ const refined={
 // Puzzle pilot: boards 6-10 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
-5:{pilot:true,target:35,name:'Brittle',tip:'Some pads power off after one use.',map:[
+5:{pilot:true,target:35,name:'Brittle',tip:'Ringed pads power off after one use.',map:[
 'S...#......*',
 '.2..#.###...',
 '....#...#.P.',
@@ -1718,7 +1718,7 @@ function buildBg(){
   if(L.open)each(t=>t=='D',(r,c,x,y)=>{g.fillStyle='rgba(50,30,15,.35)';g.fillRect(x,y,cs*.12,cs);g.fillRect(x+cs*.88,y,cs*.12,cs)});
   // pads
   L.pads.forEach(p=>{
-    g.save();g.translate((p.x-.5)*cs,(p.y-.5)*cs);g.scale(cs,cs);paintPad(g,p.m[0],p.spent);g.restore()
+    g.save();g.translate((p.x-.5)*cs,(p.y-.5)*cs);g.scale(cs,cs);paintPad(g,p.brittle&&!p.spent?'1234'[Object.keys(MAT).indexOf(p.m)]:p.m[0],p.spent);g.restore()
   });
   // wooden bridges over water
   each(t=>t=='=',(r,c,x,y)=>{const v=tile(r-1,c)==='='||tile(r+1,c)==='=';
@@ -1822,8 +1822,9 @@ function drawBall(t){
 
 // One set of pad emblems for WebGL textures, the canvas fallback and the guide.
 // off: a used one-shot pad, drawn powered down in grays.
+// Digits 1-4 are unused one-shot pads: a dashed gold ring marks them.
 function paintPad(g,ch,off){
-  if('1234'.includes(ch))ch='sgce'['1234'.indexOf(ch)];
+  const once='1234'.includes(ch);if(once)ch='sgce'['1234'.indexOf(ch)];
   let [outline,icon,accent,base]={
     s:['M50 4L91 27V73L50 96L9 73V27Z','M50 15L81 33V67L50 85L19 67V33Z M68 50A18 18 0 1 0 32 50A18 18 0 1 0 68 50','#f1f8ff','#293442'],
     g:['M50 2L98 50L50 98L2 50Z','M15 49L34 29H66L85 49L50 83Z','#92f7ff','#003b7c'],
@@ -1832,6 +1833,7 @@ function paintPad(g,ch,off){
   }[ch];
   if(off){accent='#7d7a74';base='#3b3936'}
   g.save();g.scale(.01,.01);g.lineJoin='round';
+  if(once&&!off){g.setLineDash([11,8]);g.lineCap='round';g.strokeStyle='#231407';g.lineWidth=9;g.beginPath();g.arc(50,50,47,0,7);g.stroke();g.strokeStyle='#ffd45a';g.lineWidth=5;g.stroke();g.setLineDash([]);g.translate(50,50);g.scale(.76,.76);g.translate(-50,-50)}
   const shape=new Path2D(outline);
   g.strokeStyle='#231407';g.lineWidth=8;g.stroke(shape);
   g.fillStyle=base;g.fill(shape);
