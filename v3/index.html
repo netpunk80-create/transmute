@@ -1059,7 +1059,7 @@ const refined={
 // Puzzle pilot: boards 6-10 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
-5:{pilot:true,target:35,name:'Brittle',tip:'Cracked pads crumble after one use.',map:[
+5:{pilot:true,target:35,name:'Brittle',tip:'Some pads power off after one use.',map:[
 'S...#......*',
 '.2..#.###...',
 '....#...#.P.',
@@ -1625,6 +1625,7 @@ const sfx={
     else if(m=='cork'){tone(225,.095,'sine',.29*k,112);hiss(.07,'lowpass',925,.21*k,320)}
     else{tone(300,.08,'triangle',.2*k,200);hiss(.08,'bandpass',2500,.1*k)}},
   coin:()=>{tone(1320,.1,'triangle',.18);tone(1760,.2,'triangle',.18,0,.07)},
+  powerOff:()=>tone(520,.4,'sine',.12,110,.25),
   morph:()=>{tone(300,.35,'sine',.2,1200);hiss(.3,'bandpass',800,.08,4000)},
   shatter:()=>{
     hiss(.22,'highpass',2400,.23);hiss(.45,'bandpass',3500,.155,1200,.055);
@@ -1717,8 +1718,7 @@ function buildBg(){
   if(L.open)each(t=>t=='D',(r,c,x,y)=>{g.fillStyle='rgba(50,30,15,.35)';g.fillRect(x,y,cs*.12,cs);g.fillRect(x+cs*.88,y,cs*.12,cs)});
   // pads
   L.pads.forEach(p=>{
-    if(p.spent){g.fillStyle='rgba(30,14,4,.45)';for(const [a,b,z] of [[-.16,-.1,.09],[.12,-.14,.07],[.05,.13,.1],[-.12,.15,.06],[.18,.06,.05]]){g.beginPath();g.arc((p.x+a)*cs,(p.y+b)*cs,z*cs,0,7);g.fill()}return}
-    g.save();g.translate((p.x-.5)*cs,(p.y-.5)*cs);g.scale(cs,cs);paintPad(g,p.brittle?'1234'[Object.keys(MAT).indexOf(p.m)]:p.m[0]);g.restore()
+    g.save();g.translate((p.x-.5)*cs,(p.y-.5)*cs);g.scale(cs,cs);paintPad(g,p.m[0],p.spent);g.restore()
   });
   // wooden bridges over water
   each(t=>t=='=',(r,c,x,y)=>{const v=tile(r-1,c)==='='||tile(r+1,c)==='=';
@@ -1821,14 +1821,16 @@ function drawBall(t){
   ctx.globalAlpha=1}
 
 // One set of pad emblems for WebGL textures, the canvas fallback and the guide.
-function paintPad(g,ch){
-  const brittle='1234'.includes(ch);if(brittle)ch='sgce'['1234'.indexOf(ch)];
-  const [outline,icon,accent,base]={
+// off: a used one-shot pad, drawn powered down in grays.
+function paintPad(g,ch,off){
+  if('1234'.includes(ch))ch='sgce'['1234'.indexOf(ch)];
+  let [outline,icon,accent,base]={
     s:['M50 4L91 27V73L50 96L9 73V27Z','M50 15L81 33V67L50 85L19 67V33Z M68 50A18 18 0 1 0 32 50A18 18 0 1 0 68 50','#f1f8ff','#293442'],
     g:['M50 2L98 50L50 98L2 50Z','M15 49L34 29H66L85 49L50 83Z','#92f7ff','#003b7c'],
     c:['M50 4A46 46 0 1 1 49.9 4Z','M47 78Q18 70 24 57L32 56Q10 33 33 38Q30 21 43 28Q50 3 59 28Q73 22 68 39Q91 32 69 56L78 57Q81 70 55 78L55 88H47Z','#ffe28a','#643411'],
     e:['M50 2L96 89H4Z','M49 81Q21 76 37 49Q39 61 45 58Q39 42 52 25Q51 39 63 49Q83 75 49 81Z','#ffce39','#ac2004']
   }[ch];
+  if(off){accent='#7d7a74';base='#3b3936'}
   g.save();g.scale(.01,.01);g.lineJoin='round';
   const shape=new Path2D(outline);
   g.strokeStyle='#231407';g.lineWidth=8;g.stroke(shape);
@@ -1838,11 +1840,6 @@ function paintPad(g,ch){
   if(ch!=='s'){
     g.strokeStyle=base;g.lineWidth=5;
     g.stroke(new Path2D({g:'M19 49H81 M37 30L50 78L63 30',c:'M51 74V36 M51 62L36 48 M51 55L64 43',e:'M47 81Q40 73 51 62Q62 74 54 81'}[ch]))
-  }
-  if(brittle){
-    const crack=new Path2D('M44 4L52 26L40 44L56 60L46 80L52 96 M40 44L18 40 M56 60L84 66 M52 26L70 18');
-    g.strokeStyle='#140a04';g.lineWidth=11;g.stroke(crack);
-    g.strokeStyle='#fff3d6';g.lineWidth=4;g.stroke(crack)
   }
   g.restore()
 }
@@ -2392,7 +2389,7 @@ function step(dt){
   for(const p of L.coins){if(!p.got&&Math.hypot(p.x-ball.x,p.y-ball.y)<BR+.22){p.got=true;got++;buzz(25);sfx.coin();burst(p.x,p.y,10,{s:2,l:.5,c:['#ffe08a','#e0b04a'],z:.04})}}
   if(L.seal?.got&&Math.hypot(ball.x-L.seal.x,ball.y-L.seal.y)<.42){L.seal=null;findSeal()}
   for(const p of L.pads){if(!p.spent&&p.m!=ball.mat&&Math.hypot(p.x-ball.x,p.y-ball.y)<.38){ball.mat=p.m;sfx.morph();buzz(30);
-    if(p.brittle){p.spent=true;buildBg();sfx.crack();burst(p.x,p.y,16,{s:2,l:.6,c:['#8a5a2a','#5a3a1a','#c99a5b'],z:.05,k:'shard'})}
+    if(p.brittle){p.spent=true;buildBg();sfx.powerOff();burst(p.x,p.y,8,{s:.8,l:.5,c:['#9a978f','#6b6862'],z:.05})}
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast('Clunk. The iron doors are open.')}}

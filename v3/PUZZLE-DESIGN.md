@@ -20,7 +20,7 @@ Every mechanism only ever *opened* things. Plates opened gates, pads changed mat
 
 | Tile | Rule |
 |---|---|
-| `1 2 3 4` | Brittle pad (steel, glass, cork, ember). Works once, then crumbles. Drawn with cracks. |
+| `1 2 3 4` | Brittle pad (steel, glass, cork, ember). Looks like a normal pad. Works once, then powers off and turns gray. |
 | `=` | Wooden bridge over water. Anything can cross. |
 | Fire | On pilot boards, an ember touching wood burns every connected `W` and `=`. Burned walls become floor, burned bridges become water. |
 | Ember on a bridge | The bridge burns and the ball falls in. |

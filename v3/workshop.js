@@ -141,10 +141,10 @@ function workshop(T,host,levels,field,paintPad,visualScale){
      art(x,y,1,1,.07,g=>paintPad(g,ch))
    }
    if('1234'.includes(ch)){
-     // Brittle pads crumble after one use; rubble stays underneath.
-     art(x,y,1,1,.03,g=>{g.fillStyle='rgba(30,14,4,.5)';for(const [a,b,z] of [[.34,.4,.09],[.62,.36,.07],[.55,.63,.1],[.38,.65,.06],[.68,.56,.05]]){g.beginPath();g.arc(a,b,z,0,7);g.fill()}});
-     const group=new T.Group();scene.add(group);brittle.push({x,y,group});
-     art(x,y,1,1,.07,g=>paintPad(g,ch),group)
+     // One-shot pads look normal until used, then power off to gray.
+     const group=new T.Group(),off=new T.Group();scene.add(group,off);brittle.push({x,y,group,off});
+     art(x,y,1,1,.07,g=>paintPad(g,ch),group);
+     art(x,y,1,1,.07,g=>paintPad(g,ch,true),off)
    }
    if(ch==='='){
      // Wooden bridge over water; it burns away with the wood it touches.
@@ -274,7 +274,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  function draw(t,L,b,cv){
    if(renderer.domElement.width!==cv.width)renderer.setSize(cv.width,cv.height,false);
    for(const {i,j,group} of gates)group.visible=L.t[j][i]==='W'||L.t[j][i]==='='||(L.t[j][i]==='D'&&!L.open);
-   for(const p of brittle)p.group.visible=!L.pads.some(q=>q.spent&&q.x===p.x&&q.y===p.y);
+   for(const p of brittle){const used=L.pads.some(q=>q.spent&&q.x===p.x&&q.y===p.y);p.group.visible=!used;p.off.visible=used}
    coins.forEach((c,i)=>{c.visible=!L.coins[i].got;c.position.z=.032*Math.sin(3*t+i)});
    const travelPlate=L.press&&!L.press.buoy?Math.min(1,(L.age-L.press.start)/.16):1;
    switches.forEach(o=>o.position.z=L.open?.16-.095*travelPlate:.16);
