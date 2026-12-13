@@ -1,0 +1,58 @@
+# Puzzle Design: Pilot Boards 6 to 10
+
+Select in Settings > Board set > **Puzzle pilot**. These boards replace boards 6 to 10 and have their own best times, ghosts and badges.
+
+## Why the old boards felt like mazes
+
+Every mechanism only ever *opened* things. Plates opened gates, pads changed material, and nothing could be lost. When no action can hurt you, order never matters, so the "puzzle" is just finding the route. Tips also told players the answer.
+
+## Principles we follow
+
+1. **One idea per board.** Each board is built around a single insight.
+2. **Design backwards.** Start from the insight, then build walls that force it.
+3. **The catch.** The obvious move must be wrong. Players should try it, fail, and then see why (catch, then revelation).
+4. **Misdirection.** Bait pads sit where they look useful.
+5. **Teach, test, twist, combine.** Boards 6 to 10 follow that order.
+6. **Irreversible actions.** A puzzle needs at least one move that can ruin the run. No checkpoints: a wrong order means a restart.
+7. **Tips name the rule only.** Never the solution.
+
+## New rules
+
+| Tile | Rule |
+|---|---|
+| `1 2 3 4` | Brittle pad (steel, glass, cork, ember). Works once, then crumbles. Drawn with cracks. |
+| `=` | Wooden bridge over water. Anything can cross. |
+| Fire | On pilot boards, an ember touching wood burns every connected `W` and `=`. Burned walls become floor, burned bridges become water. |
+| Ember on a bridge | The bridge burns and the ball falls in. |
+
+## The checker
+
+`node v3/puzzle-check.cjs` explores every state (position, material, gates, burned wood, spent pads, coins) for each pilot board. It reports:
+
+- **clear**: shortest solution in moves
+- **3 coins**: shortest full collection
+- **traps**: irreversible actions that turn a winnable run into a lost one
+
+A board fails the check if it is unsolvable, has no 3-coin solution, or has **no traps**. No traps means order doesn't matter, so it's a maze, not a puzzle.
+
+`node v3/puzzle-routes.cjs` drives the real physics along the checker's route and confirms each board is winnable under its target time.
+
+## The boards
+
+| # | Name | Rule taught | Catch | Insight |
+|---|---|---|---|---|
+| 6 | Brittle | Brittle pads | Using the glass pad before the plate | Glass is needed twice; open the door first |
+| 7 | Cork Steps | Brittle + bait | Taking the easy glass pad | You need cork to float later; the glass wastes the path |
+| 8 | Kindling | Fire spread | Grabbing the nearby ember | Ember burns the bridge you need; cross first |
+| 9 | Firebreak | Fire as a cost | Burning the fence right away | The plate is past the bridge; fire takes both |
+| 10 | Transmute | Combine all | Using either brittle pad early | Plate, then ember, then cork, in that order |
+
+## Playtest questions
+
+- Did you fail at least once before seeing the trick? (Good.)
+- Did failing feel fair, or did it feel random?
+- Did any board solve itself on the first try?
+- Is the target time tight but reachable?
+- Were the cracks and bridges readable on a phone?
+
+Targets were set from bot runs, not humans. Adjust after playtesting.

@@ -292,8 +292,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Refined changes ten boards, including all five finales. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option><option value="puzzle">Puzzle pilot · boards 6–10</option></select></label>
+<p class="note">Refined changes ten boards, including all five finales. Puzzle pilot replaces boards 6–10 with ordering puzzles and uses Refined everywhere else. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -820,15 +820,16 @@ save.challenge??=0;
 save.times??=[{}, {}, {}];
 save.elementBest??={};save.elementTimes??=[{},{},{}];
 save.refinedBest??={};save.refinedTimes??=[{},{},{}];
-function bank(i,isRefined,isElements){
- const scores=isRefined?save.refinedBest:isElements?save.elementBest:save.b;
- const times=isRefined?save.refinedTimes:isElements?save.elementTimes:save.times;
+save.puzzleBest??={};save.puzzleTimes??=[{},{},{}];
+function bank(i,isRefined,isElements,isPuzzle){
+ const scores=isPuzzle?save.puzzleBest:isRefined?save.refinedBest:isElements?save.elementBest:save.b;
+ const times=isPuzzle?save.puzzleTimes:isRefined?save.refinedTimes:isElements?save.elementTimes:save.times;
  return {scores,times,best:scores[i]?.variant?null:scores[i]}
 }
 function combined(i){
  const a=save.b[i],b=save.elementBest[i];
- const c=save.refinedBest[i];
- const scores=[a,b,c].filter(Boolean);
+ const c=save.refinedBest[i],d=save.puzzleBest[i];
+ const scores=[a,b,c,d].filter(Boolean);
  return scores.length?{t:Math.min(...scores.map(v=>v.t)),c:Math.max(...scores.map(v=>v.c))}:null
 }
 function store(){
@@ -1055,7 +1056,97 @@ const refined={
     "###########G"
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
-function revision(i){return !save.original&&!save.archive&&refined[i]}
+// Puzzle pilot: boards 6-10 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
+// New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
+const puzzles={
+5:{pilot:true,target:35,name:'Brittle',tip:'Cracked pads crumble after one use.',map:[
+'S...#......*',
+'.2..#.###...',
+'....#...#.P.',
+'.O......#...',
+'....O.......',
+'............',
+'xxxxxxxxxxxx',
+'xxxxxxxxxxxx',
+'#####D######',
+'...........*',
+'.O..####..O.',
+'....#..#....',
+'.*..#G.#..O.',
+'....#..#....',
+'.O..##.##...',
+'............']},
+6:{pilot:true,target:30,name:'Cork Steps',tip:'',map:[
+'S....#...*..',
+'..3..#......',
+'.....#..O...',
+'............',
+'~~~~~~~~~~~~',
+'~~~~~~~~~~~~',
+'...#2#..*...',
+'xxxxxxxxxxxx',
+'xxxxxxxxxxxx',
+'~~~~~~~~~~~~',
+'~~~~~~~~~~~~',
+'....O.......',
+'.*......O...',
+'....##......',
+'.O..#G......',
+'....#.......']},
+7:{pilot:true,target:25,name:'Kindling',tip:'Embers set wood alight, and fire spreads through every connected plank. Bridges burn too.',map:[
+'S......#..*.',
+'.O.....#....',
+'...e...#..O.',
+'.......#....',
+'.O..........',
+'~~~~~==~~~~~',
+'~~~~~==~~~~~',
+'......W.....',
+'..e...W..O..',
+'......W.....',
+'.O....W.....',
+'......W.*...',
+'.*....WWWWW.',
+'......#...#.',
+'..O...#.G.#.',
+'......#...#.']},
+8:{pilot:true,target:40,name:'Firebreak',tip:'',map:[
+'S.....#....*',
+'......#.....',
+'.O.e..#..G..',
+'......#.....',
+'.O....##D###',
+'........WW..',
+'..O......W..',
+'.........W.O',
+'~~~~~~~~==~~',
+'~~~~~~~~=~~~',
+'.....O......',
+'..*.........',
+'....###.....',
+'.O..#P#..*..',
+'....#.#.....',
+'.........O..']},
+9:{pilot:true,target:40,name:'Transmute',tip:'',map:[
+'S.....O#.*..',
+'...4...#..3.',
+'.O.....#....',
+'.......##W##',
+'....O.......',
+'..WWWWWWWWWW',
+'#==#~~~~~~~~',
+'#==#~~~~~~~~',
+'....####D###',
+'.*...#......',
+'.....#..O...',
+'.O...#......',
+'.....#.*....',
+'..P..#....O.',
+'.....#..G...',
+'.O...#......']}
+};
+// end puzzles
+function revision(i){return save.puzzle&&puzzles[i]||!save.original&&!save.archive&&refined[i]}
 // Bonus boards are registered lazily beyond the daily slot. They never enter campaign totals.
 const trials=[
   {name:'The Lens Room',finish:'Moonstone',color:'#bcecff',tip:'Find glass, then pass through the blue beam at the diamond to open the seal.',map:[
@@ -1191,11 +1282,13 @@ function findSeal(){
 function parse(i){
   const o={age:0,rotors:[],gates:[],flows:[],t:[],holes:[],coins:[],pads:[],plates:[],mags:[],water:[],s:null,goal:null,open:false};
   const rev=revision(i);
-  if(rev){o.refined=true;o.map=rev.map.slice()}
+  if(rev){o.refined=!rev.pilot;o.puzzle=!!rev.pilot;o.map=rev.map.slice()}
   const layout=rev||LEVELS[i];
   layout.map.forEach((row,r)=>{o.t[r]=[];[...row].forEach((ch,c)=>{
     const p={x:c+.5,y:r+.5};
-    o.t[r][c]='#WMD~x'.includes(ch)?ch:'.';
+    o.t[r][c]='#WMD~x='.includes(ch)?ch:'.';
+    if(ch==='=')o.water.push(p);
+    if('1234'.includes(ch))o.pads.push({...p,m:Object.keys(MAT)['1234'.indexOf(ch)],brittle:true});
     if(ch==='R')o.rotors.push(p);
     if(ch==='T')o.gates.push({...p,closed:true});
     if('><^v'.includes(ch)){
@@ -1607,7 +1700,7 @@ function buildBg(){
   if(artMaps)g.drawImage(artMaps.floor,0,0,W,H);
   const each=(f,fn)=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(f(L.t[r][c]))fn(r,c,c*cs,r*cs)};
   // water
-  each(t=>t=='~',(r,c,x,y)=>{const w=g.createLinearGradient(x,y,x+cs,y+cs);w.addColorStop(0,'#3f86ad');w.addColorStop(1,'#2a6387');g.fillStyle=w;g.fillRect(x-.3,y-.3,cs+.6,cs+.6)});
+  each(t=>t=='~'||t=='=',(r,c,x,y)=>{const w=g.createLinearGradient(x,y,x+cs,y+cs);w.addColorStop(0,'#3f86ad');w.addColorStop(1,'#2a6387');g.fillStyle=w;g.fillRect(x-.3,y-.3,cs+.6,cs+.6)});
   each(t=>t=='~',(r,c,x,y)=>{g.fillStyle='rgba(20,40,60,.45)';const e=cs*.07;
     if(tile(r-1,c)!='~'&&r>0)g.fillRect(x,y,cs,e);if(tile(r,c-1)!='~'&&c>0)g.fillRect(x,y,e,cs);
     g.fillStyle='rgba(255,240,210,.35)';if(tile(r+1,c)!='~'&&r<ROWS-1)g.fillRect(x,y+cs-e*.6,cs,e*.6);if(tile(r,c+1)!='~'&&c<COLS-1)g.fillRect(x+cs-e*.6,y,e*.6,cs)});
@@ -1624,8 +1717,15 @@ function buildBg(){
   if(L.open)each(t=>t=='D',(r,c,x,y)=>{g.fillStyle='rgba(50,30,15,.35)';g.fillRect(x,y,cs*.12,cs);g.fillRect(x+cs*.88,y,cs*.12,cs)});
   // pads
   L.pads.forEach(p=>{
-    g.save();g.translate((p.x-.5)*cs,(p.y-.5)*cs);g.scale(cs,cs);paintPad(g,p.m[0]);g.restore()
+    if(p.spent){g.fillStyle='rgba(30,14,4,.45)';for(const [a,b,z] of [[-.16,-.1,.09],[.12,-.14,.07],[.05,.13,.1],[-.12,.15,.06],[.18,.06,.05]]){g.beginPath();g.arc((p.x+a)*cs,(p.y+b)*cs,z*cs,0,7);g.fill()}return}
+    g.save();g.translate((p.x-.5)*cs,(p.y-.5)*cs);g.scale(cs,cs);paintPad(g,p.brittle?'1234'[Object.keys(MAT).indexOf(p.m)]:p.m[0]);g.restore()
   });
+  // wooden bridges over water
+  each(t=>t=='=',(r,c,x,y)=>{const v=tile(r-1,c)==='='||tile(r+1,c)==='=';
+    g.fillStyle='rgba(30,15,5,.35)';g.fillRect(x+cs*.05,y+cs*.08,cs*.95,cs*.95);
+    for(let k=0;k<4;k++){g.fillStyle=k%2?'#b07a45':'#c58d52';
+      v?g.fillRect(x,y+k*cs/4+cs*.01,cs,cs/4-cs*.03):g.fillRect(x+k*cs/4+cs*.01,y,cs/4-cs*.03,cs)}
+    g.fillStyle='#4a3a2a';for(const [a,b] of [[.15,.15],[.85,.15],[.15,.85],[.85,.85]]){g.beginPath();g.arc(x+cs*a,y+cs*b,cs*.035,0,7);g.fill()}});
   // plates
   L.plates.forEach(p=>{const x=p.x*cs,y=p.y*cs,s=cs*.36,d=L.open?cs*.03:cs*.08;
     g.fillStyle='rgba(40,18,4,.4)';g.fillRect(x-s+d,y-s+d,s*2,s*2);
@@ -1722,6 +1822,7 @@ function drawBall(t){
 
 // One set of pad emblems for WebGL textures, the canvas fallback and the guide.
 function paintPad(g,ch){
+  const brittle='1234'.includes(ch);if(brittle)ch='sgce'['1234'.indexOf(ch)];
   const [outline,icon,accent,base]={
     s:['M50 4L91 27V73L50 96L9 73V27Z','M50 15L81 33V67L50 85L19 67V33Z M68 50A18 18 0 1 0 32 50A18 18 0 1 0 68 50','#f1f8ff','#293442'],
     g:['M50 2L98 50L50 98L2 50Z','M15 49L34 29H66L85 49L50 83Z','#92f7ff','#003b7c'],
@@ -1737,6 +1838,11 @@ function paintPad(g,ch){
   if(ch!=='s'){
     g.strokeStyle=base;g.lineWidth=5;
     g.stroke(new Path2D({g:'M19 49H81 M37 30L50 78L63 30',c:'M51 74V36 M51 62L36 48 M51 55L64 43',e:'M47 81Q40 73 51 62Q62 74 54 81'}[ch]))
+  }
+  if(brittle){
+    const crack=new Path2D('M44 4L52 26L40 44L56 60L46 80L52 96 M40 44L18 40 M56 60L84 66 M52 26L70 18');
+    g.strokeStyle='#140a04';g.lineWidth=11;g.stroke(crack);
+    g.strokeStyle='#fff3d6';g.lineWidth=4;g.stroke(crack)
   }
   g.restore()
 }
@@ -1942,8 +2048,8 @@ function draw(t){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.drawImage(bg,0,0,cs*COLS,cs*ROWS);
   ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=Math.max(1,cs*.03);
-  L.water.forEach(p=>{const o=(Math.sin(t*1.3+p.x*1.7+p.y*2.3)+1)/2;ctx.beginPath();ctx.moveTo((p.x-.3)*cs,(p.y-.2+o*.4)*cs);ctx.quadraticCurveTo(p.x*cs,(p.y-.32+o*.4)*cs,(p.x+.3)*cs,(p.y-.2+o*.4)*cs);ctx.stroke()});
-  L.pads.forEach(p=>{if(p.m==ball.mat)return;ctx.strokeStyle=`rgba(255,230,150,${.25+.2*Math.sin(t*3+p.x)})`;ctx.lineWidth=cs*.04;ctx.beginPath();ctx.arc(p.x*cs,p.y*cs,cs*.46,0,7);ctx.stroke()});
+  L.water.forEach(p=>{if(tile(Math.floor(p.y),Math.floor(p.x))==='=')return;const o=(Math.sin(t*1.3+p.x*1.7+p.y*2.3)+1)/2;ctx.beginPath();ctx.moveTo((p.x-.3)*cs,(p.y-.2+o*.4)*cs);ctx.quadraticCurveTo(p.x*cs,(p.y-.32+o*.4)*cs,(p.x+.3)*cs,(p.y-.2+o*.4)*cs);ctx.stroke()});
+  L.pads.forEach(p=>{if(p.m==ball.mat||p.spent)return;ctx.strokeStyle=`rgba(255,230,150,${.25+.2*Math.sin(t*3+p.x)})`;ctx.lineWidth=cs*.04;ctx.beginPath();ctx.arc(p.x*cs,p.y*cs,cs*.46,0,7);ctx.stroke()});
   ctx.save();
   ctx.scale(cs,cs);
   function halo(p,r,color,width=.045){
@@ -2097,8 +2203,17 @@ function readInput(){
   tilt.x=clamp(x);tilt.y=clamp(y)}
 
 /* ---------- physics and rules ---------- */
-function burn(r,c){L.t[r][c]='.';buildBg();sfx.burn();buzz([20,30,20]);
-  burst(c+.5,r+.5,26,{s:2.5,l:.9,c:['#ffb03a','#ff6a1a','#ffe08a','#5a3a20'],z:.06,g:-2.5})}
+function burn(r,c){
+  // Pilot boards: fire runs through every connected plank, bridges included.
+  const cells=[[r,c]],seen=new Set([r*COLS+c]);
+  if(L.puzzle)for(let k=0;k<cells.length;k++){const [y,x]=cells[k];
+    for(const [dy,dx] of [[1,0],[-1,0],[0,1],[0,-1]]){const ny=y+dy,nx=x+dx;
+      if(!'W='.includes(tile(ny,nx))||seen.has(ny*COLS+nx))continue;seen.add(ny*COLS+nx);cells.push([ny,nx])}}
+  for(const [y,x] of cells){
+    L.t[y][x]=L.t[y][x]==='='?'~':'.';
+    burst(x+.5,y+.5,cells.length>4?10:26,{s:2.5,l:.9,c:['#ffb03a','#ff6a1a','#ffe08a','#5a3a20'],z:.06,g:-2.5})}
+  buildBg();sfx.burn();buzz([20,30,20]);
+  if(cells.length>1&&!L.spreadSeen){L.spreadSeen=true;toast('The fire spreads along the wood.')}}
 
 function collide(){
   const r0=Math.floor(ball.y),c0=Math.floor(ball.x),M=MAT[ball.mat];
@@ -2269,13 +2384,15 @@ function step(dt){
   const n=Math.max(1,Math.ceil(sp*dt/.1));
   for(let i=0;i<n;i++){ball.x+=ball.vx*dt/n;ball.y+=ball.vy*dt/n;collide();if(mode!='play')return}
   if(ball.mat=='ember'&&sp>.5&&Math.random()<dt*8){burst(ball.x,ball.y,1,{s:.8,l:.5,c:['#ffb03a','#ff6a1a'],z:.035,g:-1.5});if(Math.random()<.5)sfx.crackle()}
-  const cell=tile(Math.floor(ball.y),Math.floor(ball.x));
+  let cell=tile(Math.floor(ball.y),Math.floor(ball.x));
+  if(cell=='='&&ball.mat=='ember'){burn(Math.floor(ball.y),Math.floor(ball.x));cell='~'}
   ball.onWater=cell=='~';
   if(cell=='~'&&ball.mat!='cork'){fail(ball.mat=='ember'?'fizzle':'sink');return}
   if(cell=='x'&&ball.mat=='steel'){fail('crack');return}
   for(const p of L.coins){if(!p.got&&Math.hypot(p.x-ball.x,p.y-ball.y)<BR+.22){p.got=true;got++;buzz(25);sfx.coin();burst(p.x,p.y,10,{s:2,l:.5,c:['#ffe08a','#e0b04a'],z:.04})}}
   if(L.seal?.got&&Math.hypot(ball.x-L.seal.x,ball.y-L.seal.y)<.42){L.seal=null;findSeal()}
-  for(const p of L.pads){if(p.m!=ball.mat&&Math.hypot(p.x-ball.x,p.y-ball.y)<.38){ball.mat=p.m;sfx.morph();buzz(30);
+  for(const p of L.pads){if(!p.spent&&p.m!=ball.mat&&Math.hypot(p.x-ball.x,p.y-ball.y)<.38){ball.mat=p.m;sfx.morph();buzz(30);
+    if(p.brittle){p.spent=true;buildBg();sfx.crack();burst(p.x,p.y,16,{s:2,l:.6,c:['#8a5a2a','#5a3a1a','#c99a5b'],z:.05,k:'shard'})}
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast('Clunk. The iron doors are open.')}}
@@ -2311,6 +2428,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.puzzle)return puzzles[li].tip;
  if(L.refined)return refined[li].tip;
  const e=L.elements;
  if(!e)return LEVELS[li].tip;
@@ -2337,7 +2455,7 @@ function startLevel(i,retry){
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
   beginRun();
-  if(!retry)toast((i>=DAILY?'':challenge?modes[challenge]+' · '+fmt(targets[i])+' · ':'Star under '+fmt(targets[i])+' · ')+boardTip(),li===0?3000:6500);
+  if(!retry)toast((i>=DAILY?'':challenge?modes[challenge]+' · '+fmt(targets[i])+' · ':'Star under '+fmt(targets[i])+(boardTip()?' · ':''))+boardTip(),li===0?3000:6500);
   else if(!$('#toast').classList.contains('on'))hint()}
 
 let scoreFrame=0;
@@ -2462,8 +2580,8 @@ function showWin(){
   if(L.trial){trialWin(before);return}
   if(li===DAILY){dailyWin(before);return}
   const prior=chapterStatus(chapter),priorStars=prior.earned;
-  const variant=!!(L.elements||L.refined);
-  const {scores:records,times,best:b}=bank(li,L.refined,L.elements);
+  const variant=!!(L.elements||L.refined||L.puzzle);
+  const {scores:records,times,best:b}=bank(li,L.refined,L.elements,L.puzzle);
   if(challenge)times[challenge][li]=Math.min(timer,times[challenge][li]??Infinity);
   const rec=!b||timer<b.t;
   records[li]={t:rec?timer:b.t,c:Math.max(b?b.c:0,got)};
@@ -2525,7 +2643,7 @@ $('#book').onchange=e=>{chapter=+e.target.value;renderMenu()};
 function renderMenu(){
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+(save.original?'Original':save.archive?'Elements':'Refined')+' · Change in Settings';
+  $('#modeNote').textContent=modes[save.challenge]+' · '+(save.puzzle?'Puzzle pilot':save.original?'Original':save.archive?'Elements':'Refined')+' · Change in Settings';
   const {earned,need}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
@@ -2539,7 +2657,7 @@ function renderMenu(){
     chapter<save.path?'🔓 Next chapter open · ★ '+earned+' / 30':
     (save.hardcore?'Hardcore · ':'')+gateText(chapter);
   $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const rev=revision(i);
-    const {best:b,times}=bank(i,rev,!save.original&&elements[i]);
+    const {best:b,times}=bank(i,rev&&!rev.pilot,!save.original&&elements[i],rev?.pilot);
     const lock=i>=unlocked(),time=times[save.challenge][i];
     return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${(rev||l).name}</span><small>${lock?'Locked':save.challenge?(time?'Best '+fmt(time):'Limit '+fmt(targets[i])):b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${combined(i)?rating(i):""}${save.hardcore&&!lock?' · H '+hardLevel(i)+'/3':''}</span></button>`}).join('')}
 
@@ -2559,7 +2677,7 @@ function toast(m,ms=4500){
 }
 $('#toast').onclick=()=>{
   if($('#toast').classList.contains('on'))hint();
-  else toast(boardTip(),8000)
+  else toast(boardTip()||'No new rules on this board. Plan your order before you roll.',8000)
 };
 
 function onOri(e){
@@ -2608,6 +2726,9 @@ if(!Array.isArray(save.legacySpeed)){
   save.legacySpeed=Object.keys(adjustedTargets).map(Number).filter(i=>combined(i)?.t<targets[i])
 }
 Object.assign(targets,adjustedTargets);
+const baseTargets=targets.slice();
+function pilotTargets(){for(const [i,b] of Object.entries(puzzles))targets[i]=save.puzzle?b.target:baseTargets[i]}
+pilotTargets();
 const hasTimeStar=(i,b)=>b.t<targets[i]||(i!==DAILY&&save.legacySpeed.includes(i));
 const stars=i=>{
   const b=i===DAILY?historyDaily[LEVELS[i].day]:combined(i);
@@ -2787,7 +2908,7 @@ function progress(){
     originalFast===20,originalCoins===60&&originalFast===20,longest>=7];
   badges.push(badges.every(Boolean));
   for(let i=0;i<chapters.length;i++)badges.push(chapterStatus(i).cleared===10);
-  badges.push(starsWon===maximum,...[1,2].map(k=>Object.keys(save.times[k]).length+Object.keys(save.elementTimes[k]).length+Object.keys(save.refinedTimes[k]).length>0));
+  badges.push(starsWon===maximum,...[1,2].map(k=>Object.keys(save.times[k]).length+Object.keys(save.elementTimes[k]).length+Object.keys(save.refinedTimes[k]).length+Object.keys(save.puzzleTimes[k]).length>0));
   badges.push(...chapters.map((_,i)=>chapterStatus(i).earned===30),hardCount()>=30,hardCount()===maximum);
   const {found,used,results}=save.trials;
   const wins=Object.values(results);
@@ -2818,7 +2939,7 @@ $('#trophies').onclick=cabinet;
 $('#closeCabinet').onclick=()=>screenFor('home');
 $('#ghost').checked=!!save.ghost;
 $('#ghost').onchange=e=>{save.ghost=e.target.checked;store()};
-const slots=Array.from({length:DAILY},(_,i)=>ghostPrefix+i).concat(ghostPrefix+'daily',Object.keys(elements).map(k=>ghostPrefix+'elements.'+k),Object.keys(refined).map(k=>ghostPrefix+'refined.'+k));
+const slots=Array.from({length:DAILY},(_,i)=>ghostPrefix+i).concat(ghostPrefix+'daily',Object.keys(elements).map(k=>ghostPrefix+'elements.'+k),Object.keys(refined).map(k=>ghostPrefix+'refined.'+k),Object.keys(puzzles).map(k=>ghostPrefix+'puzzle.'+k));
 for(const host of document.querySelectorAll('.panel, #home .cover')){
  const el=document.createElement('p');el.className='saveNotice note';el.hidden=true;
  el.setAttribute('role','alert');host.prepend(el)
@@ -2880,6 +3001,15 @@ function validateBackup({format,records:r}){
  if(c.legacySpeed!==undefined)check(Array.isArray(c.legacySpeed)&&c.legacySpeed.length<=5&&c.legacySpeed.every(i=>int(i)&&Object.hasOwn(adjustedTargets,i)));
  check(c.original===undefined||typeof c.original==='boolean');
  check(c.archive===undefined||typeof c.archive==='boolean');
+ check(c.puzzle===undefined||typeof c.puzzle==='boolean');
+ if(c.puzzleBest!==undefined){
+   check(obj(c.puzzleBest));
+   for(const [k,v] of Object.entries(c.puzzleBest))check(Object.hasOwn(puzzles,k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
+ }
+ if(c.puzzleTimes!==undefined){
+   check(Array.isArray(c.puzzleTimes)&&c.puzzleTimes.length===3);
+   for(const t of c.puzzleTimes)check(obj(t)&&Object.entries(t).every(([k,v])=>Object.hasOwn(puzzles,k)&&num(v)))
+ }
  if(c.refinedBest!==undefined){
    check(obj(c.refinedBest));
    for(const [k,v] of Object.entries(c.refinedBest))check(Object.hasOwn(refined,k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
@@ -2938,8 +3068,8 @@ let run,ghost=null;
 function beginRun(){
   if(L.trial){ghost=null;run={started:false};return}
   const day=li===DAILY?LEVELS[li].day:null;
-  const key=ghostPrefix+(L.refined?'refined.'+li:L.elements?'elements.'+li:day===null?li:'daily');
-  const best=day===null?bank(li,L.refined,L.elements).best:historyDaily[day];
+  const key=ghostPrefix+(L.puzzle?'puzzle.'+li:L.refined?'refined.'+li:L.elements?'elements.'+li:day===null?li:'daily');
+  const best=day===null?bank(li,L.refined,L.elements,L.puzzle).best:historyDaily[day];
   const old=loadRecord(key);
   ghost=old&&old.day===day&&old.time===best?.t&&old.points?.length>=6?old:null;
   run={day,key,started:false,glass:false,coins:0,interval:.05,points:[0,ball.x,ball.y],lastSave:0};
@@ -3020,7 +3150,7 @@ function pause(){
   if(mode!=='play')return;
   clearInput();
   persistStats();
-  $('#objective').textContent =L.trial?LEVELS[li].name+' — '+boardTip():(L.refined?refined[li]:LEVELS[li]).name+' · Target '+fmt(targets[li])+' · '+rating(li)+' — '+boardTip();
+  $('#objective').textContent =L.trial?LEVELS[li].name+' — '+boardTip():(L.puzzle?puzzles[li]:L.refined?refined[li]:LEVELS[li]).name+' · Target '+fmt(targets[li])+' · '+rating(li)+' — '+boardTip();
   screenFor('pause')
 }
 function resume(){
@@ -3038,7 +3168,7 @@ function settings(){
     option.disabled=locked;finish.add(option)
   });
   finish.value=save.finish;
-  $('#layout').value=save.original?'old':save.archive?'archive':'new';$('#challenge').value=save.challenge;$('#input').value=save.input;$('#gain').value=save.gain;
+  $('#layout').value=save.puzzle?'puzzle':save.original?'old':save.archive?'archive':'new';$('#challenge').value=save.challenge;$('#input').value=save.input;$('#gain').value=save.gain;
   $('#percent').value=save.gain+'%';vibrationLabel()
 }
 function vibrationLabel(){$('#buzz').textContent='Vibration '+(save.vibrate===false?'off':'on')}
@@ -3049,7 +3179,7 @@ $('#hardcore').onchange=e=>{
   advancePath(save.hardcore);save.u=Math.min(20,unlocked());store()
 };
 $('#finish').onchange=e=>{save.finish=+e.target.value;store()};
-$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';store()};
+$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';save.puzzle=e.target.value==='puzzle';pilotTargets();store()};
 $('#challenge').onchange=e=>{save.challenge=+e.target.value;store()};
 $('#input').onchange=e=>{
   save.input=e.target.value;store();
@@ -3095,7 +3225,7 @@ let resetArm=false;
 $('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Erase campaign, trials, stats & ghosts? Tap again';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
   stats=freshStats();persistStats();
   try{for(const k of slots)if(k!==ghostPrefix+'daily'){pending.delete(k);localStorage.removeItem(k)}}catch{storageWarning=true}
-  chapter=0;save.trials=blankTrials();save.legacySpeed=[];save.path=0;save.hardStars={};save.finish=0;save.u=1;save.b={};save.extended={};save.refinedBest={};save.refinedTimes=[{},{},{}];save.elementBest={};save.elementTimes=[{},{},{}];save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
+  chapter=0;save.trials=blankTrials();save.legacySpeed=[];save.path=0;save.hardStars={};save.finish=0;save.u=1;save.b={};save.extended={};save.refinedBest={};save.refinedTimes=[{},{},{}];save.puzzleBest={};save.puzzleTimes=[{},{},{}];save.elementBest={};save.elementTimes=[{},{},{}];save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
 
 stage.addEventListener('pointerdown',e=>{if(mode!='play')return;drag.on=true;drag.ox=drag.x=e.clientX;drag.oy=drag.y=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(drag.on){drag.x=e.clientX;drag.y=e.clientY}});

@@ -1,0 +1,41 @@
+// Replays each puzzle pilot board in the real game physics.
+// The route is the checker's shortest three-coin solution, reduced to its turns.
+// Run: node puzzle-routes.cjs
+const document={querySelector:()=>({getContext:()=>{}})}
+const {analyze}=require('./puzzle-check.cjs');
+const src=require('fs').readFileSync(require('path').join(__dirname,'index.html'),'utf8')
+eval(src.slice(src.indexOf('const LEVELS'),src.indexOf('/* ---------- sound'))+src.slice(src.indexOf('function burn'),src.indexOf('function fail('))+src.slice(src.indexOf('const targets='),src.indexOf('const total=()'))+`
+function fail(k){mode=k}
+function writeRecord(){}
+const sfx=new Proxy({},{get:()=>()=>{}}),toast=()=>{},burst=()=>{},buildBg=()=>{};
+const assert=require('node:assert/strict');
+save.puzzle=true;pilotTargets();
+const turns=route=>{const p=route.split(' ').map(h=>[...h].map(v=>parseInt(v,16)));
+  return p.filter((q,k)=>k===0||k===p.length-1||(p[k-1][0]-q[0])!==(q[0]-p[k+1][0])||(p[k-1][1]-q[1])!==(q[1]-p[k+1][1]))};
+function run(i,points){
+  li=i;L=parse(li);assert(L.puzzle);
+  ball={...L.s,mat:'steel',vx:0,vy:0,rot:0,cool:0,s:1,a:1};mode='play';got=0;let elapsed=0;const mats=new Set(['steel']);
+  for(const [cx,cy] of points){const x=cx+.5,y=cy+.5;
+    for(let j=0;j<480&&mode=='play';j++){const dx=x-ball.x,dy=y-ball.y;if(Math.hypot(dx,dy)<.055)break;
+      tilt.x=clamp((95*dx-16*ball.vx)/MAT[ball.mat].acc);tilt.y=clamp((95*dy-16*ball.vy)/MAT[ball.mat].acc);
+      elapsed+=1/120;step(1/120);mats.add(ball.mat)}
+    if(mode!='play')break}
+  return {mode,elapsed,got,mats:[...mats],at:ball.x.toFixed(1)+','+ball.y.toFixed(1)}
+}
+for(const [k,b] of Object.entries(puzzles)){
+  const i=+k,r=analyze(b.map),res=run(i,turns(r.route));
+  const ok=res.mode==='win'&&res.got===3&&res.elapsed<targets[i];
+  if(!ok)process.exitCode=1;
+  console.log((i+1)+' '+b.name+': '+(ok?'pass':'FAIL')+' · '+res.mode+' · '+res.elapsed.toFixed(1)+'s / target '+targets[i]+' · coins '+res.got+' · '+res.mats.join(' ')+(ok?'':' · ended at '+res.at));
+}
+// Rule checks: a brittle pad works once, fire spreads, an ember on a bridge fizzles.
+li=5;L=parse(li);const pad=L.pads.find(p=>p.brittle);
+ball={...pad,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
+assert.equal(ball.mat,pad.m);assert(pad.spent);
+ball.mat='steel';step(1/120);assert.equal(ball.mat,'steel');
+li=8;L=parse(li);burn(5,9);
+assert.equal(L.t[5][8],'.');assert.equal(L.t[8][8],'~');assert.equal(L.t[9][8],'~');
+li=7;L=parse(li);ball={x:5.5,y:5.5,mat:'ember',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
+assert.equal(mode,'fizzle');assert.equal(L.t[12][8],'.');
+console.log('Brittle pads, spreading fire and burning bridges behave as checked');
+`)

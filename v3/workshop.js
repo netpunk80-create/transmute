@@ -76,7 +76,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  }
  const floor=mesh(new T.PlaneGeometry(12,16),new T.MeshLambertMaterial({map:artMaps?painted(artMaps.floor):oak,color:night?0xb9d7ff:0xffffff}),6,8,0);
  floor.castShadow=false;
- const gates=[],coins=[],switches=[],magnets=[],timed=[],rotors=[];
+ const gates=[],coins=[],switches=[],magnets=[],timed=[],rotors=[],brittle=[];
  // Coalesce adjacent wall cells without changing the playable footprint.
  const used=new Set();
  const wall=(x,y)=>map[y]?.[x]==='#'&&!used.has(y*12+x);
@@ -139,6 +139,19 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    }
    if('egsc'.includes(ch)){
      art(x,y,1,1,.07,g=>paintPad(g,ch))
+   }
+   if('1234'.includes(ch)){
+     // Brittle pads crumble after one use; rubble stays underneath.
+     art(x,y,1,1,.03,g=>{g.fillStyle='rgba(30,14,4,.5)';for(const [a,b,z] of [[.34,.4,.09],[.62,.36,.07],[.55,.63,.1],[.38,.65,.06],[.68,.56,.05]]){g.beginPath();g.arc(a,b,z,0,7);g.fill()}});
+     const group=new T.Group();scene.add(group);brittle.push({x,y,group});
+     art(x,y,1,1,.07,g=>paintPad(g,ch),group)
+   }
+   if(ch==='='){
+     // Wooden bridge over water; it burns away with the wood it touches.
+     const group=new T.Group();scene.add(group);gates.push({i,j,group});
+     const vertical=map[j-1]?.[i]==='='||map[j+1]?.[i]==='=';
+     for(let n=-1.5;n<=1.5;n++)block(x+(vertical?0:n*.245),y+(vertical?n*.245:0),vertical?.98:.22,vertical?.22:.98,.02,.07,wood,group);
+     for(const a of [-.38,.38])for(const b of [-.38,.38])disc(x+a,y+b,.035,.095,brass,group)
    }
    if(ch==='*'){
      const group=new T.Group();scene.add(group);coins.push(group);
@@ -260,7 +273,8 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  }
  function draw(t,L,b,cv){
    if(renderer.domElement.width!==cv.width)renderer.setSize(cv.width,cv.height,false);
-   for(const {i,j,group} of gates)group.visible=L.t[j][i]==='W'||(L.t[j][i]==='D'&&!L.open);
+   for(const {i,j,group} of gates)group.visible=L.t[j][i]==='W'||L.t[j][i]==='='||(L.t[j][i]==='D'&&!L.open);
+   for(const p of brittle)p.group.visible=!L.pads.some(q=>q.spent&&q.x===p.x&&q.y===p.y);
    coins.forEach((c,i)=>{c.visible=!L.coins[i].got;c.position.z=.032*Math.sin(3*t+i)});
    const travelPlate=L.press&&!L.press.buoy?Math.min(1,(L.age-L.press.start)/.16):1;
    switches.forEach(o=>o.position.z=L.open?.16-.095*travelPlate:.16);
@@ -290,7 +304,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  return {draw,dispose}
  }
  return function(t,L,b,cv,level){
-   const key=levels[level].day===undefined?level+(L.refined?'refined':L.elements?'elements':'original'):"daily-"+levels[level].day;
+   const key=levels[level].day===undefined?level+(L.puzzle?'puzzle':L.refined?'refined':L.elements?'elements':'original'):"daily-"+levels[level].day;
    if(index!==key){
      if(board)board.dispose();
      board=assemble(level,L);index=key
