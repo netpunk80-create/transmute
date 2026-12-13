@@ -57,8 +57,12 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(()=>__tm.L.elements.open,null,{timeout:14000});
       await page.evaluate(()=>Object.assign(__tm.ball,__tm.L.goal));
       await page.waitForSelector('#win.on');
-      assert(await page.evaluate(()=>!!JSON.parse(localStorage['transmute.v1']).elementBest[49]));
+      assert(await page.evaluate(()=>!!JSON.parse(localStorage['transmute.v1']).refinedBest[49]));
       await page.click('#bLv');await page.click('#homeBtn');await page.click('#prefs');
+      await page.selectOption('#layout','archive');await page.click('#back');
+      await page.evaluate(()=>__tm.startLevel(49));
+      assert(await page.evaluate(()=>!!__tm.L.elements&&!__tm.L.refined));
+      await page.click('#bMenu');await page.click('#options');
       await page.selectOption('#layout','old');await page.click('#back');
       await page.evaluate(i=>{
         __tm.startLevel(i);

@@ -289,7 +289,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  return {draw,dispose}
  }
  return function(t,L,b,cv,level){
-   const key=levels[level].day===undefined?level+(L.elements?'elements':'original'):"daily-"+levels[level].day;
+   const key=levels[level].day===undefined?level+(L.refined?'refined':L.elements?'elements':'original'):"daily-"+levels[level].day;
    if(index!==key){
      if(board)board.dispose();
      board=assemble(level,L);index=key

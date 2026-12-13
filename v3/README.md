@@ -1,4 +1,10 @@
-# Transmute 4.4 · Chapter music and ambience
+# Transmute 4.5
+
+Refined is the new default. Levels 10, 20, 22, 29, 30, 34, 40, 44, 48 and 50 have new routes. Select Elements in Settings for the 4.4 boards or Original for the earlier layouts. Existing Original selections carry over. Stars and unlocks carry across sets. Each changed layout keeps separate best times and ghosts.
+
+See the [50-level design audit](DESIGN-4.5.md) for route comparisons and playtest questions. Run `node routes.cjs` to verify the routes.
+
+## Transmute 4.4 · Chapter music and ambience
 
 Each chapter now has three exclusive pieces. A fourth level returns to the first piece. The menu and Daily Transmutation retain separate scores.
 
@@ -30,7 +36,7 @@ Run node path-test.cjs with Playwright to test thresholds, legacy access, replay
 
 ## Elements of Alchemy
 
-Elements is the default board set. Switch to Original in Settings to replay 4.0 layouts. Changes apply on the next attempt. Revised boards (21–35, 37–39 and 41–50) have distinct times and ghost routes. Both sets contribute to the same stars and campaign unlocks. Backups include both sets.
+Elements was the default board set in 4.4. Switch to Original in Settings to replay 4.0 layouts. Changes apply on the next attempt. Revised boards (21–35, 37–39 and 41–50) have distinct times and ghost routes. Both sets contribute to the same stars and campaign unlocks. Backups include both sets.
 
 Cork rides currents and triggers floating switches. Fans push cork across dry tiles and pulse in later chapters. Light both torches with ember and wait for the fuse to reach the seal. Vault seals also need the float switch. Melt ice by touching it with ember.
 

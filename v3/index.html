@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 4.4 · The Alchemist’s Labyrinth</title>
+<title>Transmute 4.5 · The Alchemist’s Labyrinth</title>
 <meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:title" content="Transmute · The Alchemist’s Labyrinth">
 <meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
@@ -242,7 +242,7 @@ body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{b
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 4.4</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 4.5</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -267,8 +267,8 @@ body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{b
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars to earn its gold medallion and marble finish.</p>
-<label>Board set<select id="layout"><option value="new">Elements</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Chapters III–V share stars and unlocks. Revised boards have their own times and ghosts. Switch on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Refined changes ten boards, including all five finales. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -363,7 +363,7 @@ body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{b
   <p class="note">On iPhone, tilting can flip the screen. To stop it, swipe down from the top right corner to open Control Center and turn on Rotation Lock (the padlock with an arrow).</p>
 </div></div>
 
-<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=43"></script><script>
+<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=45"></script><script>
 {
 // Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
@@ -774,9 +774,17 @@ if(save.b[19]&&save.extended)Object.assign(save.b,save.extended);delete save.ext
 save.challenge??=0;
 save.times??=[{}, {}, {}];
 save.elementBest??={};save.elementTimes??=[{},{},{}];
+save.refinedBest??={};save.refinedTimes??=[{},{},{}];
+function bank(i,isRefined,isElements){
+ const scores=isRefined?save.refinedBest:isElements?save.elementBest:save.b;
+ const times=isRefined?save.refinedTimes:isElements?save.elementTimes:save.times;
+ return {scores,times,best:scores[i]?.variant?null:scores[i]}
+}
 function combined(i){
  const a=save.b[i],b=save.elementBest[i];
- return a&&b?{t:Math.min(a.t,b.t),c:Math.max(a.c,b.c)}:a||b
+ const c=save.refinedBest[i];
+ const scores=[a,b,c].filter(Boolean);
+ return scores.length?{t:Math.min(...scores.map(v=>v.t)),c:Math.max(...scores.map(v=>v.c))}:null
 }
 function store(){
  const b={},extended={};
@@ -820,9 +828,195 @@ const elements={
   48:{"flow":[[4,8],[5,8]],"switch":[5,8],"fan":[[7,10],[6,10]],"ice":[2,7],"torches":[[8,4],[7,4]],"path":[[7,4],[6,4],[6,5],[6,6],[5,6],[4,6],[4,5],[4,4],[3,4],[2,4],[2,5],[2,6],[2,7],[2,8],[3,8],[4,8],[5,8],[6,8],[6,9],[6,10],[6,11],[6,12],[7,12],[8,12],[9,12],[10,12],[10,11],[10,10],[10,9],[10,8],[9,8],[8,8],[9,8],[10,8],[10,9],[10,10],[10,11],[10,12],[10,13],[10,14],[9,14],[8,14],[7,14],[6,14],[5,14],[4,14],[3,14],[2,14],[2,13],[2,12],[3,12],[4,12],[4,11],[4,10],[3,10]],"gate":[3,10]},
   49:{"flow":[[4,8],[4,9]],"switch":[4,9],"fan":[[6,7],[6,8]],"ice":[1,8],"torches":[[2,15],[1,14]],"path":[[1,14],[0,14],[0,13],[0,12],[0,11],[0,10],[0,9],[0,8],[1,8],[2,8],[3,8],[4,8],[4,9],[4,10],[3,10],[2,10],[3,10],[4,10],[5,10],[6,10],[6,9],[6,8],[7,8],[8,8],[8,7],[8,6],[8,5],[8,4],[8,3],[8,2],[9,2],[10,2],[10,3],[10,4],[10,5],[10,6],[10,7],[10,8],[10,7],[10,6],[10,5],[10,4],[10,3],[10,2],[10,1],[10,0],[9,0],[8,0],[7,0],[6,0],[6,1],[6,2],[5,2],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[2,4],[2,5],[2,6],[3,6],[4,6],[5,6],[6,6],[6,5],[6,4],[6,5],[6,6],[5,6],[4,6],[3,6],[2,6],[1,6]],"gate":[1,6]}
 };
+const refined={
+  9:{name:"Transmute",tip:"Find the steel plate before you cross the lake. Use ember to open the lower workshop.",map:[
+    "S..#.....*.#",
+    ".O.#.###...#",
+    "...#...#O..#",
+    ".#...#.###P#",
+    ".###......##",
+    ".###D###...*",
+    "####c#######",
+    "~>~~~~~~<~~~",
+    "...##.......",
+    "##e#######W#",
+    "#...O#......",
+    "#.*..#.#####",
+    "#....W.gxxxx",
+    "###########.",
+    "...O....O...",
+    "G....##....."
+  ],devices:null},
+  19:{name:"The Last Casting",tip:"Open the furnace from either side. Return to steel for the plate, then time the spillway.",map:[
+    "...S..W.#..*",
+    ".##.###.#.#.",
+    ".e..#...W...",
+    ".#W######.#.",
+    ".#..#...s.#.",
+    ".*..T.###.#P",
+    "###.###...##",
+    "#######D####",
+    "#####.~c~~~#",
+    "######~>>~~#",
+    "###.##~~~~~#",
+    ".g..##.....#",
+    ".x###..###.#",
+    ".x.gT..#*..#",
+    "###.##.#.###",
+    "Gxxx#......."
+  ],devices:null},
+  21:{name:"Millrace",tip:"Find the float ring in the east channel. Steer back against the current.",map:[
+    "S..c..#.....",
+    "##.##.#*###.",
+    "..~>>~~~~~~.",
+    ".*~##~####~.",
+    "..~..~..#.~.",
+    "##~#.~#.#.~.",
+    "..~#.~#...~.",
+    ".###.~####~.",
+    ".....~..#...",
+    "##.*###.#.##",
+    "...#..e...#.",
+    ".O.#.####W#.",
+    "...#...#....",
+    ".#####.#.##.",
+    ".......#....",
+    "G..#####.##."
+  ],devices:{"gate":[3,14],"switch":[8,2],"fan":[[6,7],[6,8]]}},
+  28:{name:"Crosscurrents",tip:"Choose a channel. Watch the crosswind on the way to the float ring.",map:[
+    ".....#....S.",
+    "####.#.###c#",
+    "..c*.#...#..",
+    ".#~###.#.#~#",
+    ".#~~<~~#.~v~",
+    ".#~##~~#.~#~",
+    ".#~#..~#.~#~",
+    ".#~#.*~#.~#~",
+    ".#~###~###.~",
+    "..~>>>~~~~~~",
+    "##.###.##.##",
+    "...#...#..e.",
+    ".T.#.###W##.",
+    "##.#...#.*..",
+    "G....#...##.",
+    "######......"
+  ],devices:{"gate":[2,14],"switch":[2,6],"fan":[[1,6],[0,6]]}},
+  29:{name:"The Floodgate",tip:"Light both banks. Use the center jetty to change back to cork and reach the island.",map:[
+    "S...#...*...",
+    ".##.#.####.#",
+    ".e..W.....#.",
+    ".#.##.###.#.",
+    "...#..e.#...",
+    "##.#.##W###.",
+    "*..#..c...#.",
+    "####.~~~~.#.",
+    "..~>>~##~<~.",
+    ".#~#~~~~~~#.",
+    ".#~##~##~##.",
+    "..~..~#.~...",
+    "###.#.#.###T",
+    "....#...#...",
+    ".##.###.#.#*",
+    "G.......#..."
+  ],devices:{"gate":[2,15],"switch":[6,9],"torches":[[11,2],[1,4]],"path":[[1,4],[2,4],[2,3],[2,2],[3,2],[4,2],[5,2],[5,3],[5,4],[4,4],[4,5],[4,6],[4,7],[4,8],[4,9],[5,9],[5,10],[5,11],[4,11],[3,11],[3,12],[3,13],[3,14],[3,15],[2,15]],"fan":[[6,8],[5,8]]}},
+  33:{name:"Escapement",tip:"Both torches feed the seal. The central timed passage saves a long trip around the rim.",map:[
+    "S...#..*....",
+    "##.g#.####.#",
+    "..xx..T....#",
+    ".####.####.#",
+    "...#..e..#..",
+    ".#.#.###.#.#",
+    ".#...#*#....",
+    ".###.#.#.##.",
+    "...W.T.W....",
+    "##.#.#.#.###",
+    "...#.#.#..*#",
+    ".T.#s#.#.#.#",
+    "##...#...#.#",
+    ".P##.###.#.#",
+    "...#...D...G",
+    "##...#######"
+  ],devices:{"gate":[9,14],"torches":[[0,6],[11,6]],"path":[[11,6],[11,7],[11,8],[10,8],[9,8],[8,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[9,14]]}},
+  39:{name:"Midnight",tip:"Light both sides of the clock with ember. Cross the middle on steel to reach the plate.",map:[
+    "*..#..S.#...",
+    ".#.#.##.#.#.",
+    ".#...e..W.#.",
+    ".T.#####.T#.",
+    ".#....#...#.",
+    "..###.#.###.",
+    "..W...s....*",
+    "###.#.T.####",
+    "..P.#...D.g.",
+    "###########x",
+    "..#....#...x",
+    "#.####.#.##.",
+    "*....T...#..",
+    "####.###.#T#",
+    "G....#...#..",
+    "######......"
+  ],devices:{"gate":[2,14],"torches":[[11,1],[1,5]],"path":[[1,5],[1,6],[2,6],[3,6],[4,6],[5,6],[5,7],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],[11,9],[11,10],[10,10],[9,10],[8,10],[8,11],[8,12],[7,12],[6,12],[5,12],[4,12],[4,13],[4,14],[3,14],[2,14]]}},
+  43:{name:"Twin Crucibles",tip:"Melt the ice from the forge side. The float switch is in a separate chamber.",map:[
+    "S..g.x..#..*",
+    "###.###.#.#.",
+    "....#...#T#.",
+    ".##.#.###.#.",
+    "..W.e.......",
+    "#.###.#.###.",
+    "..#*..#...#.",
+    ".##.#.###.#.",
+    "..s.P.#...#.",
+    "###########D",
+    "...#..c...#.",
+    ".###.~~~~~#.",
+    "..*#.~##~~#.",
+    "##.#.~~#.~#.",
+    "G....###.~..",
+    "###........."
+  ],devices:{"gate":[2,14],"switch":[6,13],"fan":[[7,13],[8,13]],"torches":[[1,2],[10,4]],"path":[[10,4],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11],[11,12],[11,13],[11,14],[11,15],[10,15],[9,15],[8,15],[7,15],[6,15],[5,15],[4,15],[4,14],[3,14],[2,14]],"ice":[8,4]}},
+  47:{name:"Grand Design",tip:"Try the glass crossing, or light the east torch first and use the ice route to the steel plate.",map:[
+    "....#..S...*",
+    ".##.#.###.#.",
+    ".*#...e.#.#.",
+    "###.###W#.#.",
+    "....#...#.#.",
+    ".##.#.#...#.",
+    "..s...#T###.",
+    "##.####...#.",
+    ".P..#..g..#.",
+    "###.#.###x#.",
+    "..D...#..x..",
+    ".###c##.###.",
+    "...~~~~~#...",
+    ".#.~###~#.##",
+    "*#.~~#.~...G",
+    "...###...###"
+  ],devices:{"gate":[10,14],"switch":[4,14],"fan":[[5,14],[6,14]],"torches":[[3,0],[11,4]],"path":[[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11],[11,12],[10,12],[9,12],[9,13],[9,14],[10,14]],"ice":[3,3]}},
+  49:{name:"The Philosopher’s Stone",tip:"Ignite both wings, melt the ice and press the plate. Cork reaches the floating seal. Save glass for the last turn.",map:[
+    "....#..S#...",
+    ".##.#.#.#W#.",
+    ".T#...e...#.",
+    "..#W###.###.",
+    "*.#...#....*",
+    "#.###.#.##.#",
+    "....#s..#..#",
+    "###.#.######",
+    ".P..T...####",
+    "#######D####",
+    "...#..~c~~~~",
+    "##.#.#~##~#~",
+    "*..#.~~###.~",
+    ".###.#######",
+    "..g.gxxx.T..",
+    "###########G"
+  ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
+};
+function revision(i){return !save.original&&!save.archive&&refined[i]}
 function parse(i){
   const o={age:0,rotors:[],gates:[],flows:[],t:[],holes:[],coins:[],pads:[],plates:[],mags:[],water:[],s:null,goal:null,open:false};
-  LEVELS[i].map.forEach((row,r)=>{o.t[r]=[];[...row].forEach((ch,c)=>{
+  const rev=revision(i);
+  if(rev){o.refined=true;o.map=rev.map.slice()}
+  const layout=rev||LEVELS[i];
+  layout.map.forEach((row,r)=>{o.t[r]=[];[...row].forEach((ch,c)=>{
     const p={x:c+.5,y:r+.5};
     o.t[r][c]='#WMD~x'.includes(ch)?ch:'.';
     if(ch==='R')o.rotors.push(p);
@@ -834,12 +1028,12 @@ function parse(i){
     if(ch=='O')o.holes.push(p);if(ch=='*')o.coins.push(p);if(ch=='S')o.s=p;if(ch=='G')o.goal=p;
     if(ch=='P')o.plates.push(p);if(ch=='M')o.mags.push(p);if(ch=='~')o.water.push(p);
     if(PAD[ch])o.pads.push({...p,m:PAD[ch]})})});
-  const d=!save.original&&elements[i];
+  const d=rev?rev.devices:!save.original&&elements[i];
   if(d){
     const at=([x,y])=>({x:x+.5,y:y+.5});
     const e=o.elements={lit:new Set(),pressed:false,open:false,active:false,fire:0,
       gate:at(d.gate),torches:(d.torches||[]).map(at),path:(d.path||[]).map(at)};
-    o.map=LEVELS[i].map.slice();
+    o.map=layout.map.slice();
     for(const [x,y] of d.torches||[]){
       o.t[y][x]='.';
       o.map[y]=o.map[y].slice(0,x)+'.'+o.map[y].slice(x+1)
@@ -1719,7 +1913,7 @@ function step(dt){
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast('Clunk. The iron doors are open.')}}
   const pull=(p)=>{const dx=p.x-ball.x,dy=p.y-ball.y,d=Math.hypot(dx,dy);
     if(d<HR+BR*.3){ball.vx+=dx*14*dt;ball.vy+=dy*14*dt}return d};
-  if(pull(L.goal)<HR-BR*.25){if(L.elements&&!L.elements.open){toast('Unlock the seal first.');return}if(challenge===2&&got<L.coins.length){toast('Collect all three coins first.');return}mode='win';$('#app').inert=true;anim=0;ball.tx=L.goal.x;ball.ty=L.goal.y;buzz([40,60,40,60,120]);sfx.win();return}
+  if(pull(L.goal)<HR-BR*.25){if(L.elements&&!L.elements.open){toast(L.elements.lit.size<L.elements.torches.length?'Light both torches with ember.':L.elements.buoy&&!L.elements.pressed?'Touch the floating ring with cork.':'Wait for the fuse to reach the seal.');return}if(challenge===2&&got<L.coins.length){toast('Collect all three coins first.');return}mode='win';$('#app').inert=true;anim=0;ball.tx=L.goal.x;ball.ty=L.goal.y;buzz([40,60,40,60,120]);sfx.win();return}
   for(const h of L.holes){if(pull(h)<HR-BR*.25){ball.tx=h.x;ball.ty=h.y;fail('hole');return}}}
 
 function fail(kind){
@@ -1749,6 +1943,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.refined)return refined[li].tip;
  const e=L.elements;
  if(!e)return LEVELS[li].tip;
  if(e.torches.length&&e.lit.size<2)return 'Roll ember over both torches to light the fuse.'+(e.ice?' Melt ice with ember.':'');
@@ -1796,11 +1991,10 @@ function showWin(){
   const before=progress();
   if(li===DAILY){dailyWin(before);return}
   const priorStars=chapterStatus(chapter).earned;
-  const variant=!!L.elements;
-  const times=variant?save.elementTimes:save.times;
+  const variant=!!(L.elements||L.refined);
+  const {scores:records,times,best:b}=bank(li,L.refined,L.elements);
   if(challenge)times[challenge][li]=Math.min(timer,times[challenge][li]??Infinity);
-  const records=variant?save.elementBest:save.b;
-  const b=records[li]?.variant?null:records[li],rec=!b||timer<b.t;
+  const rec=!b||timer<b.t;
   records[li]={t:rec?timer:b.t,c:Math.max(b?b.c:0,got)};
   if(variant&&!save.b[li])save.b[li]={...records[li],variant:true};
   const previous=save.path;
@@ -1854,7 +2048,7 @@ $('#book').onchange=e=>{chapter=+e.target.value;renderMenu()};
 function renderMenu(){
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+(save.original?'Original':'Elements')+' · Change in Settings';
+  $('#modeNote').textContent=modes[save.challenge]+' · '+(save.original?'Original':save.archive?'Elements':'Refined')+' · Change in Settings';
   const {earned,need}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
@@ -1867,8 +2061,10 @@ function renderMenu(){
     earned===30?'★ 30 / 30 · Mastered · '+finishes[chapter+1]:
     chapter<save.path?'🔓 Next chapter open · ★ '+earned+' / 30':
     (save.hardcore?'Hardcore · ':'')+gateText(chapter);
-  $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const variant=elements[i]&&!save.original,b=variant?save.elementBest[i]:save.b[i]?.variant?null:save.b[i],lock=i>=unlocked(),time=(variant?save.elementTimes:save.times)[save.challenge][i];
-    return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${l.name}</span><small>${lock?'Locked':save.challenge?(time?'Best '+fmt(time):'Limit '+fmt(targets[i])):b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${combined(i)?rating(i):""}${save.hardcore&&!lock?' · H '+hardLevel(i)+'/3':''}</span></button>`}).join('')}
+  $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const rev=revision(i);
+    const {best:b,times}=bank(i,rev,!save.original&&elements[i]);
+    const lock=i>=unlocked(),time=times[save.challenge][i];
+    return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${(rev||l).name}</span><small>${lock?'Locked':save.challenge?(time?'Best '+fmt(time):'Limit '+fmt(targets[i])):b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${combined(i)?rating(i):""}${save.hardcore&&!lock?' · H '+hardLevel(i)+'/3':''}</span></button>`}).join('')}
 
 function openMenu(){screenFor('menu');renderMenu();$('#win').classList.remove('on');$('#menu').classList.add('on')}
 
@@ -2091,14 +2287,14 @@ function progress(){
     span=d===previous+1?span+1:1;longest=Math.max(span,longest);previous=d
   }
   const starsWon=total();
-  const first=Array.from({length:20},(_,i)=>save.b[i]);
+  const first=Array.from({length:20},(_,i)=>combined(i));
   const originalCoins=first.reduce((n,b)=>n+(b?.c||0),0);
   const originalFast=first.filter((b,i)=>b&&b.t<targets[i]).length;
   const badges=[cleared>0,stats.glass||!!save.b[1],originalCoins===60,stats.flawless,
     originalFast===20,originalCoins===60&&originalFast===20,longest>=7];
   badges.push(badges.every(Boolean));
   for(let i=0;i<chapters.length;i++)badges.push(chapterStatus(i).cleared===10);
-  badges.push(starsWon===maximum,...[1,2].map(k=>Object.keys(save.times[k]).length+Object.keys(save.elementTimes[k]).length>0));
+  badges.push(starsWon===maximum,...[1,2].map(k=>Object.keys(save.times[k]).length+Object.keys(save.elementTimes[k]).length+Object.keys(save.refinedTimes[k]).length>0));
   badges.push(...chapters.map((_,i)=>chapterStatus(i).earned===30),hardCount()>=30,hardCount()===maximum);
   return {originalStars:first.reduce((n,b,i)=>n+stars(i),0),originalCoins,originalFast,cleared,coins,fast,longest,starsWon,badges}
 }
@@ -2125,7 +2321,7 @@ $('#trophies').onclick=cabinet;
 $('#closeCabinet').onclick=()=>screenFor('home');
 $('#ghost').checked=!!save.ghost;
 $('#ghost').onchange=e=>{save.ghost=e.target.checked;store()};
-const slots=Array.from({length:DAILY},(_,i)=>ghostPrefix+i).concat(ghostPrefix+'daily',Object.keys(elements).map(k=>ghostPrefix+'elements.'+k));
+const slots=Array.from({length:DAILY},(_,i)=>ghostPrefix+i).concat(ghostPrefix+'daily',Object.keys(elements).map(k=>ghostPrefix+'elements.'+k),Object.keys(refined).map(k=>ghostPrefix+'refined.'+k));
 for(const host of document.querySelectorAll('.panel, #home .cover')){
  const el=document.createElement('p');el.className='saveNotice note';el.hidden=true;
  el.setAttribute('role','alert');host.prepend(el)
@@ -2178,6 +2374,15 @@ function validateBackup({format,records:r}){
  check(c.hardcore===undefined||typeof c.hardcore==='boolean');
  if(c.hardStars!==undefined)check(obj(c.hardStars)&&Object.entries(c.hardStars).every(([k,v])=>int(+k)&&String(+k)===k&&+k<DAILY&&int(v)&&v<=7));
  check(c.original===undefined||typeof c.original==='boolean');
+ check(c.archive===undefined||typeof c.archive==='boolean');
+ if(c.refinedBest!==undefined){
+   check(obj(c.refinedBest));
+   for(const [k,v] of Object.entries(c.refinedBest))check(Object.hasOwn(refined,k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
+ }
+ if(c.refinedTimes!==undefined){
+   check(Array.isArray(c.refinedTimes)&&c.refinedTimes.length===3);
+   for(const t of c.refinedTimes)check(obj(t)&&Object.entries(t).every(([k,v])=>Object.hasOwn(refined,k)&&num(v)))
+ }
  if(c.elementBest!==undefined){
    check(obj(c.elementBest));
    for(const [k,v] of Object.entries(c.elementBest))check(Object.hasOwn(elements,k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
@@ -2227,8 +2432,8 @@ $('#file').onchange=async e=>{
 let run,ghost=null;
 function beginRun(){
   const day=li===DAILY?LEVELS[li].day:null;
-  const key=ghostPrefix+(L.elements?'elements.'+li:day===null?li:'daily');
-  const best=L.elements?save.elementBest[li]:day===null?save.b[li]:historyDaily[day];
+  const key=ghostPrefix+(L.refined?'refined.'+li:L.elements?'elements.'+li:day===null?li:'daily');
+  const best=day===null?bank(li,L.refined,L.elements).best:historyDaily[day];
   const old=loadRecord(key);
   ghost=old&&old.day===day&&old.time===best?.t&&old.points?.length>=6?old:null;
   run={day,key,started:false,glass:false,coins:0,interval:.05,points:[0,ball.x,ball.y],lastSave:0};
@@ -2297,7 +2502,7 @@ function screenFor(id){
     document.body.classList.remove('night');refreshSummary();
     chapter=chapterOf(unlocked()-1);theme(chapter);
     $('#total').textContent='★  '+total()+' / '+maximum+' stars   ·   '+Object.keys(save.b).length+' / '+DAILY+' boards cleared';
-    $('#play').textContent=blocked()?'Collect stars · '+chapters[save.path]:(save.challenge?modes[save.challenge]+' · ':'')+(save.b[DAILY-1]?'Replay finale':unlocked()===1?'Begin the journey':'Play '+unlocked()+' · '+LEVELS[unlocked()-1].name)
+    $('#play').textContent=blocked()?'Collect stars · '+chapters[save.path]:(save.challenge?modes[save.challenge]+' · ':'')+(save.b[DAILY-1]?'Replay finale':unlocked()===1?'Begin the journey':'Play '+unlocked()+' · '+(revision(unlocked()-1)||LEVELS[unlocked()-1]).name)
   }
 }
 function clearInput(){
@@ -2308,7 +2513,7 @@ function pause(){
   if(mode!=='play')return;
   clearInput();
   persistStats();
-  $('#objective').textContent=LEVELS[li].name+' · Target '+fmt(targets[li])+' · '+rating(li)+' — '+boardTip();
+  $('#objective').textContent=(L.refined?refined[li]:LEVELS[li]).name+' · Target '+fmt(targets[li])+' · '+rating(li)+' — '+boardTip();
   screenFor('pause')
 }
 function resume(){
@@ -2326,7 +2531,7 @@ function settings(){
     option.disabled=locked;finish.add(option)
   });
   finish.value=save.finish;
-  $('#layout').value=save.original?'old':'new';$('#challenge').value=save.challenge;$('#input').value=save.input;$('#gain').value=save.gain;
+  $('#layout').value=save.original?'old':save.archive?'archive':'new';$('#challenge').value=save.challenge;$('#input').value=save.input;$('#gain').value=save.gain;
   $('#percent').value=save.gain+'%';vibrationLabel()
 }
 function vibrationLabel(){$('#buzz').textContent='Vibration '+(save.vibrate===false?'off':'on')}
@@ -2337,7 +2542,7 @@ $('#hardcore').onchange=e=>{
   advancePath(save.hardcore);save.u=Math.min(20,unlocked());store()
 };
 $('#finish').onchange=e=>{save.finish=+e.target.value;store()};
-$('#layout').onchange=e=>{save.original=e.target.value==='old';store()};
+$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';store()};
 $('#challenge').onchange=e=>{save.challenge=+e.target.value;store()};
 $('#input').onchange=e=>{
   save.input=e.target.value;store();
@@ -2383,7 +2588,7 @@ let resetArm=false;
 $('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Erase campaign, stats & ghosts? Tap again';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
   stats=freshStats();persistStats();
   try{for(const k of slots)if(k!==ghostPrefix+'daily'){pending.delete(k);localStorage.removeItem(k)}}catch{storageWarning=true}
-  chapter=0;save.path=0;save.hardStars={};save.finish=0;save.u=1;save.b={};save.extended={};save.elementBest={};save.elementTimes=[{},{},{}];save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
+  chapter=0;save.path=0;save.hardStars={};save.finish=0;save.u=1;save.b={};save.extended={};save.refinedBest={};save.refinedTimes=[{},{},{}];save.elementBest={};save.elementTimes=[{},{},{}];save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
 
 stage.addEventListener('pointerdown',e=>{if(mode!='play')return;drag.on=true;drag.ox=drag.x=e.clientX;drag.oy=drag.y=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(drag.on){drag.x=e.clientX;drag.y=e.clientY}});
