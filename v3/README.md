@@ -1,4 +1,4 @@
-# Transmute 3.1
+# Transmute 3.2
 
 [Play the 3D edition](https://netpunk80-create.github.io/transmute/v3/) · [Play 2.1](https://netpunk80-create.github.io/transmute/v2/)
 
@@ -8,4 +8,4 @@ Serve this directory over HTTP for local development. Mobile motion sensors and 
 
 The renderer in workshop.js builds the scene from the same tiles used by the simulation in index.html. Canvas handles gameplay feedback and supplies a complete fallback if WebGL fails. Settings shows which renderer is running.
 
-Run `node routes.cjs` to check map sizes, object counts, machinery and automated solutions. The optional texture generator uses Python, Pillow, NumPy and SciPy. Run it from this directory to regenerate the bundled WebP files.
+Run `node routes.cjs` to check map sizes, object counts, machinery and automated solutions. The optional texture generator uses Python, Pillow, NumPy and SciPy. Run `python textures.py` and `python marble_maps.py` here to regenerate the board and marble maps.

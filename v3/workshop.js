@@ -1,5 +1,5 @@
 // Coordinates follow the game grid. Positive Z points toward the player.
-function workshop(T,host,levels,field,paintPad){
+function workshop(T,host,levels,field,paintPad,visualScale){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -9,7 +9,8 @@ function workshop(T,host,levels,field,paintPad){
  }
  const oak=texture('oak.webp'),walnut=texture('walnut.webp'),studio=texture('studio.webp');
  studio.mapping=T.EquirectangularReflectionMapping;
- const shared=new Set([oak,walnut,studio]);
+ const corkMap=texture('cork.webp'),lava=texture('ember.webp');
+ const shared=new Set([oak,walnut,studio,corkMap,lava]);
  const cam=new T.OrthographicCamera(0,12,16,0,.1,50);
  cam.position.z=22;
  let board,index=-1;
@@ -228,22 +229,24 @@ function workshop(T,host,levels,field,paintPad){
    }
  }
  batch(scene);gates.forEach(g=>batch(g.group));
- const steel=metal(0xf3faff,.085,.98),glass=metal(0x67dafa,.11,.35),ember=metal(0xfb5205,.45,.15);
- const speck=document.createElement('canvas');speck.width=speck.height=128;
- const brush=speck.getContext('2d');brush.fillStyle='#e9b777';brush.fillRect(0,0,128,128);
- for(let n=0;n<1700;n++){
-   brush.fillStyle=n%3?'#86482599':'#fff2bd88';
-   brush.fillRect(Math.random()*128,Math.random()*128,Math.random()*5,1+Math.random()*2)
- }
- const corkMap=new T.CanvasTexture(speck);corkMap.colorSpace=T.SRGBColorSpace;
- const cork=new T.MeshStandardMaterial({map:corkMap,bumpMap:corkMap,bumpScale:.022,roughness:.92});
- glass.transparent=true;glass.opacity=.65;glass.envMapIntensity=1.65;ember.emissive.setHex(0xff3600);
+ const steel=metal(0xf3faff,.085,.98);
+ const glass=new T.MeshPhysicalMaterial({
+   color:0x9deaff,transmission:.92,thickness:.62,ior:1.52,
+   roughness:.045,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.9
+ });
+ const cork=new T.MeshStandardMaterial({
+   map:corkMap,bumpMap:corkMap,bumpScale:.018,roughness:.94
+ });
+ const ember=new T.MeshStandardMaterial({
+   map:lava,bumpMap:lava,bumpScale:-.014,roughness:.87,
+   emissive:0xffcc78,emissiveMap:lava
+ });
+ const axis=new T.Vector3();
+ let previous=null,lastX=0,lastY=0;
  const marble=mesh(new T.SphereGeometry(.3,40,24),steel,.5,.5,.31);
  const glow=new T.PointLight(0xff6109,0,2);scene.add(glow);
  const contact=art(0,0,1,1,.04,g=>{g.translate(.5,.5);radial(g,.48,['#1b0801ef','#25120997','#270e0000'])});
  const materials={steel,cork,glass,ember};
- const halo=mesh(new T.SphereGeometry(.32,24,16),new T.MeshBasicMaterial({color:0xff9c28,wireframe:true,transparent:true,opacity:.3}),0,0,0);
- halo.castShadow=false;
  function dispose(){
    const all=new Set([...Object.values(materials),water,emberLight,mint]);
    scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();all.add(o.material)}});
@@ -259,16 +262,22 @@ function workshop(T,host,levels,field,paintPad){
    rotors.forEach(o=>o.rotation.z=-L.age*.72);
    magnets.forEach((o,i)=>o.material=field(L.mags[i])?emberLight:mint);
    water.uniforms.t.value=t*.54;
-   marble.position.set(b.x,16-b.y,.31);
-
-   const size=b.mat==='steel'?1.15:1;
-   marble.position.z=.31*size;
-   marble.scale.setScalar(size*b.s*b.a);marble.visible=!b.hide;
+   const floating=b.mat==='cork'&&b.onWater;
+   const bob=floating ? .032*Math.sin(t*5):0;
+   marble.position.set(b.x,16-b.y+bob,.31*visualScale+bob);
+   marble.scale.setScalar(visualScale*b.s*b.a);
+   marble.visible=!b.hide;
    marble.material=materials[b.mat];
-   marble.rotation.set(b.rot,b.rot*.4,0);
-   halo.visible=b.mat==='ember'&&!b.hide;halo.position.copy(marble.position);halo.scale.copy(marble.scale);halo.rotation.copy(marble.rotation);
-   if(b.mat==='cork'&&b.onWater)marble.position.z+=.035*Math.sin(t*6);
-   glow.position.copy(marble.position);glow.position.z=.53;glow.intensity=b.mat==='ember'?.9:0;
+   // Roll around the axis perpendicular to actual travel, including reversals.
+   const dx=b.x-lastX,dy=b.y-lastY,travel=Math.hypot(dx,dy);
+   if(previous!==b)marble.quaternion.identity();
+   else if(travel>0)marble.rotateOnWorldAxis(axis.set(dy,dx,0).normalize(),travel/(.3*visualScale));
+   previous=b;lastX=b.x;lastY=b.y;
+   if(b.mat==='steel')marble.rotation.set(b.rot,b.rot*.4,0);
+   const pulse=1+.13*Math.sin(13*t)+.09*Math.sin(23*t);
+   ember.emissiveIntensity=1.4*pulse;
+   glow.position.copy(marble.position);glow.position.z=.53;
+   glow.intensity=b.mat==='ember'?1.15*pulse*b.a:0;
    contact.position.set(b.x,16-b.y,.04);contact.visible=!b.hide;contact.scale.copy(marble.scale);
    renderer.render(scene,cam)
  }

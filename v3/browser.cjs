@@ -32,7 +32,24 @@ const assert = require('node:assert/strict');
         },i);
         assert.deepEqual(result,['play',fallback?-1:0,3]);
       }
-      await page.evaluate(()=>Object.assign(__tm.ball,__tm.L.goal));
+      // Render every material, including cork crossing the lake and a shatter/retry.
+      for(const [mat,x,y] of [['ember',2,1],['glass',2,1],['cork',4.5,5.5]]){
+        const result=await page.evaluate(async ([mat,x,y])=>{
+          __tm.startLevel(2);
+          Object.assign(__tm.ball,{mat,x,y,vx:1});
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          return [__tm.ball.mat,__tm.ball.onWater,__tm.mode]
+        },[mat,x,y]);
+        assert.deepEqual(result,[mat,mat==='cork','play']);
+      }
+      await page.evaluate(()=>Object.assign(__tm.ball,{mat:'glass',x:.31,y:1,vx:-8}));
+      await page.waitForFunction(()=>__tm.mode==='fail');
+      await page.waitForFunction(()=>__tm.mode==='play'&&__tm.ball.mat==='steel');
+      assert.equal(await page.locator('.frame canvas').count(),fallback?1:2);
+      await page.evaluate(i=>{
+        __tm.startLevel(i);
+        Object.assign(__tm.ball,__tm.L.goal)
+      },fallback?10:19);
       await page.waitForSelector('#win.on');
       assert.deepEqual(errors,[]);
       console.log(await page.innerText('#viewMode'),await page.innerText('#wT'));
