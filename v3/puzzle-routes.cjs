@@ -157,12 +157,41 @@ li=7;L=parse(li);ball={x:5.5,y:7.5,mat:'ember',vx:0,vy:0,rot:0,cool:0};mode='pla
 for(let k=0;k<240;k++)machinery(1/120);assert.equal(mode,'fizzle');assert.equal(L.t[12][6],'.');
 // Tinder: the cracked crossing doubles as the only fire path to the remote gate.
 const tinderMap=puzzles[10].map;
-const tinder=turns(analyze(tinderMap).route);
+const tinderAnalysis=analyze(tinderMap);
+const tinder=turns(tinderAnalysis.route);
+const tinderClear=turns(tinderAnalysis.clearRoute);
+const checkTinder=r=>{
+  assert.equal(r.mode,'win');
+  assert(L.open&&!L.tinderLoss&&L.pitSeen);
+  assert.deepEqual([...r.mats].sort(),['cork','ember','glass','steel']);
+};
+checkTinder(run(10,tinderClear));
+// Simplifying a path is fine. Bypassing a puzzle requirement is not.
+for(const path of [tinderClear,tinder]){
+  for(let i=1;i<path.length-1;i++)for(let j=i+1;j<path.length;j++){
+    const shortcut=run(10,path.slice(0,i).concat(path.slice(j)));
+    if(shortcut.mode==='win')checkTinder(shortcut);
+  }
+}
+// Remove interactions from the grid model, leaving their floor traversable.
+for(const tile of ['P','g','e','3']){
+  assert.equal(analyze(tinderMap.map(row=>row.replaceAll(tile,'.'))).solvable,false);
+}
+// Independent aim errors at each turn, reproducible across runs.
+let aimSeed=20261213;
+function aimError(){
+  aimSeed=(Math.imul(aimSeed,1664525)+1013904223)>>>0;
+  return .2*(aimSeed/2147483648-1)
+}
+for(let n=0;n<128;n++){
+  const r=run(10,tinder.map(([x,y])=>[x+aimError(),y+aimError()]));
+  checkTinder(r);
+  assert(r.got===3&&r.elapsed<targets[10]);
+}
 for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
   const clear=run(10,tinder.map(([x,y])=>[x+dx,y+dy]));
-  assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[10]);
-  assert(L.open&&!L.tinderLoss&&L.pitSeen);
-  assert.deepEqual(clear.mats.sort(),['cork','ember','glass','steel']);
+  checkTinder(clear);
+  assert(clear.got===3&&clear.elapsed<targets[10]);
   assert.equal(L.t[1][8],'.');
   assert.equal(L.t[10][6],'_');
 }
@@ -186,5 +215,21 @@ assert.equal(L.t[10][8],'_');assert.equal(L.t[1][8],'.');assert(!L.tinderLoss);
 ball={x:6.5,y:12.4,mat:'cork',vx:0,vy:-3,rot:0,cool:0};mode='play';
 for(let k=0;k<60&&mode==='play';k++)step(1/120);
 assert.equal(mode,'hole');
+// Contact ignites the planks and deflects the marble using normal restitution.
+// Coasting without further tilt should leave it on the bank.
+for(const speed of [1,3,5,7,9]){
+  run(10,[]);tilt.x=tilt.y=0;
+  Object.assign(ball,{x:7.5,y:9.68,mat:'ember',vy:speed});
+  for(let j=0;j<70&&mode==='play';j++)step(1/120);
+  assert.equal(L.t[10][7],'_');
+  assert.equal(mode,'play','Tinder contact at speed '+speed);
+  assert(ball.vy<0&&ball.y<=10-BR);
+}
+for(const speed of [6.5,6.51]){
+  run(10,[]);
+  Object.assign(ball,{x:BR-.01,y:1.5,mat:'glass',vx:-speed});
+  collide();
+  assert.equal(mode,speed>6.5?'shatter':'play');
+}
 console.log('Brittle pads, spreading fire and burning bridges and pits behave as checked');
 `)

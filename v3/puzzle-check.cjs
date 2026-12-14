@@ -72,11 +72,13 @@ function analyze(map){
   const dead=[...plain.seen.keys()].filter(k=>!alive.has(k)).length;
   // Shortest clear and shortest three-coin clear.
   // Returns the step count and the cell route as 'xy' hex waypoints.
-  let route=null;
+  let route=null,clearRoute=null;
   const shortest=withCoins=>{const all=(1<<coins.length)-1;const from=new Map([[key(s0),null]]);let frontier=[s0],d=0;
-    while(frontier.length){const next=[];for(const s of frontier){if(won(s)&&(!withCoins||s[6]===all)){
-        if(withCoins){const cells=[];for(let k=key(s);k;k=from.get(k))cells.unshift(k.split(',').slice(0,2).map(Number));
-          route=cells.map(([r,c])=>c.toString(16)+r.toString(16)).join(' ')}
+    while(frontier.length){const next=[];for(const s of frontier){if(won(s)){
+        if(withCoins&&s[6]!==all)continue; // Reaching the goal ends an Adventure run.
+        const cells=[];for(let k=key(s);k;k=from.get(k))cells.unshift(k.split(',').slice(0,2).map(Number));
+        const path=cells.map(([r,c])=>c.toString(16)+r.toString(16)).join(' ');
+        if(withCoins)route=path;else clearRoute=path;
         return d}
       for(const [n] of moves(s)){if(!withCoins)n[6]=0;const k=key(n);if(!from.has(k)){from.set(k,key(s));next.push(n)}}}frontier=next;d++}
     return null};
@@ -85,7 +87,7 @@ function analyze(map){
     // reconstruct a BFS path to the first goal state found
     let k=end;while(k&&k!==k0){const [p,ev]=plain.parent.get(k);if(ev)path.unshift(ev+' at '+k.split(',').slice(0,2).reverse().join(','));k=p}}
   const clear=shortest(false),coinSteps=shortest(true);
-  return {solvable,clear,coins:coinSteps,route,states:plain.seen.size,dead,traps:[...traps.keys()],actions:path}
+  return {solvable,clear,coins:coinSteps,clearRoute,route,states:plain.seen.size,dead,traps:[...traps.keys()],actions:path}
 }
 
 module.exports={analyze};

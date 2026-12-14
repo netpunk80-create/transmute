@@ -2324,7 +2324,11 @@ function collide(){
       L.thaw={x:c+.5,y:r+.5,start:L.age};
       L.elements.ice=null;sfx.splash();burst(c+.5,r+.5,18,{s:2,l:.6,c:['#cffaff','#fff'],z:.05,g:-2});continue
     }
-    if(ball.mat=='ember'&&(tile(r,c)=='W'||kindle)){burn(r,c);continue}
+    if(ball.mat=='ember'&&(tile(r,c)=='W'||kindle)){
+      burn(r,c);
+      // Tinder's planks deflect the first impact before becoming a pit.
+      if(!kindle||li!==10)continue
+    }
     const nx=dx/d,ny=dy/d;ball.x+=nx*(BR-d);ball.y+=ny*(BR-d);
     const vn=ball.vx*nx+ball.vy*ny;
     if(vn<0){
