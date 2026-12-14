@@ -2222,20 +2222,29 @@ function readInput(){
   tilt.x=clamp(x);tilt.y=clamp(y)}
 
 /* ---------- physics and rules ---------- */
+// Fire: the touched wood burns at once; on pilot boards the flames then travel
+// through connected planks, bridges and cracked boards, one tile every 0.08 s.
 function burn(r,c){
-  // Pilot boards: fire runs through every connected plank, bridges included.
-  const cells=[[r,c]],seen=new Set([r*COLS+c]);
-  if(L.puzzle)for(let k=0;k<cells.length;k++){const [y,x]=cells[k];
+  const FIRE_STEP=.08;
+  L.lit??=new Set();L.fire??=[];
+  if(L.lit.has(r*COLS+c))return;
+  const cells=[[r,c,0]];L.lit.add(r*COLS+c);
+  if(L.puzzle)for(let k=0;k<cells.length;k++){const [y,x,d]=cells[k];
     for(const [dy,dx] of [[1,0],[-1,0],[0,1],[0,-1]]){const ny=y+dy,nx=x+dx;
-      if(!'W=x'.includes(tile(ny,nx))||seen.has(ny*COLS+nx))continue;seen.add(ny*COLS+nx);cells.push([ny,nx])}}
-  let pits=false;
-  for(const [y,x] of cells){
-    const was=L.t[y][x];if(was==='x')pits=true;
-    L.t[y][x]=was==='='?'~':was==='x'?'_':'.';
-    burst(x+.5,y+.5,cells.length>4?10:26,{s:2.5,l:.9,c:['#ffb03a','#ff6a1a','#ffe08a','#5a3a20'],z:.06,g:-2.5})}
+      if(!'W=x'.includes(tile(ny,nx))||L.lit.has(ny*COLS+nx))continue;L.lit.add(ny*COLS+nx);cells.push([ny,nx,d+1])}}
+  ignite(r,c,26);
+  for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
-  if(pits&&!L.pitSeen){L.pitSeen=L.spreadSeen=true;toast('The cracked boards burned away.')}
-  else if(cells.length>1&&!L.spreadSeen){L.spreadSeen=true;toast('The fire spreads along the wood.')}}
+  if(cells.length>1&&!L.spreadSeen&&!cells.some(([y,x])=>L.t[y][x]==='x')){L.spreadSeen=true;toast('The fire spreads along the wood.')}}
+function ignite(y,x,n){
+  const was=L.t[y][x];
+  L.t[y][x]=was==='='?'~':was==='x'?'_':'.';
+  burst(x+.5,y+.5,n,{s:2.5,l:.9,c:['#ffb03a','#ff6a1a','#ffe08a','#5a3a20'],z:.06,g:-2.5});
+  if(was==='x'&&!L.pitSeen){L.pitSeen=L.spreadSeen=true;toast('The cracked boards burned away.')}}
+function spreadFire(){
+  let any=false;
+  for(let i=L.fire.length-1;i>=0;i--)if(L.fire[i].at<=L.age){const f=L.fire.splice(i,1)[0];ignite(f.y,f.x,14);any=true}
+  if(any){buildBg();if(Math.random()<.6)sfx.crackle()}}
 
 function collide(){
   const r0=Math.floor(ball.y),c0=Math.floor(ball.x),M=MAT[ball.mat];
@@ -2341,6 +2350,7 @@ function field(m){
 }
 function machinery(dt){
   L.age+=dt;
+  if(L.fire?.length)spreadFire();
   if(L.trial)trialStep(dt);
   const e=L.elements;
   if(e){
