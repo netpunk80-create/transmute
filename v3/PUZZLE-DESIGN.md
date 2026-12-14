@@ -45,7 +45,7 @@ A board fails the check if it is unsolvable, has no 3-coin solution, or has **no
 | 6 | Brittle | Brittle pads | Taking the short route to the plate | The center lane spends glass in one direction and preserves it for the crossing in the other |
 | 7 | Cork Steps | Brittle + bait | Following the first coin straight toward the second | Cork can cross the cracked steps. Reach the second coin from behind so you can still float to the exit |
 | 8 | Kindling | Fire spread and one-use pads | Taking fresh steel before clearing the glass pad, or burning both gates together | Discharge glass before taking steel. Return from the plate before burning the bridge, then use cork to cross the water |
-| 9 | Firebreak | Fire as a cost | Burning the fence right away | The plate is past the bridge; fire takes both |
+| 9 | Firebreak | Two separate fires | Taking steel past the island pad leaves it armed for the last crossing | Burn east to expose the plate, keep west for the return, and use glass to discharge the island steel pad before arriving as cork. The island visit can come before or after the first fire |
 | 10 | Transmute | Combine all | Using either brittle pad early | Plate, then ember, then cork, in that order |
 | 11 | Tinder | Fire burns cracked boards | Grabbing the ember to burn the fence | The fence touches the cracked boards; take the long way to the plate |
 | 12 | Pass Through | Twist on one-use pads | Taking the glass pad right by the cracked corridor | A one-use pad isn't spent if you're already that material. Come down as cork, so the pad is still there to turn your ember back into cork |

@@ -1110,23 +1110,23 @@ const puzzles={
 '######D#####',
 '............',
 '.........G..']},
-8:{pilot:true,target:40,name:'Firebreak',tip:'',map:[
-'S.....#....*',
-'......#.....',
-'.O.e..#..G..',
-'......#.....',
-'.O....##D###',
-'........WW..',
-'..O......W..',
-'.........W.O',
-'~~~~~~~~==~~',
-'~~~~~~~~=~~~',
-'.....O......',
-'..*.........',
-'....###.....',
-'.O..#P#..*..',
-'....#.#.....',
-'.........O..']},
+8:{pilot:true,revision:2,target:40,name:'Firebreak',tip:'A ring stays lit if you already match the pad.',map:[
+'...#....#...',
+'.3.#.S..#.1.',
+'...W....W...',
+'###W.e..W###',
+'~~WW....WW~~',
+'~~W....g.W~~',
+'~~===~~===~~',
+'~~===~~===~~',
+'....#...W...',
+'....WWWWW.*.',
+'.*..W...##1#',
+'....W.P.##D#',
+'....W...##~#',
+'#########~~#',
+'......~~~...',
+'.G....~~..*.']},
 9:{pilot:true,target:40,name:'Transmute',tip:'',map:[
 'S.....O#.*..',
 '...4...#..3.',
@@ -2279,6 +2279,11 @@ function ignite(y,x,n){
     L.kindlingLoss='The bridge is gone and the iron door is still locked. Restart to try again.';
     toast(L.kindlingLoss)
   }
+  // The west span is the only dry return once the plate chamber opens.
+  if(was==='='&&L.puzzle&&li===8&&x<5&&!L.open&&!L.firebreakLoss){
+    L.firebreakLoss='The west bridge burned before the door opened. Restart to restore it.';
+    toast(L.firebreakLoss)
+  }
   if(was==='x'&&!L.pitSeen){L.pitSeen=L.spreadSeen=true;toast('The cracked boards burned away.')}}
 function spreadFire(){
   let any=false;
@@ -2486,6 +2491,13 @@ function step(dt){
         L.kindlingLoss='No cork left for the crossing. Restart to recharge the pads.';
       if(L.kindlingLoss)toast(L.kindlingLoss)
     }
+    if(L.puzzle&&li===8&&!L.firebreakLoss){
+      if(ball.mat!=='cork'&&L.pads.some(q=>q.m==='cork'&&q.spent))
+        L.firebreakLoss='The cork pad is spent. Restart to restore it.';
+      else if(!L.open&&ball.mat!=='steel'&&L.pads.every(q=>q.m!=='steel'||q.spent))
+        L.firebreakLoss='No steel left for the plate. Restart to recharge the pads.';
+      if(L.firebreakLoss)toast(L.firebreakLoss)
+    }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast(L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.')}}
@@ -2521,6 +2533,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.firebreakLoss)return L.firebreakLoss;
  if(L.kindlingLoss)return L.kindlingLoss;
  if(L.outOfCork)return puzzles[li].spent;
  if(L.outOfGlass)return 'The glass pad is spent. Restart to recharge it.';
@@ -2540,7 +2553,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss))hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss||L.firebreakLoss))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();

@@ -83,13 +83,39 @@ for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
   assert(L.open&&!L.kindlingLoss);
   assert.deepEqual(clear.mats.sort(),['cork','ember','glass','steel']);
 }
+// Firebreak: compare the solver route with discharging the island pad first.
+const earlyVisit=[[5,1],[7,1],[7,5],[7,7],[8,7],[9,7],[9,9],[10,9],[10,10],
+  [10,9],[9,9],[9,7],[8,7],[8,5],[8,4],[5,4],[5,3]];
+const rightGate=[[5,2],[10,2],[10,1],[10,2],[6,2],[6,4],[4,4]];
+const visitPlate=[[4,7],[3,7],[3,10],[1,10],[6,10],[6,11],[6,10],[3,10],[3,7],[4,7],[4,5],[5,5],[5,3]];
+const leftGate=[[5,2],[1,2],[1,1],[1,2],[4,2],[4,5],[3,5],[3,9]];
+const exitLane=[[10,9],[10,15],[1,15]];
+const backtrack=run(8,[...earlyVisit,...rightGate,...visitPlate,...leftGate,...exitLane]);
+assert(backtrack.mode==='win'&&backtrack.got===3&&backtrack.elapsed<targets[8]);
+assert(!L.firebreakLoss);
+const direct=run(8,[[5,1],[5,3],...rightGate,...visitPlate,...leftGate,...exitLane]);
+assert.equal(direct.mode,'sink');
+assert(L.open);assert.match(L.firebreakLoss,/cork/i);
+const wrongFire=run(8,[[5,1],[5,3],[5,2],[1,2]]);
+for(let k=0;k<180;k++)machinery(1/120);
+assert.equal(wrongFire.mode,'play');
+assert.match(L.firebreakLoss,/bridge/i);
+assert.equal(L.t[6][4],'~');assert.equal(L.t[6][7],'=');
+const firebreak=turns(analyze(puzzles[8].map).route);
+for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
+  const clear=run(8,firebreak.map(([x,y])=>[x+dx,y+dy]));
+  assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[8]);
+  assert(L.open&&!L.firebreakLoss);
+  assert.deepEqual(clear.mats.sort(),['cork','ember','glass','steel']);
+}
 // Rule checks (fire spreads one tile every 0.08 s, so the tests let it run): a brittle pad works once, fire spreads, an ember on a bridge fizzles.
 li=5;L=parse(li);const pad=L.pads.find(p=>p.brittle);
 ball={...pad,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
 assert.equal(ball.mat,pad.m);assert(pad.spent);
 ball.mat='steel';step(1/120);assert.equal(ball.mat,'steel');
-li=8;L=parse(li);burn(5,9);assert.equal(L.t[5][9],'.');assert.equal(L.t[9][8],'=');for(let k=0;k<240;k++)machinery(1/120);
-assert.equal(L.t[5][8],'.');assert.equal(L.t[8][8],'~');assert.equal(L.t[9][8],'~');
+li=8;L=parse(li);burn(2,8);assert.equal(L.t[2][8],'.');assert.equal(L.t[6][9],'=');
+for(let k=0;k<240;k++)machinery(1/120);
+assert.equal(L.t[6][9],'~');assert.equal(L.t[9][4],'.');assert.equal(L.t[6][4],'=');
 li=7;L=parse(li);ball={x:5.5,y:7.5,mat:'ember',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
 for(let k=0;k<240;k++)machinery(1/120);assert.equal(mode,'fizzle');assert.equal(L.t[12][6],'.');
 // An ember touching the fence on Tinder burns the fence and every connected cracked board.
