@@ -43,7 +43,7 @@ A board fails the check if it is unsolvable, has no 3-coin solution, or has **no
 | # | Name | Rule taught | Catch | Insight |
 |---|---|---|---|---|
 | 6 | Brittle | Brittle pads | Taking the short route to the plate | The center lane spends glass in one direction and preserves it for the crossing in the other |
-| 7 | Cork Steps | Brittle + bait | Taking the easy glass pad | You need cork to float later; the glass wastes the path |
+| 7 | Cork Steps | Brittle + bait | Following the first coin straight toward the second | Cork can cross the cracked steps. Reach the second coin from behind so you can still float to the exit |
 | 8 | Kindling | Fire spread | Grabbing the nearby ember | Ember burns the bridge you need; cross first |
 | 9 | Firebreak | Fire as a cost | Burning the fence right away | The plate is past the bridge; fire takes both |
 | 10 | Transmute | Combine all | Using either brittle pad early | Plate, then ember, then cork, in that order |

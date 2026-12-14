@@ -1076,23 +1076,23 @@ const puzzles={
 '..*..##..G..',
 '.....##.....',
 '............']},
-6:{pilot:true,target:30,name:'Cork Steps',tip:'',map:[
-'S....#...*..',
-'..3..#......',
-'.....#..O...',
-'............',
+6:{pilot:true,revision:2,target:30,name:'Cork Steps',spent:'You’re glass now. The cork pad is spent until you restart.',tip:'A spent pad stays dark until you restart.',map:[
+'......~~~###',
+'.S.3..~~~###',
+'......~~~~~#',
 '~~~~~~~~~~~~',
-'~~~~~~~~~~~~',
-'...#2#..*...',
-'xxxxxxxxxxxx',
-'xxxxxxxxxxxx',
-'~~~~~~~~~~~~',
-'~~~~~~~~~~~~',
-'....O.......',
-'.*......O...',
-'....##......',
-'.O..#G......',
-'....#.......']},
+'~~.*.~~~~~~~',
+'###.#####~~~',
+'###2###..~~~',
+'#....##..~~~',
+'#..*.##xx###',
+'#..xxxxxx###',
+'#..xxxxxx###',
+'###xx#######',
+'###~~#######',
+'~~....~~~...',
+'~~.....~~.G.',
+'~~....*~~...']},
 7:{pilot:true,target:25,name:'Kindling',tip:'Embers set wood alight, and fire spreads through every connected plank. Bridges burn too.',map:[
 'S......#..*.',
 '.O.....#....',
@@ -2469,6 +2469,10 @@ function step(dt){
         toast('The glass pad is spent. Restart to recharge it.')
       }
     }
+    if(L.puzzle&&li===6&&p.m==='glass'&&L.pads.some(q=>q.m==='cork'&&q.spent)){
+      L.outOfCork=true;
+      toast(puzzles[li].spent)
+    }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast(L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.')}}
@@ -2504,6 +2508,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.outOfCork)return puzzles[li].spent;
  if(L.outOfGlass)return 'The glass pad is spent. Restart to recharge it.';
  if(L.puzzle)return puzzles[li].tip;
  if(L.refined)return refined[li].tip;
@@ -2521,7 +2526,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss spent-pad notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&li===5)hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();

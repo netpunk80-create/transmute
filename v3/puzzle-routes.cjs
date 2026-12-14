@@ -40,6 +40,19 @@ for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
   assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[5]);
   assert(L.open&&!L.outOfGlass);
 }
+// Cork Steps: the straight lane must spend cork before the final swim.
+// A coin beyond that lane must still be reachable with ordinary steering.
+const straight=run(6,[[1,1],[3,1],[3,14]]);
+assert.deepEqual(straight.mats,['steel','cork','glass']);
+assert.equal(straight.mode,'sink');
+assert(L.outOfCork);
+const steps=turns(analyze(puzzles[6].map).route);
+for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
+  const clear=run(6,steps.map(([x,y])=>[x+dx,y+dy]));
+  assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[6]);
+  assert.deepEqual(clear.mats,['steel','cork']);
+  assert(!L.outOfCork);
+}
 // Rule checks (fire spreads one tile every 0.08 s, so the tests let it run): a brittle pad works once, fire spreads, an ember on a bridge fizzles.
 li=5;L=parse(li);const pad=L.pads.find(p=>p.brittle);
 ball={...pad,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
