@@ -1,4 +1,12 @@
-# Transmute 4.8 · The Alchemist’s Trials
+# Transmute 4.9 · The Workshop
+
+Main is the default board set. Levels 1–5 retain their introductory layouts. Levels 6–10 now use the approved puzzles. Selecting Puzzle pilot adds Foundry levels 11–13 to Main. Select Refined, Elements or Original to replay archived layouts. Existing pilot and archive selections carry over.
+
+Main and Puzzle pilot share the Workshop layout records, challenge times and ghosts. A time star earned on any board set counts toward campaign progress, with each time judged against the target for that layout. Chapter progress shows both cleared levels and stars. A new chapter requires all ten clears plus the star target. Previously opened chapters stay available.
+
+Run `node puzzle-routes.cjs` for main and pilot puzzle replays and `node routes.cjs` for the other layouts. Run `node workshop-test.cjs` and `node path-test.cjs` with Playwright and Chromium to check board selection, record sharing and chapter unlocks.
+
+## Transmute 4.8 · The Alchemist’s Trials
 
 Open the Alchemist’s Journal from Home. Each chapter has a seal on one coin. Roll through the centre of the double gold square to add a chamber to the Journal immediately. The campaign run continues. The Journal can take you to the search board once you reach it in the campaign.
 
@@ -42,7 +50,7 @@ These are automated route times. Physical phone testing is still needed to evalu
 
 ## Transmute 4.5
 
-Refined is the new default. Levels 10, 20, 22, 29, 30, 34, 40, 44, 48 and 50 have new routes. Select Elements in Settings for the 4.4 boards or Original for the earlier layouts. Existing Original selections carry over. Stars and unlocks carry across sets. Each changed layout keeps separate best times and ghosts.
+Refined was the default in 4.5. Levels 10, 20, 22, 29, 30, 34, 40, 44, 48 and 50 have new routes. Select Elements in Settings for the 4.4 boards or Original for the earlier layouts. Existing Original selections carry over. Stars and unlocks carry across sets. Each changed layout keeps separate best times and ghosts.
 
 See the [50-level design audit](DESIGN-4.5.md) for route comparisons and playtest questions. Run `node routes.cjs` to verify the routes.
 

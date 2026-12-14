@@ -9,10 +9,16 @@ function fail(k){mode=k}
 function writeRecord(){}
 const sfx=new Proxy({},{get:()=>()=>{}}),toast=()=>{},burst=()=>{},buildBg=()=>{};
 const assert=require('node:assert/strict');
-save.puzzle=true;pilotTargets();
+// Run the Workshop in the default campaign, then test the Foundry pilot.
+for(let i=5;i<10;i++){
+  assert.equal(revision(i),puzzles[i]);
+  assert.equal(targets[i],puzzles[i].target);
+}
+for(let i=10;i<13;i++)assert(!parse(i).puzzle);
 const turns=route=>{const p=route.split(' ').map(h=>[...h].map(v=>parseInt(v,16)));
   return p.filter((q,k)=>k===0||k===p.length-1||(p[k-1][0]-q[0])!==(q[0]-p[k+1][0])||(p[k-1][1]-q[1])!==(q[1]-p[k+1][1]))};
 function run(i,points){
+  save.puzzle=i>=10;syncBoardTargets();
   li=i;L=parse(li);assert(L.puzzle);
   ball={...L.s,mat:'steel',vx:0,vy:0,rot:0,cool:0,s:1,a:1};mode='play';got=0;let elapsed=0;const mats=new Set(['steel']);
   for(const [cx,cy] of points){const x=cx+.5,y=cy+.5;
@@ -169,7 +175,7 @@ for(let k=0;k<240;k++)machinery(1/120);
 assert.match(L.tinderLoss,/crossing/);
 assert.equal(L.t[11][5],'_');
 // A lower-bank ignition must spread gradually, leave real pits and open the far gate.
-li=10;L=parse(li);L.open=true;
+save.puzzle=true;syncBoardTargets();li=10;L=parse(li);L.open=true;
 ball={x:6.5,y:13.5,mat:'ember',vx:-5,vy:0,rot:0,cool:0};mode='play';tilt.x=tilt.y=0;
 for(let k=0;k<30&&L.t[13][5]==='W';k++)step(1/120);
 assert.equal(L.t[13][5],'.');assert.equal(L.t[11][5],'x');

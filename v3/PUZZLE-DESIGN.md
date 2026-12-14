@@ -1,6 +1,6 @@
-# Puzzle Design: Pilot Boards 6 to 13
+# Workshop and Foundry puzzle design
 
-Select in Settings > Board set > **Puzzle pilot**. These boards replace boards 6 to 13 and have their own best times, ghosts and badges.
+The main game includes Workshop levels 6–10. For Foundry levels 11–13 select **Settings → Board set → Puzzle pilot**. Both sets use the same Workshop scores and ghost recordings.
 
 ## Why the old boards felt like mazes
 
@@ -28,7 +28,7 @@ Every mechanism only ever *opened* things. Plates opened gates, pads changed mat
 
 ## The checker
 
-`node v3/puzzle-check.cjs` explores every state (position, material, gates, burned wood, spent pads, coins) for each pilot board. It reports:
+`node v3/puzzle-check.cjs` explores every state (position, material, gates, burned wood, spent pads, coins) for each puzzle board. It reports:
 
 - **clear**: shortest solution in moves
 - **3 coins**: shortest full collection

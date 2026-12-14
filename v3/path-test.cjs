@@ -18,6 +18,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await p.reload();
   }
   for(const [n,limit] of [18,21,24,27].entries()){
+    // 27 stars meet every standard threshold. One missing clear must still block all gates.
+    await seed(n,30);
+    await p.evaluate(n=>{
+      const v=JSON.parse(localStorage['transmute.v1']);
+      const missing=n*10+8;
+      delete (missing<20?v.b:v.extended)[missing];
+      v.original=false;
+      localStorage['transmute.v1']=JSON.stringify(v)
+    },n);
+    await p.reload();
+    assert.match(await p.innerText('#play'),/Finish levels/);
+    await p.click('#play');
+    assert.match(await p.innerText('#chapterInfo'),/9\/10 levels cleared.*27 stars.*clear 1 more level/s);
+    await p.selectOption('#book',String(n+1));
+    assert.equal(await p.locator('.lv:enabled').count(),0);
     await seed(n,limit-1);
     await p.click('#play');
     assert.match(await p.innerText('#chapterInfo'),/1 more star[.]/);

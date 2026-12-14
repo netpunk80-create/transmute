@@ -58,7 +58,7 @@ for(const [i,path,variant,seek] of [
 [19, '20 24 14 16 19 1d 1f 3f'],...require('./expansion-routes.json'),...require('./element-routes.json').map(a=>[...a,true]),...require('./refined-routes.json')]){
  const checkSeal=seek||[25,35,45].includes(i);
  if(checkSeal)save.trials.found=0;
- save.archive=variant===true;save.original=!variant;li=i-1; L=parse(li);ball={...L.s,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';got=0;let elapsed=0;let mats=new Set(['steel'])
+ save.archive=variant===true;save.original=!variant;save.refinedArchive=!!variant&&!save.archive;syncBoardTargets();li=i-1; L=parse(li);ball={...L.s,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';got=0;let elapsed=0;let mats=new Set(['steel'])
  for(let pt of path.split(' ')){let [x,y]=[...pt].map(v=>parseInt(v,16)+.5)
  for(let j=0;j<360&&mode=='play';j++){let dx=x-ball.x,dy=y-ball.y;if(Math.hypot(dx,dy)<.055)break
  tilt.x=clamp((95*dx-16*ball.vx)/MAT[ball.mat].acc);tilt.y=clamp((95*dy-16*ball.vy)/MAT[ball.mat].acc);elapsed+=1/120;step(1/120);mats.add(ball.mat)}

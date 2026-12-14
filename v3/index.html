@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 4.8 · The Alchemist’s Labyrinth</title>
+<title>Transmute 4.9 · The Alchemist’s Labyrinth</title>
 <meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:title" content="Transmute · The Alchemist’s Labyrinth">
 <meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
@@ -206,6 +206,7 @@ body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{b
 #gateResult{background:#100f0b77;border:1px solid #a47f46;border-radius:9px;padding:10px;color:#ffdc97}
 #finish{max-width:65%;min-height:44px}
 #chapterInfo{min-height:38px}
+#chapterInfo,#gateResult{white-space:pre-line}
 #gateResult.opened:before{content:"";display:inline-block;margin-right:.6em;width:.78em;height:.6em;border-radius:.12em;background:#ffcf68;box-shadow:0 0 9px #ffbc4755}
 #gateResult.opened:after{content:"";position:absolute;left:12px;top:.45em;width:.5em;height:.56em;border:.13em solid #ffcf68;border-bottom:0;border-radius:.5em .5em 0 0;transform-origin:right bottom;animation:unlock .65s ease-out both;transform:rotate(48deg)}
 #gateResult.opened{position:relative;padding-top:1.05em}
@@ -266,7 +267,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 4.8</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 4.9</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -292,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option><option value="puzzle">Puzzle pilot · boards 6–13</option></select></label>
-<p class="note">Refined changes ten boards, including all five finales. Puzzle pilot replaces boards 6–13 with ordering puzzles and uses Refined everywhere else. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–13</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–13. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -318,14 +319,15 @@ body.lowFX *{animation:none!important;transition:none!important}
 <div class="row"><button class="pri" id="back">Done</button></div></div></div>
 <div class="ov" id="pause"><div class="panel"><h2>Paused</h2><p id="objective"></p><div class="row"><button class="pri" id="resume">Resume</button><button id="options">Settings</button><button id="quit">Exit to levels</button></div></div></div>
 <div class="ov" id="guide"><div class="panel"><h2>How to play</h2>
-<p>Clear all ten levels and earn 18, 21, 24 and 27 stars respectively to open the next chapter. Collect all 30 in any chapter for its gold medal and marble finish. Hardcore requires 30 stars for every new chapter. The Champion trophy counts only stars earned while playing Hardcore.</p>
+<p>To open the next chapter, clear all 10 levels in the current chapter and earn its required stars. The Workshop needs 18, the Foundry 21, the Aqueduct 24 and the Clocktower 27. Collect all 30 in any chapter for its gold medal and marble finish. Hardcore requires 30 stars for every new chapter. The Champion trophy counts only stars earned while playing Hardcore.</p>
+<p>A dashed gold ring marks a one-use pad. It goes dark when it changes your material. Fire spreads along connected wood, including bridges and cracked boards.</p>
 <p>Elements · Chapters III–V</p>
 <p>Fans push cork in the direction of the air. Wait for pulsing fans to stop. Ride the water arrows and touch the floating blue ring as cork.</p>
 <p>Roll ember over both torch bowls to ignite the fuse. Follow its sparks to the barred seal. Ember also melts blue ice. In the Vault, activate the float switch too.</p>
   <p>Progress and settings are shared with 2.1 on this browser.</p>
   <p>Tilt your phone to roll the ball into the brass ring. Roll over a pad to change what the ball is made of. Each material has a power and a weakness.</p>
   <div class="mats">
-    <div><b><i class="mb steel"></i>Steel</b>Heavy. Presses brass plates to open iron doors. Pulled by red magnets. The only material that breaks cracked boards.</div>
+    <div><b><i class="mb steel"></i>Steel</b>Heavy. Presses brass plates to open iron doors. Pulled by red magnets. Too heavy for cracked boards.</div>
     <div><b><i class="mb glass"></i>Glass</b>Fast. Shatters if it slams into a wall.</div>
     <div><b><i class="mb cork"></i>Cork</b>Slow, but floats on water. Every other material sinks.</div>
     <div><b><i class="mb ember"></i>Ember</b>Burns through wooden gates. Water puts it out.</div>
@@ -1056,7 +1058,8 @@ const refined={
     "###########G"
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
-// Puzzle pilot: boards 6-13 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
+// Keep the original puzzle score and ghost keys when a board graduates to Main.
+// The Workshop shares its five approved layouts with the pilot. Only 11–13 are experimental.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
@@ -1197,7 +1200,15 @@ const puzzles={
 '.........G..']}
 };
 // end puzzles
-function revision(i){return save.puzzle&&puzzles[i]||!save.original&&!save.archive&&refined[i]}
+function boardSet(){
+  return save.puzzle?'puzzle':save.original?'old':save.archive?'archive':save.refinedArchive?'refined':'new'
+}
+function revision(i){
+  const set=boardSet();
+  if(set==='old'||set==='archive')return;
+  if(puzzles[i]&&(set==='puzzle'||(set==='new'&&i>=5&&i<10)))return puzzles[i];
+  return refined[i]
+}
 // Bonus boards are registered lazily beyond the daily slot. They never enter campaign totals.
 const trials=[
   {name:'The Lens Room',finish:'Moonstone',color:'#bcecff',tip:'Find glass, then pass through the blue beam at the diamond to open the seal.',map:[
@@ -1400,9 +1411,9 @@ function gateText(n,hard=save.hardcore){
   const {earned,need,cleared}=chapterStatus(n,hard);
   const goal=n===chapters.length-1?'master '+chapters[n]:'unlock '+chapters[n+1];
   const tasks=[];
-  if(cleared<10)tasks.push('clear all 10 boards');
+  if(cleared<10)tasks.push('clear '+(10-cleared)+' more level'+(cleared===9?'':'s'));
   if(earned<need)tasks.push('earn '+(need-earned)+' more star'+(need-earned===1?'':'s'));
-  return '★ '+earned+' / '+need+' · '+(tasks.length?'To '+goal+', '+tasks.join(' and ')+'.':'Chapter complete')
+  return cleared+'/10 levels cleared · '+earned+(earned===1?' star':' stars')+' ('+need+' required)\n'+(tasks.length?'To '+goal+', '+tasks.join(' and ')+'.':'Chapter complete')
 }
 function advancePath(hard){
   while(save.path<chapters.length-1&&chapterStatus(save.path,hard).ready)save.path++
@@ -2785,18 +2796,17 @@ $('#book').onchange=e=>{chapter=+e.target.value;renderMenu()};
 function renderMenu(){
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+(save.puzzle?'Puzzle pilot':save.original?'Original':save.archive?'Elements':'Refined')+' · Change in Settings';
-  const {earned,need}=chapterStatus(chapter);
+  $('#modeNote').textContent=modes[save.challenge]+' · '+({puzzle:'Puzzle pilot',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
+  const {earned,need,cleared}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
   $('#pathFill').style.width=earned/30*100+'%';
   $('#pathMark').style.left=need/30*100+'%';
-  const base=chapter*10;
   const info=$('#chapterInfo');
 
   info.textContent=chapter>save.path?'🔒 '+chapters[save.path]+' · '+gateText(save.path):
-    earned===30?'★ 30 / 30 · Mastered · '+finishes[chapter+1]:
-    chapter<save.path?'🔓 Next chapter open · ★ '+earned+' / 30':
+    earned===30?'10/10 levels cleared · ★ 30 / 30 · Mastered · '+finishes[chapter+1]:
+    chapter<save.path?cleared+'/10 levels cleared · ★ '+earned+' / 30 · Next chapter open':
     (save.hardcore?'Hardcore · ':'')+gateText(chapter);
   $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const rev=revision(i);
     const {best:b,times}=bank(i,rev&&!rev.pilot,!save.original&&elements[i],rev?.pilot);
@@ -2869,9 +2879,19 @@ if(!Array.isArray(save.legacySpeed)){
 }
 Object.assign(targets,adjustedTargets);
 const baseTargets=targets.slice();
-function pilotTargets(){for(const [i,b] of Object.entries(puzzles))targets[i]=save.puzzle?b.target:baseTargets[i]}
-pilotTargets();
-const hasTimeStar=(i,b)=>b.t<targets[i]||(i!==DAILY&&save.legacySpeed.includes(i));
+function syncBoardTargets(){
+  for(const [i,b] of Object.entries(puzzles))targets[i]=revision(i)===b?b.target:baseTargets[i]
+}
+syncBoardTargets();
+function hasTimeStar(i,b){
+  if(i===DAILY)return b.t<targets[i];
+  if(save.legacySpeed.includes(i))return true;
+  // Each score must beat its own layout's target. A shared placeholder in
+  // save.b marked "variant" is not a second run on the original board.
+  if(!save.puzzleBest[i])return b.t<baseTargets[i];
+  return save.puzzleBest[i].t<puzzles[i].target||
+    [save.b[i],save.refinedBest[i],save.elementBest[i]].some(v=>v&&!v.variant&&v.t<baseTargets[i])
+}
 const stars=i=>{
   const b=i===DAILY?historyDaily[LEVELS[i].day]:combined(i);
   return b?1+Number(b.c===COINS[i])+Number(hasTimeStar(i,b)):0
@@ -3144,6 +3164,7 @@ function validateBackup({format,records:r}){
  check(c.original===undefined||typeof c.original==='boolean');
  check(c.archive===undefined||typeof c.archive==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
+ check(c.refinedArchive===undefined||typeof c.refinedArchive==='boolean');
  if(c.puzzleBest!==undefined){
    check(obj(c.puzzleBest));
    for(const [k,v] of Object.entries(c.puzzleBest))check(Object.hasOwn(puzzles,k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
@@ -3282,7 +3303,7 @@ function screenFor(id){
     document.body.classList.remove('night');refreshSummary();
     chapter=chapterOf(unlocked()-1);theme(chapter);
     $('#total').textContent='★  '+total()+' / '+maximum+' stars   ·   '+Object.keys(save.b).length+' / '+DAILY+' boards cleared';
-    $('#play').textContent=blocked()?'Collect stars · '+chapters[save.path]:(save.challenge?modes[save.challenge]+' · ':'')+(save.b[DAILY-1]?'Replay finale':unlocked()===1?'Begin the journey':'Play '+unlocked()+' · '+(revision(unlocked()-1)||LEVELS[unlocked()-1]).name)
+    $('#play').textContent=blocked()?(chapterStatus(save.path).cleared<10?'Finish levels · ':'Collect stars · ')+chapters[save.path]:(save.challenge?modes[save.challenge]+' · ':'')+(save.b[DAILY-1]?'Replay finale':unlocked()===1?'Begin the journey':'Play '+unlocked()+' · '+(revision(unlocked()-1)||LEVELS[unlocked()-1]).name)
   }
 }
 function clearInput(){
@@ -3311,7 +3332,7 @@ function settings(){
     option.disabled=locked;finish.add(option)
   });
   finish.value=save.finish;
-  $('#layout').value=save.puzzle?'puzzle':save.original?'old':save.archive?'archive':'new';$('#challenge').value=save.challenge;$('#input').value=save.input;$('#gain').value=save.gain;
+  $('#layout').value=boardSet();$('#challenge').value=save.challenge;$('#input').value=save.input;$('#gain').value=save.gain;
   $('#percent').value=save.gain+'%';vibrationLabel()
 }
 function vibrationLabel(){$('#buzz').textContent='Vibration '+(save.vibrate===false?'off':'on')}
@@ -3322,7 +3343,7 @@ $('#hardcore').onchange=e=>{
   advancePath(save.hardcore);save.u=Math.min(20,unlocked());store()
 };
 $('#finish').onchange=e=>{save.finish=+e.target.value;store()};
-$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';save.puzzle=e.target.value==='puzzle';pilotTargets();store()};
+$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';save.puzzle=e.target.value==='puzzle';save.refinedArchive=e.target.value==='refined';syncBoardTargets();store()};
 $('#challenge').onchange=e=>{save.challenge=+e.target.value;store()};
 $('#input').onchange=e=>{
   save.input=e.target.value;store();
