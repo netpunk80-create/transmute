@@ -21,11 +21,13 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
  await p.click('#backup');
  const data=JSON.parse(require('fs').readFileSync(await (await download).path(),'utf8'));
  const upload=d=>p.setInputFiles('#file',{name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(d))});
- await upload({});assert.match(await p.innerText('#report'),/Invalid/);
+ // setInputFiles returns before the async file reader and restore handler finish.
+ await upload({});
+ await p.locator('#report').filter({hasText:/Invalid/}).waitFor();
  p.on('dialog',d=>d.accept());
  await p.evaluate(()=>window.fail='transmute.daily.v1');
  await upload(data);
- assert.match(await p.innerText('#report'),/retained/);
+ await p.locator('#report').filter({hasText:/retained/}).waitFor();
  assert.equal(await p.evaluate(()=>localStorage.getItem('transmute.v1')),null);
  await p.evaluate(()=>window.fail=null);
  await Promise.all([p.waitForEvent('load'),upload(data)]);

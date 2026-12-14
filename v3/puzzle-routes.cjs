@@ -149,11 +149,36 @@ for(let k=0;k<240;k++)machinery(1/120);
 assert.equal(L.t[6][9],'~');assert.equal(L.t[9][4],'.');assert.equal(L.t[6][4],'=');
 li=7;L=parse(li);ball={x:5.5,y:7.5,mat:'ember',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
 for(let k=0;k<240;k++)machinery(1/120);assert.equal(mode,'fizzle');assert.equal(L.t[12][6],'.');
-// An ember touching the fence on Tinder burns the fence and every connected cracked board.
-li=10;L=parse(li);ball={x:3.5,y:3.5,mat:'ember',vx:6,vy:0,rot:0,cool:0};mode='play';
-for(let k=0;k<30&&L.t[3][4]==='W';k++){ball.vx=6;step(1/120)}
-assert.equal(L.t[3][4],'.');assert.equal(L.t[7][0],'x');for(let k=0;k<240;k++)machinery(1/120);assert.equal(L.t[7][0],'_');assert.equal(L.t[8][11],'_');
-ball={x:5.5,y:9.6,mat:'cork',vx:0,vy:-3,rot:0,cool:0};mode='play';tilt.x=tilt.y=0;for(let k=0;k<60&&mode==='play';k++)step(1/120);
+// Tinder: the cracked crossing doubles as the only fire path to the remote gate.
+const tinderMap=puzzles[10].map;
+const tinder=turns(analyze(tinderMap).route);
+for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
+  const clear=run(10,tinder.map(([x,y])=>[x+dx,y+dy]));
+  assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[10]);
+  assert(L.open&&!L.tinderLoss&&L.pitSeen);
+  assert.deepEqual(clear.mats.sort(),['cork','ember','glass','steel']);
+  assert.equal(L.t[1][8],'.');
+  assert.equal(L.t[10][6],'_');
+}
+const press=[[3,8],[2,8],[2,1],[1,1],[2,1],[2,7],[5,7]];
+run(10,[[3,8],[6,8]]);
+assert.match(L.tinderLoss,/steel/i);
+const early=run(10,[...press,[6,7],[6,8],[8,8]]);
+assert.equal(early.mode,'play');
+for(let k=0;k<240;k++)machinery(1/120);
+assert.match(L.tinderLoss,/crossing/);
+assert.equal(L.t[11][5],'_');
+// A lower-bank ignition must spread gradually, leave real pits and open the far gate.
+li=10;L=parse(li);L.open=true;
+ball={x:6.5,y:13.5,mat:'ember',vx:-5,vy:0,rot:0,cool:0};mode='play';tilt.x=tilt.y=0;
+for(let k=0;k<30&&L.t[13][5]==='W';k++)step(1/120);
+assert.equal(L.t[13][5],'.');assert.equal(L.t[11][5],'x');
+for(let k=0;k<55;k++)machinery(1/120);
+assert.equal(L.t[11][5],'_');assert.equal(L.t[1][8],'W');
+for(let k=0;k<185;k++)machinery(1/120);
+assert.equal(L.t[10][8],'_');assert.equal(L.t[1][8],'.');assert(!L.tinderLoss);
+ball={x:6.5,y:12.4,mat:'cork',vx:0,vy:-3,rot:0,cool:0};mode='play';
+for(let k=0;k<60&&mode==='play';k++)step(1/120);
 assert.equal(mode,'hole');
 console.log('Brittle pads, spreading fire and burning bridges and pits behave as checked');
 `)
