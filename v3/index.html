@@ -1093,23 +1093,23 @@ const puzzles={
 '~~....~~~...',
 '~~.....~~.G.',
 '~~....*~~...']},
-7:{pilot:true,target:25,name:'Kindling',tip:'Embers set wood alight, and fire spreads through every connected plank. Bridges burn too.',map:[
-'S......#..*.',
-'.O.....#....',
-'...e...#..O.',
-'.......#....',
-'.O..........',
-'~~~~~==~~~~~',
-'~~~~~==~~~~~',
+7:{pilot:true,revision:2,target:25,name:'Kindling',lost:'The fire reached the bridge. Restart to restore the crossing.',tip:'Fire spreads through connected wood, including bridges.',map:[
+'....W.......',
+'....W...s...',
+'....#.....*.',
+'S.e.W.......',
+'....W.......',
+'~~~~===~~~~~',
+'~~~~===~~~~~',
 '......W.....',
-'..e...W..O..',
+'..e...W..*..',
 '......W.....',
-'.O....W.....',
-'......W.*...',
-'.*....WWWWW.',
-'......#...#.',
-'..O...#.G.#.',
-'......#...#.']},
+'......W.....',
+'.##...W..###',
+'..*...WWWWWW',
+'......#.....',
+'......#..G..',
+'......#.....']},
 8:{pilot:true,target:40,name:'Firebreak',tip:'',map:[
 'S.....#....*',
 '......#.....',
@@ -2274,6 +2274,11 @@ function ignite(y,x,n){
   const was=L.t[y][x];
   L.t[y][x]=was==='='?'~':was==='x'?'_':'.';
   burst(x+.5,y+.5,n,{s:2.5,l:.9,c:['#ffb03a','#ff6a1a','#ffe08a','#5a3a20'],z:.06,g:-2.5});
+  // Kindling only needs a warning when the player is still on the starting bank.
+  if(was==='='&&L.puzzle&&li===7&&ball.y<5&&!L.bridgeLost){
+    L.bridgeLost=true;
+    toast(puzzles[li].lost)
+  }
   if(was==='x'&&!L.pitSeen){L.pitSeen=L.spreadSeen=true;toast('The cracked boards burned away.')}}
 function spreadFire(){
   let any=false;
@@ -2508,6 +2513,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.bridgeLost)return puzzles[li].lost;
  if(L.outOfCork)return puzzles[li].spent;
  if(L.outOfGlass)return 'The glass pad is spent. Restart to recharge it.';
  if(L.puzzle)return puzzles[li].tip;
@@ -2525,8 +2531,8 @@ function startLevel(i,retry){
     LEVELS[i]=trials[n]
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
-  // Dismiss spent-pad notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork))hint();
+  // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.bridgeLost))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();

@@ -53,6 +53,26 @@ for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
   assert.deepEqual(clear.mats,['steel','cork']);
   assert(!L.outOfCork);
 }
+// Kindling: each gate is reachable, but only one keeps the crossing intact.
+const rush=run(7,[[0,3],[2,3],[6,3]]);
+assert.equal(rush.mode,'play');
+for(let k=0;k<120;k++)machinery(1/120);
+assert(L.bridgeLost);
+assert.equal(L.t[1][4],'W');
+for(const y of [5,6])assert.equal(L.t[y].slice(4,7).join(''),'~~~');
+const detour=run(7,[[0,3],[2,3],[2,1],[8,1],[5,1],[5,8]]);
+assert.equal(detour.mode,'play');
+assert.equal(ball.mat,'steel');
+assert.equal(L.t[0][4],'.');
+assert.equal(L.t[3][4],'W');
+assert.equal(L.t[6][5],'=');
+assert(ball.y>7&&!L.bridgeLost);
+const kindling=turns(analyze(puzzles[7].map).route);
+for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
+  const clear=run(7,kindling.map(([x,y])=>[x+dx,y+dy]));
+  assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[7]);
+  assert(!L.bridgeLost);
+}
 // Rule checks (fire spreads one tile every 0.08 s, so the tests let it run): a brittle pad works once, fire spreads, an ember on a bridge fizzles.
 li=5;L=parse(li);const pad=L.pads.find(p=>p.brittle);
 ball={...pad,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
