@@ -28,6 +28,18 @@ for(const [k,b] of Object.entries(puzzles)){
   if(!ok)process.exitCode=1;
   console.log((i+1)+' '+b.name+': '+(ok?'pass':'FAIL')+' · '+res.mode+' · '+res.elapsed.toFixed(1)+'s / target '+targets[i]+' · coins '+res.got+' · '+res.mats.join(' ')+(ok?'':' · ended at '+res.at));
 }
+// Brittle: taking the central lane outbound should explain the lost run.
+// The other approach must work, with a little room for steering error.
+const wrong=run(5,[[5,8],[5,1],[5,12]]);
+assert.deepEqual(wrong.mats,['steel','glass']);
+assert(L.open&&L.outOfGlass);
+assert.equal(wrong.mode,'crack');
+const brittleTurns=turns(analyze(puzzles[5].map).route);
+for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
+  const clear=run(5,brittleTurns.map(([x,y])=>[x+dx,y+dy]));
+  assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[5]);
+  assert(L.open&&!L.outOfGlass);
+}
 // Rule checks (fire spreads one tile every 0.08 s, so the tests let it run): a brittle pad works once, fire spreads, an ember on a bridge fizzles.
 li=5;L=parse(li);const pad=L.pads.find(p=>p.brittle);
 ball={...pad,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);

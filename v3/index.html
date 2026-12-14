@@ -1059,22 +1059,22 @@ const refined={
 // Puzzle pilot: boards 6-13 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
-5:{pilot:true,target:35,name:'Brittle',tip:'Ringed pads power off after one use.',map:[
-'S...#......*',
-'.2..#.###...',
-'....#...#.P.',
-'.O......#...',
-'....O.......',
+5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
+'............',
+'.....P......',
+'..###.####..',
+'..###s####xx',
+'..*.#.#..*..',
+'....#.#.....',
+'..###2####xx',
+'............',
+'.....S......',
 '............',
 'xxxxxxxxxxxx',
-'xxxxxxxxxxxx',
 '#####D######',
-'...........*',
-'.O..####..O.',
-'....#..#....',
-'.*..#G.#..O.',
-'....#..#....',
-'.O..##.##...',
+'............',
+'..*..##..G..',
+'.....##.....',
 '............']},
 6:{pilot:true,target:30,name:'Cork Steps',tip:'',map:[
 'S....#...*..',
@@ -2462,9 +2462,16 @@ function step(dt){
   if(L.seal?.got&&Math.hypot(ball.x-L.seal.x,ball.y-L.seal.y)<.42){L.seal=null;findSeal()}
   for(const p of L.pads){if(!p.spent&&p.m!=ball.mat&&Math.hypot(p.x-ball.x,p.y-ball.y)<.38){ball.mat=p.m;sfx.morph();buzz(30);
     if(p.brittle){p.spent=true;buildBg();sfx.powerOff();burst(p.x,p.y,8,{s:.8,l:.5,c:['#9a978f','#6b6862'],z:.05})}
+    if(L.puzzle&&li===5){
+      if(p.brittle)toast('The gold ring went dark. That pad is spent.',3000);
+      else if(L.pads.some(q=>q.brittle&&q.spent)){
+        L.outOfGlass=true;
+        toast('The glass pad is spent. Restart to recharge it.')
+      }
+    }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
-  if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast('Clunk. The iron doors are open.')}}
+  if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast(L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.')}}
   const pull=(p)=>{const dx=p.x-ball.x,dy=p.y-ball.y,d=Math.hypot(dx,dy);
     if(d<HR+BR*.3){ball.vx+=dx*14*dt;ball.vy+=dy*14*dt}return d};
   if(pull(L.goal)<HR-BR*.25){if(L.trial&&!L.trial.ready){toast(boardTip());return}if(L.elements&&!L.elements.open){toast(L.elements.lit.size<L.elements.torches.length?'Light both torches with ember.':L.elements.buoy&&!L.elements.pressed?'Touch the floating ring with cork.':'Wait for the fuse to reach the seal.');return}if(challenge===2&&got<L.coins.length){toast('Collect all three coins first.');return}mode='win';$('#app').inert=true;anim=0;ball.tx=L.goal.x;ball.ty=L.goal.y;buzz([40,60,40,60,120]);sfx.win();return}
@@ -2497,6 +2504,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.outOfGlass)return 'The glass pad is spent. Restart to recharge it.';
  if(L.puzzle)return puzzles[li].tip;
  if(L.refined)return refined[li].tip;
  const e=L.elements;
@@ -2512,6 +2520,8 @@ function startLevel(i,retry){
     LEVELS[i]=trials[n]
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
+  // Dismiss spent-pad notices on a fresh attempt, but keep automatic failure feedback.
+  if(retry&&mode!=='fail'&&L?.puzzle&&li===5)hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();
@@ -3140,8 +3150,9 @@ function beginRun(){
   const key=ghostPrefix+(L.puzzle?'puzzle.'+li:L.refined?'refined.'+li:L.elements?'elements.'+li:day===null?li:'daily');
   const best=day===null?bank(li,L.refined,L.elements,L.puzzle).best:historyDaily[day];
   const old=loadRecord(key);
-  ghost=old&&old.day===day&&old.time===best?.t&&old.points?.length>=6?old:null;
-  run={day,key,started:false,glass:false,coins:0,interval:.05,points:[0,ball.x,ball.y],lastSave:0};
+  const revision=L.puzzle?puzzles[li].revision:undefined;
+  ghost=old&&old.revision===revision&&old.day===day&&old.time===best?.t&&old.points?.length>=6?old:null;
+  run={day,key,revision,started:false,glass:false,coins:0,interval:.05,points:[0,ball.x,ball.y],lastSave:0};
   $('#ghostNote').textContent=ghost?'Your fastest route is available on this board.':'Set a new best time to record your route. Earlier times have no recording.'
 }
 function measureStep(){
@@ -3187,7 +3198,7 @@ function finishRun(before,record){
     stats.clean.push(li);if(stats.clean.length===5)stats.flawless=true
   }
   persistStats();
-  if(record&&timer>0)writeRecord(run.key,{time:timer,day:run.day,points:run.points});
+  if(record&&timer>0)writeRecord(run.key,{time:timer,day:run.day,revision:run.revision,points:run.points});
   const after=progress();
   const names=badgeList.filter((_,i)=>after.badges[i]&&!before.badges[i]).map(b=>b[0]);
   $('#earned').textContent=names.length?'Medallions earned · '+names.join(' · '):'';
