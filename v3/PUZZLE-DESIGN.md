@@ -1,6 +1,6 @@
-# Puzzle Design: Pilot Boards 6 to 12
+# Puzzle Design: Pilot Boards 6 to 13
 
-Select in Settings > Board set > **Puzzle pilot**. These boards replace boards 6 to 12 and have their own best times, ghosts and badges.
+Select in Settings > Board set > **Puzzle pilot**. These boards replace boards 6 to 13 and have their own best times, ghosts and badges.
 
 ## Why the old boards felt like mazes
 
@@ -49,6 +49,7 @@ A board fails the check if it is unsolvable, has no 3-coin solution, or has **no
 | 10 | Transmute | Combine all | Using either brittle pad early | Plate, then ember, then cork, in that order |
 | 11 | Tinder | Fire burns cracked boards | Grabbing the ember to burn the fence | The fence touches the cracked boards; take the long way to the plate |
 | 12 | Pass Through | Twist on one-use pads | Taking the glass pad right by the cracked corridor | A one-use pad isn't spent if you're already that material. Come down as cork, so the pad is still there to turn your ember back into cork |
+| 13 | Defuse | Spend a pad on purpose, plus fire reaching wood you need | Burning the gate first, then floating down the channel as cork onto the glass island | Walk the bridge and spend the island's glass pad before you burn: the bridge is part of the gate's wood |
 
 ## Playtest questions
 

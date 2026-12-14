@@ -292,8 +292,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option><option value="puzzle">Puzzle pilot · boards 6–12</option></select></label>
-<p class="note">Refined changes ten boards, including all five finales. Puzzle pilot replaces boards 6–12 with ordering puzzles and uses Refined everywhere else. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option><option value="puzzle">Puzzle pilot · boards 6–13</option></select></label>
+<p class="note">Refined changes ten boards, including all five finales. Puzzle pilot replaces boards 6–13 with ordering puzzles and uses Refined everywhere else. Board sets share stars and unlocks. Changed layouts keep separate times and ghosts. Applies on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1056,7 +1056,7 @@ const refined={
     "###########G"
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
-// Puzzle pilot: boards 6-12 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
+// Puzzle pilot: boards 6-13 rebuilt as ordering puzzles. Checked by puzzle-check.cjs.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,target:35,name:'Brittle',tip:'Ringed pads power off after one use.',map:[
@@ -1177,7 +1177,24 @@ const puzzles={
 '...e...W~~~G',
 '.......#~~~.',
 '.......#~~~*',
-'.......#~~~.']}
+'.......#~~~.']},
+12:{pilot:true,target:35,name:'Defuse',tip:'',map:[
+'S.........*.',
+'............',
+'..e.....c...',
+'............',
+'............',
+'.####WW#####',
+'.....W~#####',
+'.....W~#####',
+'.*...=2#####',
+'######~#####',
+'######~#####',
+'######~#####',
+'######~#####',
+'............',
+'..*.........',
+'.........G..']}
 };
 // end puzzles
 function revision(i){return save.puzzle&&puzzles[i]||!save.original&&!save.archive&&refined[i]}
