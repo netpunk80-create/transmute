@@ -108,6 +108,37 @@ for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
   assert(L.open&&!L.firebreakLoss);
   assert.deepEqual(clear.mats.sort(),['cork','ember','glass','steel']);
 }
+// Workshop finale: removing any transformation must eliminate every grid clear,
+// even without coins. Check the steel plate separately from the starting material.
+const finale=puzzles[9].map;
+for(const ch of '1234P'){
+  const without=finale.map(row=>row.replaceAll(ch,'.'));
+  assert.equal(analyze(without).solvable,false,'Unexpected clear without '+ch);
+}
+const full=turns(analyze(finale).route);
+for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
+  const res=run(9,full.map(([x,y])=>[x+dx,y+dy]));
+  assert(res.mode==='win'&&res.got===3&&res.elapsed<targets[9]);
+  assert.deepEqual(res.mats.sort(),['cork','ember','glass','steel']);
+  assert(L.open&&!L.finaleLoss&&L.pads.every(p=>p.spent));
+}
+// Return via the glass pad, clear the steel pad and use the same ember for both fires.
+const glassTrip=[[5,1],[5,4],[10,4],[10,1],[10,4],[11,4],[9,4],[9,14],[7,14],[7,15],[7,14],[1,14],[1,15]];
+const toHub=[...glassTrip,[1,12],[2,12],[2,14],[9,14],[9,5]];
+const prepare=[...toHub,[3,5],[5,5],[5,3],[6,3]];
+const westFire=[[6,5],[2,5],[2,3],[2,5]];
+const eastFire=[[10,5],[10,6],[10,5]];
+const westFirst=run(9,[...prepare,...westFire,...eastFire,[2,5],[2,2],[1,2],[1,1],[1,5],[9,5],[9,9],[1,9]]);
+assert(westFirst.mode==='win'&&westFirst.got===3&&westFirst.elapsed<targets[9]&&!L.finaleLoss);
+run(9,[...glassTrip,[1,14],[6,14]]);
+assert.match(L.finaleLoss,/plate/);
+run(9,[...toHub,[6,5],[6,3],...westFire]);
+assert.match(L.finaleLoss,/ember/);
+run(9,[...prepare,...westFire,[1,5],[1,1]]);
+assert.match(L.finaleLoss,/ember/);
+run(9,[[5,1],[5,3],[6,3],[6,5],...eastFire]);
+for(let k=0;k<180;k++)machinery(1/120);
+assert.match(L.finaleLoss,/bridge/);
 // Rule checks (fire spreads one tile every 0.08 s, so the tests let it run): a brittle pad works once, fire spreads, an ember on a bridge fizzles.
 li=5;L=parse(li);const pad=L.pads.find(p=>p.brittle);
 ball={...pad,mat:'steel',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
