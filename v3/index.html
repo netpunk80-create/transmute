@@ -1093,23 +1093,23 @@ const puzzles={
 '~~....~~~...',
 '~~.....~~.G.',
 '~~....*~~...']},
-7:{pilot:true,revision:2,target:25,name:'Kindling',lost:'The fire reached the bridge. Restart to restore the crossing.',tip:'Fire spreads through connected wood, including bridges.',map:[
-'....W.......',
-'....W...s...',
-'....#.....*.',
-'S.e.W.......',
-'....W.......',
+7:{pilot:true,revision:3,target:40,name:'Kindling',tip:'Fire spreads through connected wood, including bridges.',map:[
+'...#.....#..',
+'.1.#..e..#3.',
+'...W.....W..',
+'...W.S...W..',
+'####.....W##',
+'#####2###W##',
+'####.*.##W##',
+'~~~~===WWW~~',
 '~~~~===~~~~~',
-'~~~~===~~~~~',
+'...*..W.....',
+'.P....W...*.',
 '......W.....',
-'..e...W..*..',
-'......W.....',
-'......W.....',
-'.##...W..###',
-'..*...WWWWWW',
-'......#.....',
-'......#..G..',
-'......#.....']},
+'######W#####',
+'######D#####',
+'............',
+'.........G..']},
 8:{pilot:true,target:40,name:'Firebreak',tip:'',map:[
 'S.....#....*',
 '......#.....',
@@ -2274,10 +2274,10 @@ function ignite(y,x,n){
   const was=L.t[y][x];
   L.t[y][x]=was==='='?'~':was==='x'?'_':'.';
   burst(x+.5,y+.5,n,{s:2.5,l:.9,c:['#ffb03a','#ff6a1a','#ffe08a','#5a3a20'],z:.06,g:-2.5});
-  // Kindling only needs a warning when the player is still on the starting bank.
-  if(was==='='&&L.puzzle&&li===7&&ball.y<5&&!L.bridgeLost){
-    L.bridgeLost=true;
-    toast(puzzles[li].lost)
+  // In Kindling, destroying the crossing is safe after the plate is pressed.
+  if(was==='='&&L.puzzle&&li===7&&!L.open&&!L.kindlingLoss){
+    L.kindlingLoss='The bridge is gone and the iron door is still locked. Restart to try again.';
+    toast(L.kindlingLoss)
   }
   if(was==='x'&&!L.pitSeen){L.pitSeen=L.spreadSeen=true;toast('The cracked boards burned away.')}}
 function spreadFire(){
@@ -2478,6 +2478,14 @@ function step(dt){
       L.outOfCork=true;
       toast(puzzles[li].spent)
     }
+    if(L.puzzle&&li===7&&!L.kindlingLoss){
+      const spent=m=>L.pads.some(q=>q.m===m&&q.spent);
+      if(!L.open&&spent('steel')&&ball.mat!=='steel')
+        L.kindlingLoss='No steel left for the plate. Restart to recharge the pads.';
+      else if(L.open&&spent('cork')&&ball.mat!=='cork')
+        L.kindlingLoss='No cork left for the crossing. Restart to recharge the pads.';
+      if(L.kindlingLoss)toast(L.kindlingLoss)
+    }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast(L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.')}}
@@ -2513,7 +2521,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
- if(L.bridgeLost)return puzzles[li].lost;
+ if(L.kindlingLoss)return L.kindlingLoss;
  if(L.outOfCork)return puzzles[li].spent;
  if(L.outOfGlass)return 'The glass pad is spent. Restart to recharge it.';
  if(L.puzzle)return puzzles[li].tip;
@@ -2532,7 +2540,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.bridgeLost))hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();

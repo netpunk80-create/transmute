@@ -53,25 +53,35 @@ for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
   assert.deepEqual(clear.mats,['steel','cork']);
   assert(!L.outOfCork);
 }
-// Kindling: each gate is reachable, but only one keeps the crossing intact.
-const rush=run(7,[[0,3],[2,3],[6,3]]);
+// Kindling: both an early fire and losing the only steel charge can end a run.
+const light=[[5,3],[6,3],[6,1],[6,2]];
+const west=[[2,2],[1,2],[1,1],[1,3],[5,3]];
+const east=[[10,2],[10,1],[10,3],[9,3]];
+const plate=[[5,9],[1,9],[1,10],[1,9],[5,9],[5,3]];
+const rush=run(7,[...light,...east]);
 assert.equal(rush.mode,'play');
-for(let k=0;k<120;k++)machinery(1/120);
-assert(L.bridgeLost);
-assert.equal(L.t[1][4],'W');
-for(const y of [5,6])assert.equal(L.t[y].slice(4,7).join(''),'~~~');
-const detour=run(7,[[0,3],[2,3],[2,1],[8,1],[5,1],[5,8]]);
-assert.equal(detour.mode,'play');
-assert.equal(ball.mat,'steel');
-assert.equal(L.t[0][4],'.');
-assert.equal(L.t[3][4],'W');
-assert.equal(L.t[6][5],'=');
-assert(ball.y>7&&!L.bridgeLost);
+assert.match(L.kindlingLoss,/bridge/);
+assert.equal(L.t[2][3],'W');
+for(const y of [7,8])assert.equal(L.t[y].slice(4,7).join(''),'~~~');
+const earlySteel=run(7,[...light,...west,[5,6]]);
+assert.equal(earlySteel.mode,'play');
+assert.equal(ball.mat,'glass');
+assert.match(L.kindlingLoss,/steel/);
+assert.equal(L.t[7][5],'=');
+// Opening the west wall first is recoverable. The pad inside can wait.
+const alternate=[...light,[2,2],[5,2],[5,6],[5,3],...west,...plate,...light,...east];
+const lostCork=run(7,[...alternate,[6,3],[6,1]]);
+assert.equal(lostCork.mode,'play');
+assert(L.open);
+assert.match(L.kindlingLoss,/cork/);
+const recovered=run(7,[...alternate,[9,10],[10,10],[6,10],[6,15],[9,15]]);
+assert(recovered.mode==='win'&&recovered.got===3&&!L.kindlingLoss);
 const kindling=turns(analyze(puzzles[7].map).route);
 for(const dx of [-.2,0,.2])for(const dy of [-.2,0,.2]){
   const clear=run(7,kindling.map(([x,y])=>[x+dx,y+dy]));
   assert(clear.mode==='win'&&clear.got===3&&clear.elapsed<targets[7]);
-  assert(!L.bridgeLost);
+  assert(L.open&&!L.kindlingLoss);
+  assert.deepEqual(clear.mats.sort(),['cork','ember','glass','steel']);
 }
 // Rule checks (fire spreads one tile every 0.08 s, so the tests let it run): a brittle pad works once, fire spreads, an ember on a bridge fizzles.
 li=5;L=parse(li);const pad=L.pads.find(p=>p.brittle);
@@ -80,8 +90,8 @@ assert.equal(ball.mat,pad.m);assert(pad.spent);
 ball.mat='steel';step(1/120);assert.equal(ball.mat,'steel');
 li=8;L=parse(li);burn(5,9);assert.equal(L.t[5][9],'.');assert.equal(L.t[9][8],'=');for(let k=0;k<240;k++)machinery(1/120);
 assert.equal(L.t[5][8],'.');assert.equal(L.t[8][8],'~');assert.equal(L.t[9][8],'~');
-li=7;L=parse(li);ball={x:5.5,y:5.5,mat:'ember',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
-for(let k=0;k<240;k++)machinery(1/120);assert.equal(mode,'fizzle');assert.equal(L.t[12][8],'.');
+li=7;L=parse(li);ball={x:5.5,y:7.5,mat:'ember',vx:0,vy:0,rot:0,cool:0};mode='play';step(1/120);
+for(let k=0;k<240;k++)machinery(1/120);assert.equal(mode,'fizzle');assert.equal(L.t[12][6],'.');
 // An ember touching the fence on Tinder burns the fence and every connected cracked board.
 li=10;L=parse(li);ball={x:3.5,y:3.5,mat:'ember',vx:6,vy:0,rot:0,cool:0};mode='play';
 for(let k=0;k<30&&L.t[3][4]==='W';k++){ball.vx=6;step(1/120)}
