@@ -48,7 +48,7 @@ A board fails the check if it is unsolvable, has no 3-coin solution, or has **no
 | 9 | Firebreak | Fire as a cost | Burning the fence right away | The plate is past the bridge; fire takes both |
 | 10 | Transmute | Combine all | Using either brittle pad early | Plate, then ember, then cork, in that order |
 | 11 | Tinder | Fire burns cracked boards | Grabbing the ember to burn the fence | The fence touches the cracked boards; take the long way to the plate |
-| 12 | Pass Through | Twist on one-use pads | Taking the steel pad on the shore before the corridor | A one-use pad isn't spent if you're already that material. Stay cork through the corridor, then use the pad for the trip back |
+| 12 | Pass Through | Twist on one-use pads | Taking the glass pad right by the cracked corridor | A one-use pad isn't spent if you're already that material. Come down as cork, so the pad is still there to turn your ember back into cork |
 
 ## Playtest questions
 
