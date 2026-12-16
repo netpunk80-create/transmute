@@ -4,7 +4,8 @@
 // things in the wrong order, and which actions cause that?
 //
 // Tiles: # wall  M magnet  W wooden gate  = wooden bridge over water  ~ water
-//        x cracked boards  O hole  D iron door  P plate  * coin  S start  G goal
+//        x cracked boards  O hole  D iron door  P plate  p flood plate
+//        * coin  S start  G goal  < > ^ v currents (water)
 //        s g c e  reusable pads (steel glass cork ember)
 //        1 2 3 4  brittle pads that crumble after one use (same order)
 // Fire: an ember that rolls into a gate or onto a bridge ignites every connected
@@ -17,14 +18,28 @@ const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 
 function analyze(map){
   const H=map.length,W=map[0].length,at=(r,c)=>map[r][c];
-  // Connected wood groups.
+  // A flood divides a wood group at its bridges. Keep separate bits for
+  // the surviving pieces, and ignite them together only before the flood.
+  const floods=map.some(row=>row.includes('p'));
   const group=map.map(row=>[...row].map(()=>-1));let groups=0;
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){
     if(!'W=x'.includes(at(r,c))||group[r][c]>=0)continue;
     const q=[[r,c]];group[r][c]=groups;
     while(q.length){const [y,x]=q.pop();for(const [dy,dx] of DIRS){const ny=y+dy,nx=x+dx;
-      if(ny<0||nx<0||ny>=H||nx>=W||group[ny][nx]>=0||!'W=x'.includes(at(ny,nx)))continue;group[ny][nx]=groups;q.push([ny,nx])}}
+      if(ny<0||nx<0||ny>=H||nx>=W||group[ny][nx]>=0||!'W=x'.includes(at(ny,nx)))continue;
+      if(floods&&((at(y,x)==='=')!==(at(ny,nx)==='=')))continue;
+      group[ny][nx]=groups;q.push([ny,nx])}}
     groups++}
+  if(groups>32)throw Error('Wood groups exceed checker mask size');
+  const linked=Array.from({length:groups},(_,g)=>1<<g);
+  if(floods)for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const g=group[y][x];if(g<0)continue;
+    for(const h of [group[y+1]?.[x],group[y][x+1]]){
+      if(!(h>=0)||linked[g]===linked[h])continue;
+      const union=linked[g]|linked[h];
+      for(let j=0;j<groups;j++)if(union&(1<<j))linked[j]=union;
+    }
+  }
   const brittle=[],coins=[];let start,goal;
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){const k=at(r,c);
     if('1234'.includes(k))brittle.push(r*W+c);if(k==='*')coins.push(r*W+c);
@@ -38,16 +53,17 @@ function analyze(map){
       let k=at(y,x),nm=m,no=open,nb=burned,ns=spent,ng=got,event=null;
       const g=group[y][x],isBurned=g>=0&&(burned>>g&1);
       if(k==='#'||k==='M'||k==='O')continue;
-      if(k==='W'&&!isBurned){if(m!=='ember')continue;nb|=1<<g;event='burn'}
-      if(k==='='){if(isBurned){k='~'}else if(m==='ember')continue} // ember on a bridge burns it beneath itself
+      const fireMask=floods&&open?1<<g:linked[g];
+      if(k==='W'&&!isBurned){if(m!=='ember')continue;nb|=fireMask;event='burn'}
+      if(k==='='){if(isBurned||(floods&&open)){k='~'}else if(m==='ember')continue}
       if(k==='D'&&!open)continue;
-      if(k==='~'&&m!=='cork')continue;
+      if('~<>^v'.includes(k)&&m!=='cork')continue;
       if(k==='x'){
         if(isBurned||m==='steel')continue;
-        if(m==='ember'){out.push([[r,c,m,open,burned|1<<g,spent,got],'burn']);continue}}
+        if(m==='ember'){out.push([[r,c,m,open,burned|fireMask,spent,got],'burn']);continue}}
       const bi=brittle.indexOf(y*W+x);
       if(PAD[k]&&!(bi>=0&&(spent>>bi&1))&&PAD[k]!==m){nm=PAD[k];event=(bi>=0?'brittle ':'')+nm;if(bi>=0)ns|=1<<bi}
-      if(k==='P'&&nm==='steel'&&!open){no=1;event='plate'}
+      if((k==='P'||k==='p')&&nm==='steel'&&!open){no=1;event='plate'}
       const ci=coins.indexOf(y*W+x);if(ci>=0)ng|=1<<ci;
       out.push([[y,x,nm,no,nb,ns,ng],event])}
     return out}
