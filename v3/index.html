@@ -823,9 +823,9 @@ save.times??=[{}, {}, {}];
 save.elementBest??={};save.elementTimes??=[{},{},{}];
 save.refinedBest??={};save.refinedTimes??=[{},{},{}];
 save.puzzleBest??={};save.puzzleTimes??=[{},{},{}];
-// Keep the original Pass Through results at 11, including the 30-second star.
-const passThroughKey='11.2';
-const puzzleKey=i=>i===11?passThroughKey:i;
+// Retired pilots keep their original scores, time thresholds and ghost slots.
+const previousPilotTargets={11:30,12:35};
+const puzzleKey=i=>Object.hasOwn(previousPilotTargets,i)?i+'.2':i;
 function bank(i,isRefined,isElements,isPuzzle){
  const scores=isPuzzle?save.puzzleBest:isRefined?save.refinedBest:isElements?save.elementBest:save.b;
  const times=isPuzzle?save.puzzleTimes:isRefined?save.refinedTimes:isElements?save.elementTimes:save.times;
@@ -836,7 +836,7 @@ function combined(i){
  const a=save.b[i],b=save.elementBest[i];
  const c=save.refinedBest[i],d=save.puzzleBest[i];
  const scores=[a,b,c,d].filter(Boolean);
- if(i===11&&save.puzzleBest[passThroughKey])scores.push(save.puzzleBest[passThroughKey]);
+ if(Object.hasOwn(previousPilotTargets,i)&&save.puzzleBest[puzzleKey(i)])scores.push(save.puzzleBest[puzzleKey(i)]);
  return scores.length?{t:Math.min(...scores.map(v=>v.t)),c:Math.max(...scores.map(v=>v.c))}:null
 }
 function store(){
@@ -1186,23 +1186,23 @@ const puzzles={
 '....#W...W..',
 '.G..#W.4.W*.',
 '....#W...W..']},
-12:{pilot:true,target:35,name:'Defuse',tip:'',map:[
-'S.........*.',
-'............',
-'..e.....c...',
-'............',
-'............',
-'.####WW#####',
-'.....W~#####',
-'.....W~#####',
-'.*...=2#####',
-'######~#####',
-'######~#####',
-'######~#####',
-'######~#####',
-'............',
-'..*.........',
-'.........G..']}
+12:{pilot:true,revision:2,target:50,name:'Defuse',tip:'Fire spreads along connected wood.',map:[
+'....W..DD...',
+'.3..W.2##...',
+'..S.W..xx...',
+'....WD###...',
+'##1#x~###...',
+'##.#W~###...',
+'##4#W*###.P.',
+'....W~###...',
+'....#1=...*.',
+'....#~WxW...',
+'....#~W##.4.',
+'....==xx#...',
+'..WW#2#W####',
+'.*#xx~xW#...',
+'####WWWWD.G.',
+'######~~#...']}
 };
 // end puzzles
 function boardSet(){
@@ -2308,10 +2308,16 @@ function ignite(y,x,n){
     L.pitSeen=L.spreadSeen=true;
     if(L.puzzle&&li===10&&ball.y<10)
       L.tinderLoss='The fire took out the crossing. Restart to restore it.';
-    toast(L.tinderLoss||'The cracked boards burned away.')
+    if(!L.defuseLoss)toast(L.tinderLoss||'The cracked boards burned away.')
   }
   if(L.puzzle&&li===10&&was==='W'&&y===1&&!L.tinderLoss)
     toast('The fire reached the far gate.')
+  if(L.puzzle&&li===12&&was==='='&&!L.defuseLoss){
+    if(!L.open)L.defuseLoss='The bridge burned while the iron doors were locked.';
+    else if(L.pads.some(p=>p.m==='glass'&&p.y>10&&!p.spent))
+      L.defuseLoss='The bridge burned. The island ring is still lit.';
+    if(L.defuseLoss)toast(L.defuseLoss)
+  }
 }
 function spreadFire(){
   let any=false;
@@ -2331,8 +2337,8 @@ function collide(){
     }
     if(ball.mat=='ember'&&(tile(r,c)=='W'||kindle)){
       burn(r,c);
-      // Tinder's planks deflect the first impact before becoming a pit.
-      if(!kindle||li!==10)continue
+      // On Tinder and Defuse the planks deflect the initial impact.
+      if(!kindle||(li!==10&&li!==12))continue
     }
     const nx=dx/d,ny=dy/d;ball.x+=nx*(BR-d);ball.y+=ny*(BR-d);
     const vn=ball.vx*nx+ball.vy*ny;
@@ -2558,6 +2564,18 @@ function step(dt){
         L.passLoss='The ember went out. Wood still blocks the exit.';
       if(L.passLoss)toast(L.passLoss)
     }
+    if(L.puzzle&&li===12&&!L.defuseLoss){
+      const lit=(r,c)=>L.lit?.has(r*COLS+c);
+      if(p.m!=='cork'&&L.pads.some(q=>q.m==='cork'&&q.spent))
+        L.defuseLoss='The cork pad is spent. Restart to recharge it.';
+      else if(p.m==='steel'&&p.x<4&&!lit(2,4))
+        L.defuseLoss='The ember went out. The upper gate is still closed.';
+      else if(p.m!=='steel'&&!L.open&&L.pads.every(q=>q.m!=='steel'||q.spent))
+        L.defuseLoss='The plate is still up. Both steel rings are dark.';
+      else if(p.m!=='ember'&&!lit(14,5)&&L.pads.every(q=>q.m!=='ember'||q.spent))
+        L.defuseLoss='Both embers are out. The exit is still blocked.';
+      if(L.defuseLoss)toast(L.defuseLoss)
+    }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast(L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.')}}
@@ -2593,6 +2611,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.defuseLoss)return L.defuseLoss;
  if(L.passLoss)return L.passLoss;
  if(L.tinderLoss)return L.tinderLoss;
  if(L.finaleLoss)return L.finaleLoss;
@@ -2616,7 +2635,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss))hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss||L.defuseLoss))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();
@@ -2910,7 +2929,7 @@ function hasTimeStar(i,b){
   // Each score must beat its own layout's target. A shared placeholder in
   // save.b marked "variant" is not a second run on the original board.
   const pilot=save.puzzleBest[puzzleKey(i)];
-  if(i===11&&save.puzzleBest[i]?.t<30)return true;
+  if(save.puzzleBest[i]?.t<previousPilotTargets[i])return true;
   if(!pilot&&!save.puzzleBest[i])return b.t<baseTargets[i];
   return pilot?.t<puzzles[i].target||
     [save.b[i],save.refinedBest[i],save.elementBest[i]].some(v=>v&&!v.variant&&v.t<baseTargets[i])
@@ -3125,7 +3144,8 @@ $('#closeCabinet').onclick=()=>screenFor('home');
 $('#ghost').checked=!!save.ghost;
 $('#ghost').onchange=e=>{save.ghost=e.target.checked;store()};
 const slots=Array.from({length:DAILY},(_,i)=>ghostPrefix+i).concat(ghostPrefix+'daily',Object.keys(elements).map(k=>ghostPrefix+'elements.'+k),Object.keys(refined).map(k=>ghostPrefix+'refined.'+k),Object.keys(puzzles).map(k=>ghostPrefix+'puzzle.'+k));
-slots.push(ghostPrefix+'puzzle.'+passThroughKey);
+const revisedPilotKeys=Object.keys(previousPilotTargets).map(puzzleKey);
+for(const key of revisedPilotKeys)slots.push(ghostPrefix+'puzzle.'+key);
 for(const host of document.querySelectorAll('.panel, #home .cover')){
  const el=document.createElement('p');el.className='saveNotice note';el.hidden=true;
  el.setAttribute('role','alert');host.prepend(el)
@@ -3189,7 +3209,7 @@ function validateBackup({format,records:r}){
  check(c.archive===undefined||typeof c.archive==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
  check(c.refinedArchive===undefined||typeof c.refinedArchive==='boolean');
- const validPuzzle=k=>Object.hasOwn(puzzles,k)||k===passThroughKey;
+ const validPuzzle=k=>Object.hasOwn(puzzles,k)||revisedPilotKeys.includes(k);
  if(c.puzzleBest!==undefined){
    check(obj(c.puzzleBest));
    for(const [k,v] of Object.entries(c.puzzleBest))check(validPuzzle(k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
