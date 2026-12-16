@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–14</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–14. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–15</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–15. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1064,7 +1064,7 @@ const refined={
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
 // Keep the original puzzle score and ghost keys when a board graduates to Main.
-// The Workshop shares its five approved layouts with the pilot. Levels 11–14 are pilot-only.
+// The Workshop shares its five approved layouts with the pilot. Levels 11–15 are pilot-only.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
@@ -1219,7 +1219,24 @@ const puzzles={
 '...W####x~vv',
 '.G.W..xxx~v~',
 '...W..xxx<<~',
-'....####~~*.']}
+'....####~~*.']},
+14:{pilot:true,revision:1,target:45,name:'Glassworks',tip:'A ring stays lit when you already match the pad.',map:[
+'..###W..W...',
+'..xx.W.*W.G.',
+'#.#=#W##W###',
+'#2#=#x##x###',
+'...WWW##WWWW',
+'...###4#...W',
+'...###.#..*.',
+'....1S.1....',
+'....####....',
+'....####xxxx',
+'....####xxxx',
+'.===.p..===.',
+'~v~~....~~v~',
+'~~~~..2.~~~~',
+'~~~##D##~~~~',
+'~*~~.3..~~~~']}
 };
 // end puzzles
 function boardSet(){
@@ -2334,7 +2351,7 @@ function floodBridges(){
     burst(p.x,p.y,10,{s:2,l:.6,c:['#cfeaf7','#8fc6e0','#fff'],z:.045,up:-1.5,g:6})
   }
   sfx.splash();
-  if(!L.floodLoss&&!L.lit?.has(13*COLS+3))
+  if(li===13&&!L.floodLoss&&!L.lit?.has(13*COLS+3))
     L.floodLoss='The exit gate is cut off by water. Restart to reset the plate.'
 }
 function ignite(y,x,n){
@@ -2356,7 +2373,8 @@ function ignite(y,x,n){
     toast(L.finaleLoss)
   }
   // Once the doors open, losing the upper crossing is recoverable.
-  if(L.floodPlate&&was==='x'&&!L.floodLoss&&(x===8||(!L.open&&y<=4))){
+  if(L.floodPlate&&was==='x'&&!L.floodLoss&&
+    ((li===13&&(x===8||(!L.open&&y<=4)))||(li===14&&y===1))){
     L.floodLoss='The crossing burned away. Restart to restore it.';
     toast(L.floodLoss)
   }
@@ -2632,12 +2650,24 @@ function step(dt){
         L.defuseLoss='Both embers are out. The exit is still blocked.';
       if(L.defuseLoss)toast(L.defuseLoss)
     }
-    if(L.floodPlate&&!L.floodLoss&&p.m!=='ember'){
+    if(li===13&&L.floodPlate&&!L.floodLoss&&p.m!=='ember'){
       const spent=L.pads.filter(q=>q.m==='ember'&&q.spent).length;
       if((spent&&!L.lit?.has(13*COLS+3))||(spent===2&&!L.lit?.has(9*COLS+10))){
         L.floodLoss='The ember went out. A wooden gate is still closed.';
         toast(L.floodLoss)
       }
+    }
+    if(li===14&&L.floodPlate&&!L.floodLoss&&p.m!=='ember'){
+      // A burn already in flight counts even before it reaches the gate.
+      const gatesLit=L.lit?.has(COLS+5)&&L.lit.has(COLS+8);
+      const spent=m=>L.pads.some(q=>q.m===m&&q.spent);
+      if(spent('ember')&&!gatesLit)
+        L.floodLoss='The ember went out. Wood still blocks the exit.';
+      else if(p.m==='glass'&&p.y<4&&!gatesLit)
+        L.floodLoss='The upper glass ring is spent. Restart to recharge it.';
+      else if(p.m==='glass'&&p.y>11&&spent('cork'))
+        L.floodLoss='The cork pad is spent. The island is cut off.';
+      if(L.floodLoss)toast(L.floodLoss)
     }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
