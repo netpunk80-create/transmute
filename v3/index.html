@@ -823,15 +823,20 @@ save.times??=[{}, {}, {}];
 save.elementBest??={};save.elementTimes??=[{},{},{}];
 save.refinedBest??={};save.refinedTimes??=[{},{},{}];
 save.puzzleBest??={};save.puzzleTimes??=[{},{},{}];
+// Keep the original Pass Through results at 11, including the 30-second star.
+const passThroughKey='11.2';
+const puzzleKey=i=>i===11?passThroughKey:i;
 function bank(i,isRefined,isElements,isPuzzle){
  const scores=isPuzzle?save.puzzleBest:isRefined?save.refinedBest:isElements?save.elementBest:save.b;
  const times=isPuzzle?save.puzzleTimes:isRefined?save.refinedTimes:isElements?save.elementTimes:save.times;
- return {scores,times,best:scores[i]?.variant?null:scores[i]}
+ const key=isPuzzle?puzzleKey(i):i;
+ return {scores,times,key,best:scores[key]?.variant?null:scores[key]}
 }
 function combined(i){
  const a=save.b[i],b=save.elementBest[i];
  const c=save.refinedBest[i],d=save.puzzleBest[i];
  const scores=[a,b,c,d].filter(Boolean);
+ if(i===11&&save.puzzleBest[passThroughKey])scores.push(save.puzzleBest[passThroughKey]);
  return scores.length?{t:Math.min(...scores.map(v=>v.t)),c:Math.max(...scores.map(v=>v.c))}:null
 }
 function store(){
@@ -1164,23 +1169,23 @@ const puzzles={
 '.3..DW..e...',
 '....#W....*.',
 '....#W......']},
-11:{pilot:true,target:30,name:'Pass Through',tip:'',map:[
-'S.....#....*',
-'......#.....',
-'......#..c..',
-'......#.....',
-'...g..#.....',
-'............',
-'####x#######',
-'####x#######',
-'####3#######',
-'.......#~~~.',
-'.*.....#~~~.',
-'.......#~~~.',
-'...e...W~~~G',
-'.......#~~~.',
-'.......#~~~*',
-'.......#~~~.']},
+11:{pilot:true,revision:2,target:45,name:'Pass Through',tip:'A dark ring means the pad is spent.',map:[
+'....####....',
+'.3.*xxxx....',
+'....xxxx..g.',
+'~~~~#W##....',
+'~~~~#W##....',
+'....#W##....',
+'.S..==.1....',
+'....#W##....',
+'....#x##..P.',
+'WWWWxW###D##',
+'~~~~#W###3##',
+'~~~~#W...*..',
+'....#W...WWW',
+'....#W...W..',
+'.G..#W.4.W*.',
+'....#W...W..']},
 12:{pilot:true,target:35,name:'Defuse',tip:'',map:[
 'S.........*.',
 '............',
@@ -2542,6 +2547,17 @@ function step(dt){
       L.tinderLoss='The plate is still up and there’s no steel pad. Restart to try again.';
       toast(L.tinderLoss)
     }
+    if(L.puzzle&&li===11&&!L.passLoss){
+      // Wait for the visible consequence before announcing a lost attempt.
+      const spent=m=>L.pads.some(q=>q.m===m&&q.spent);
+      if(p.m==='cork'&&p.y>10&&!spent('ember'))
+        L.passLoss='The lower cork pad is spent. Restart to recharge it.';
+      else if(spent('cork')&&(p.m==='glass'||p.m==='steel'))
+        L.passLoss='You lost the cork. Restart to recharge the pads.';
+      else if(p.m==='cork'&&spent('ember')&&!L.lit?.has(9*COLS))
+        L.passLoss='The ember went out. Wood still blocks the exit.';
+      if(L.passLoss)toast(L.passLoss)
+    }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){L.press={x:p.x,y:p.y,start:L.age};L.open=true;buildBg();sfx.plate();buzz([30,40,60]);toast(L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.')}}
@@ -2577,6 +2593,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.passLoss)return L.passLoss;
  if(L.tinderLoss)return L.tinderLoss;
  if(L.finaleLoss)return L.finaleLoss;
  if(L.firebreakLoss)return L.firebreakLoss;
@@ -2599,7 +2616,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss))hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();
@@ -2738,11 +2755,11 @@ function showWin(){
   if(li===DAILY){dailyWin(before);return}
   const prior=chapterStatus(chapter),priorStars=prior.earned;
   const variant=!!(L.elements||L.refined||L.puzzle);
-  const {scores:records,times,best:b}=bank(li,L.refined,L.elements,L.puzzle);
-  if(challenge)times[challenge][li]=Math.min(timer,times[challenge][li]??Infinity);
+  const {scores:records,times,best:b,key}=bank(li,L.refined,L.elements,L.puzzle);
+  if(challenge)times[challenge][key]=Math.min(timer,times[challenge][key]??Infinity);
   const rec=!b||timer<b.t;
-  records[li]={t:rec?timer:b.t,c:Math.max(b?b.c:0,got)};
-  if(variant&&!save.b[li])save.b[li]={...records[li],variant:true};
+  records[key]={t:rec?timer:b.t,c:Math.max(b?b.c:0,got)};
+  if(variant&&!save.b[li])save.b[li]={...records[key],variant:true};
   const previous=save.path;
   if(hardRun)save.hardStars[li]=(save.hardStars[li]||0)|1|(got===COINS[li]?2:0)|(timer<targets[li]?4:0);
   advancePath(hardRun);
@@ -2751,15 +2768,15 @@ function showWin(){
   const last=li==DAILY-1;
   celebrate(stars(li));
   $('#wT').textContent=last?'All levels cleared':'Level '+(li+1)+' cleared';
-  $('#wSub').textContent=rec?(b?'New best time.':'First clear.'):'Best stays at '+fmt(records[li].t)+'.';
-  $('#wSub').textContent+=(challenge?' '+modes[challenge]+' best '+fmt(times[challenge][li])+' · ':' ')+'Target '+fmt(targets[li])+' · '+total()+'/'+maximum+' stars';
+  $('#wSub').textContent=rec?(b?'New best time.':'First clear.'):'Best stays at '+fmt(records[key].t)+'.';
+  $('#wSub').textContent+=(challenge?' '+modes[challenge]+' best '+fmt(times[challenge][key])+' · ':' ')+'Target '+fmt(targets[li])+' · '+total()+'/'+maximum+' stars';
   const bestNow=combined(li),goals=[];
   if(hardRun?!(save.hardStars[li]&2):bestNow.c<COINS[li])goals.push('collect all three coins in one run');
   if(hardRun?!(save.hardStars[li]&4):!hasTimeStar(li,bestNow))goals.push('finish under '+fmt(targets[li]));
   $('#wSub').textContent+=goals.length?'. To earn '+(hardRun?'Hardcore ':'')+'stars, '+goals.join(' and ')+(goals.length===2?' (separate runs count).':'.'):' · '+(hardRun?'Hardcore ':'')+'All three stars earned.'
   $('#wTime').textContent=fmt(timer);
   $('#wCoin').textContent=got+'/'+L.coins.length;
-  $('#wBest').textContent=fmt(records[li].t);
+  $('#wBest').textContent=fmt(records[key].t);
   tally(timer,got,L.coins.length);
   $('#win').classList.toggle('record',!!b&&rec);
   if(priorStars<30&&chapterStatus(chapter).earned===30){
@@ -2813,8 +2830,8 @@ function renderMenu(){
     chapter<save.path?cleared+'/10 levels cleared · ★ '+earned+' / 30 · Next chapter open':
     (save.hardcore?'Hardcore · ':'')+gateText(chapter);
   $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const rev=revision(i);
-    const {best:b,times}=bank(i,rev&&!rev.pilot,!save.original&&elements[i],rev?.pilot);
-    const lock=i>=unlocked(),time=times[save.challenge][i];
+    const {best:b,times,key}=bank(i,rev&&!rev.pilot,!save.original&&elements[i],rev?.pilot);
+    const lock=i>=unlocked(),time=times[save.challenge][key];
     return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${(rev||l).name}</span><small>${lock?'Locked':save.challenge?(time?'Best '+fmt(time):'Limit '+fmt(targets[i])):b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${combined(i)?rating(i):""}${save.hardcore&&!lock?' · H '+hardLevel(i)+'/3':''}</span></button>`}).join('')}
 
 function openMenu(){screenFor('menu');renderMenu();$('#win').classList.remove('on');$('#menu').classList.add('on')}
@@ -2892,8 +2909,10 @@ function hasTimeStar(i,b){
   if(save.legacySpeed.includes(i))return true;
   // Each score must beat its own layout's target. A shared placeholder in
   // save.b marked "variant" is not a second run on the original board.
-  if(!save.puzzleBest[i])return b.t<baseTargets[i];
-  return save.puzzleBest[i].t<puzzles[i].target||
+  const pilot=save.puzzleBest[puzzleKey(i)];
+  if(i===11&&save.puzzleBest[i]?.t<30)return true;
+  if(!pilot&&!save.puzzleBest[i])return b.t<baseTargets[i];
+  return pilot?.t<puzzles[i].target||
     [save.b[i],save.refinedBest[i],save.elementBest[i]].some(v=>v&&!v.variant&&v.t<baseTargets[i])
 }
 const stars=i=>{
@@ -3106,6 +3125,7 @@ $('#closeCabinet').onclick=()=>screenFor('home');
 $('#ghost').checked=!!save.ghost;
 $('#ghost').onchange=e=>{save.ghost=e.target.checked;store()};
 const slots=Array.from({length:DAILY},(_,i)=>ghostPrefix+i).concat(ghostPrefix+'daily',Object.keys(elements).map(k=>ghostPrefix+'elements.'+k),Object.keys(refined).map(k=>ghostPrefix+'refined.'+k),Object.keys(puzzles).map(k=>ghostPrefix+'puzzle.'+k));
+slots.push(ghostPrefix+'puzzle.'+passThroughKey);
 for(const host of document.querySelectorAll('.panel, #home .cover')){
  const el=document.createElement('p');el.className='saveNotice note';el.hidden=true;
  el.setAttribute('role','alert');host.prepend(el)
@@ -3169,13 +3189,14 @@ function validateBackup({format,records:r}){
  check(c.archive===undefined||typeof c.archive==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
  check(c.refinedArchive===undefined||typeof c.refinedArchive==='boolean');
+ const validPuzzle=k=>Object.hasOwn(puzzles,k)||k===passThroughKey;
  if(c.puzzleBest!==undefined){
    check(obj(c.puzzleBest));
-   for(const [k,v] of Object.entries(c.puzzleBest))check(Object.hasOwn(puzzles,k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
+   for(const [k,v] of Object.entries(c.puzzleBest))check(validPuzzle(k)&&obj(v)&&num(v.t)&&int(v.c)&&v.c<=3)
  }
  if(c.puzzleTimes!==undefined){
    check(Array.isArray(c.puzzleTimes)&&c.puzzleTimes.length===3);
-   for(const t of c.puzzleTimes)check(obj(t)&&Object.entries(t).every(([k,v])=>Object.hasOwn(puzzles,k)&&num(v)))
+   for(const t of c.puzzleTimes)check(obj(t)&&Object.entries(t).every(([k,v])=>validPuzzle(k)&&num(v)))
  }
  if(c.refinedBest!==undefined){
    check(obj(c.refinedBest));
@@ -3235,7 +3256,7 @@ let run,ghost=null;
 function beginRun(){
   if(L.trial){ghost=null;run={started:false};return}
   const day=li===DAILY?LEVELS[li].day:null;
-  const key=ghostPrefix+(L.puzzle?'puzzle.'+li:L.refined?'refined.'+li:L.elements?'elements.'+li:day===null?li:'daily');
+  const key=ghostPrefix+(L.puzzle?'puzzle.'+puzzleKey(li):L.refined?'refined.'+li:L.elements?'elements.'+li:day===null?li:'daily');
   const best=day===null?bank(li,L.refined,L.elements,L.puzzle).best:historyDaily[day];
   const old=loadRecord(key);
   const revision=L.puzzle?puzzles[li].revision:undefined;
