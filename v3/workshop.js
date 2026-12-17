@@ -94,9 +94,9 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    }
  }
  const red=metal(0xdd3825,.32,.28),mint=metal(0x69ebdb);
- // The Aqueduct's stone wall texture would make the burnable gate look metallic.
- const timber=L.well?metal(0xdc893e,.76,.02):wood;
- const doorBars=L.well?metal(0xd9efff,.38,.38):iron;
+ // Keep timber and iron distinct from these chapters' wall textures.
+ const timber=L.well||L.rewind?metal(0xdc893e,.76,.02):wood;
+ const doorBars=L.well||L.rewind?metal(0xd9efff,.38,.38):iron;
  const emberLight=new T.MeshBasicMaterial({color:0xffbb50});
  for(let j=0;j<16;j++)for(let i=0;i<12;i++){
    const ch=map[j][i],x=i+.5,y=j+.5;

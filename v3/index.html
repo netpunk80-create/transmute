@@ -144,6 +144,8 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 #toast{flex:none;min-height:44px;height:auto;margin:4px auto;font:500 14px/1.25 system-ui;pointer-events:auto;cursor:pointer;border:none;background:transparent}
 #toast:not(.on){font-size:13px;color:#e3d9be}
 #toast.on{color:#ffedbd}
+#rewind{flex:none;text-align:center;padding-top:7px;font:600 13px/18px system-ui;color:#ebd5ff}
+#rewind strong{color:#ffe08b}
 .mats canvas{display:inline-block;vertical-align:middle;width:32px;height:32px;margin-right:7px}
 @media(max-width:340px){#app .hud{font-size:13px;column-gap:6px}#app .bar button{width:45px}#toast{font-size:13px}}
 @media(max-height:500px){#app header{padding-block:1px}#toast{min-height:26px;margin:0 auto;font-size:12px}}
@@ -265,6 +267,7 @@ body.lowFX *{animation:none!important;transition:none!important}
   </header>
   <div id="stage"><div class="frame"><canvas id="cv" aria-label="Game board"></canvas></div></div>
 
+<div id="rewind" hidden></div>
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
 <span id="edition">Edition III · 5.1</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
@@ -293,8 +296,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Main includes all ten Aqueduct puzzles from Wellspring to Watershed. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="clock">Puzzle pilot</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Puzzle pilot changes only Level 31 to Rewind. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -410,7 +413,7 @@ body.lowFX *{animation:none!important;transition:none!important}
   <p class="note">On iPhone, tilting can flip the screen. To stop it, swipe down from the top right corner to open Control Center and turn on Rotation Lock (the padlock with an arrow).</p>
 </div></div>
 
-<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=50-24"></script><script>
+<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=51-31"></script><script>
 {
 // Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards (puzzle boards: embers burn them into pits)
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
@@ -1496,19 +1499,37 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '#...W...##C#',
 '...Y#..###W#',
 '.3..#.W===W.',
-'....#..~>~.*']}
+'....#..~>~.*']},
+30:{pilot:true,preview:true,revision:1,target:50,name:'Rewind',tip:'Each purple clock undoes one material change. The board stays changed.',map:[
+'...##...#...',
+'.3.##.S.#.*.',
+'...###..#...',
+'...xx2......',
+'.~~#W#..#...',
+'.~*#W...####',
+'####W...#...',
+'...#W..4#.L.',
+'.1.WW...#...',
+'...##...2...',
+'.P.##...##D#',
+'...##.L.##.#',
+'#.###...##W#',
+'...######...',
+'..*...L.#~~~',
+'........#.G.']}
 };
 // end puzzles
 function boardSet(){
   // Both retired pilots now open in Main, including restored backups.
   if(save.wellPilot||save.puzzle)return 'new';
+  if(save.clockPilot)return 'clock';
   if(save.foundryArchive)return 'foundry';
   return save.workshopArchive?'workshop':save.original?'old':save.archive?'archive':save.refinedArchive?'refined':'new'
 }
 function revision(i){
   const set=boardSet();
   if(set==='old'||set==='archive')return;
-  if(puzzles[i]&&(set==='new'||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
+  if(puzzles[i]&&(set==='clock'||(set==='new'&&!puzzles[i].preview)||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
   return refined[i]
 }
 // Bonus boards are registered lazily beyond the daily slot. They never enter campaign totals.
@@ -1658,6 +1679,10 @@ function parse(i){
       o.map[r]=o.map[r].replaceAll('+','=')
     }
     if('1234'.includes(ch))o.pads.push({...p,m:Object.keys(MAT)['1234'.indexOf(ch)],brittle:true});
+    if(ch==='L'&&o.puzzle){
+      o.rewind??={clocks:[],past:[],changed:-1};
+      o.rewind.clocks.push(p)
+    }
     if(ch==='R')o.rotors.push(p);
     if(ch==='T')o.gates.push({...p,closed:true});
     if(layout.locks?.[ch]){
@@ -2587,15 +2612,47 @@ function drawExchangePlate(){
   }
   g.restore()
 }
-// Clip out the rolling marble when painting the inlays.
-function drawWells(simple,w){
-  const g=ctx,square=w===L.squareWell;
+// Both renderers paint the inlays below the rolling marble.
+function beginInlays(g){
   g.save();g.scale(cs,cs);
   if(!ball.hide){
     g.beginPath();g.rect(0,0,COLS,ROWS);
     const y=ball.y-ball.lift,r=BR*visualScale*ball.s;
     g.moveTo(ball.x+r,y);g.arc(ball.x,y,r,0,2*Math.PI);g.clip('evenodd')
   }
+}
+function drawClocks(simple){
+  const g=ctx,w=L.rewind,next=w.past.at(-1);
+  beginInlays(g);
+  for(const p of w.clocks){
+    g.save();g.translate(p.x,p.y);
+    const used=p.spent,age=L.age-w.changed;
+    const circle=r=>{g.beginPath();g.arc(0,0,r,0,7)};
+    if(!simple&&!used&&age<.65){
+      g.globalAlpha=1-age/.65;circle(.53+age*.67);
+      g.lineWidth=.07;g.strokeStyle='#f7d7ff';g.stroke();g.globalAlpha=1
+    }
+    circle(.55);g.fillStyle=used?'#383239':'#5a1492';g.fill();
+    g.lineWidth=.06;g.strokeStyle='#201221';g.stroke();
+    circle(.51);g.strokeStyle=used?'#918881':'#ecacff';g.stroke();
+    g.lineCap='round';g.lineWidth=.085;
+    g.strokeStyle=used?'#918881':'#ffdf7e';
+    g.beginPath();g.arc(0,0,.402,2.65,-2.58,true);g.stroke();
+    g.fillStyle=g.strokeStyle;g.beginPath();g.moveTo(-.52,-.33);
+    g.lineTo(-.44,-.03);g.lineTo(-.22,-.22);g.fill();
+    if(used||!next){
+      g.strokeStyle=used?'#918881':'white';
+      g.beginPath();g.moveTo(0,-.22);g.lineTo(0,0);g.lineTo(.16,.09);g.stroke()
+    }else{
+      g.translate(-.315,-.315);g.scale(.63,.63);paintPad(g,next[0])
+    }
+    g.restore()
+  }
+  g.restore()
+}
+function drawWells(simple,w){
+  const g=ctx,square=w===L.squareWell;
+  beginInlays(g);
   for(const p of w.mouths){
     const bottom=p.y>ROWS-1;
     g.save();g.translate(p.x,p.y-(bottom?.14:0));
@@ -2780,6 +2837,7 @@ function draw(t){
   if((L.floodPlate||L.balancePlate)&&!L.open)drawFloodMarks();
   if(L.spans&&!L.open)drawLiftMarks();
   if(L.exchangePlate)drawExchangePlate();
+  if(L.rewind)drawClocks(simple);
   if(L.well)drawWells(simple,L.well);
   if(L.squareWell)drawWells(simple,L.squareWell);
   if(L.sharedPin)drawSharedPin(simple);
@@ -2854,7 +2912,11 @@ function burn(r,c){
   ignite(r,c,26);
   for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
-  if(L.watershed&&cells.some(([y,x])=>y===7&&x===2)&&L.pads.some(p=>p.m==='cork'&&!p.spent)){
+  if(L.rewind&&cells.some(([y,x])=>y===3&&x===3)&&L.coins.some(c=>c.x<3&&c.y<6&&!c.got)){
+    if(challenge===2)L.rewind.loss='A coin is cut off. Master Challenge needs all three.';
+    toast(L.rewind.loss||'The crossing burned. A coin is out of reach.',3400)
+  }
+  else if(L.watershed&&cells.some(([y,x])=>y===7&&x===2)&&L.pads.some(p=>p.m==='cork'&&!p.spent)){
     L.well.loss??='The bridge burned. The cork ring is across the water.';
     toast(L.well.loss+' Restart to rebuild.',4000)
   }
@@ -2963,7 +3025,7 @@ function collide(){
     if(ball.mat=='ember'&&(tile(r,c)=='W'||kindle)){
       burn(r,c);
       // These puzzles deflect the initial hit before the planks give way.
-      if(!kindle||(li!==10&&li!==12&&!L.well&&!L.floodPlate&&!L.spans))continue
+      if(!kindle||(li!==10&&li!==12&&!L.well&&!L.floodPlate&&!L.spans&&!L.rewind))continue
     }
     const nx=dx/d,ny=dy/d;ball.x+=nx*(BR-d);ball.y+=ny*(BR-d);
     const vn=ball.vx*nx+ball.vy*ny;
@@ -3169,6 +3231,36 @@ function exchange(w){
     else toast(L.well?.loss||MAT[take].name+' taken · '+label+' now hold '+w.material+'.',2600)
   }
 }
+function rewindNotice(w,message){
+  const left=w.clocks.filter(p=>!p.spent).length;
+  const can=m=>ball.mat===m||w.past.slice(Math.max(0,w.past.length-left)).includes(m);
+  const fresh=m=>L.pads.some(p=>p.m===m&&!p.spent);
+  if(!w.loss){
+    if(fresh('cork')){
+      if(!fresh('ember'))w.loss='The ember ring is spent too soon. Clocks can’t restore rings.';
+      else if(!fresh('glass')&&!can('glass'))w.loss='Both glass rings are spent. Steel is too heavy for the cracks.'
+    }else if(!can('cork'))w.loss='Cork is out of reach. Only cork floats.';
+    else if(!fresh('ember')&&!can('ember')&&!L.lit?.has(12*COLS+10))w.loss='No ember remains for the wooden gate.';
+    else if(!L.open&&!fresh('steel')&&!can('steel'))w.loss='No steel remains for the plate.'
+  }
+  if(w.loss)toast(w.loss+' Restart to reset.',5000);
+  else toast(message,2400)
+}
+// A clock consumes history without recording the rewind as another change.
+function rewindStep(w){
+  for(const p of w.clocks){
+    if(p.spent)continue;
+    const d=Math.hypot(p.x-ball.x,p.y-ball.y);
+    if(d>.6)p.inside=false;
+    if(d>=.43||p.inside)continue;
+    p.inside=true;
+    if(!w.past.length){toast('No change to undo. This clock is still ready.',2400);continue}
+    p.spent=true;w.changed=L.age;
+    transform(p,w.past.pop());
+    sfx.powerOff();
+    rewindNotice(w,'Rewound to '+MAT[ball.mat].name+' · Clock spent.')
+  }
+}
 function step(dt){
   machinery(dt);
   const M=MAT[ball.mat];
@@ -3211,9 +3303,14 @@ function step(dt){
   }
   if(L.well)exchange(L.well);
   if(L.squareWell)exchange(L.squareWell);
+  if(L.rewind)rewindStep(L.rewind);
   for(const p of L.pads){if(!p.spent&&p.m!=ball.mat&&Math.hypot(p.x-ball.x,p.y-ball.y)<.38){
+    if(L.rewind){
+      L.rewind.past.push(ball.mat);L.rewind.changed=L.age;
+    }
     transform(p,p.m);
     if(p.brittle){p.spent=true;buildBg();sfx.powerOff();burst(p.x,p.y,8,{s:.8,l:.5,c:['#9a978f','#6b6862'],z:.05})}
+    if(L.rewind)rewindNotice(L.rewind,'Clocks now rewind to '+MAT[L.rewind.past.at(-1)].name+'.')
     if(L.puzzle&&li===5){
       if(p.brittle)toast('The gold ring went dark. That pad is spent.',3000);
       else if(L.pads.some(q=>q.brittle&&q.spent)){
@@ -3515,6 +3612,13 @@ function animFail(dt){
 
 /* ---------- flow ---------- */
 function hud(){
+  if(L.rewind&&L.rewind.displayed!==L.rewind.changed){
+    const w=L.rewind,left=w.clocks.filter(p=>!p.spent).length;
+    w.displayed=w.changed;
+    const upcoming=w.past.slice().reverse().slice(0,left).map(m=>MAT[m].name);
+    $('#rewind').innerHTML='<strong>↶ '+left+(left===1?' clock':' clocks')+'</strong>  ·  '+
+      (!left?'All spent':!upcoming.length?'No changes yet':upcoming.join('  ›  '))
+  }
   $('#hLvl').textContent=L.trial?'Trial '+(L.trial.n+1):li===DAILY?'Daily':'Level '+(li+1);
   const left=Math.max(0,targets[li]-timer);
   $('#hTime').textContent=challenge?'⌛ '+fmt(left):fmt(timer);
@@ -3523,6 +3627,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.rewind?.loss)return L.rewind.loss+' Restart to reset.';
  if(L.well?.loss)return L.floodLoss||L.well.loss+' Restart to refill the wells.';
  if(L.balanceLoss)return L.balanceLoss;
  if(L.liftLoss)return L.liftLoss;
@@ -3545,6 +3650,8 @@ function boardTip(){
  return e.fan?'Fans push cork. Watch the air streams.':LEVELS[li].tip
 }
 function startLevel(i,retry){
+  // Keep the active target when a different board set is chosen during pause.
+  syncBoardTargets();
   if(i>DAILY){
     const n=i-DAILY-1;
     if(!trials[n]||!(save.trials.found&(1<<n)))return;
@@ -3552,7 +3659,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.well||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss||L.defuseLoss||L.floodLoss||L.shiftLoss||L.liftLoss||L.balanceLoss))hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.rewind||L.well||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss||L.defuseLoss||L.floodLoss||L.shiftLoss||L.liftLoss||L.balanceLoss))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();
@@ -3562,6 +3669,7 @@ function startLevel(i,retry){
   document.body.classList.toggle('night',i===DAILY);
   $('#quit').textContent=i>DAILY?'Exit to Journal':i===DAILY?'Exit daily':'Exit to levels';
   L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
+  if($('#rewind').hidden===!!L.rewind){$('#rewind').hidden=!L.rewind;resize()}
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
   beginRun();
@@ -3751,9 +3859,10 @@ function theme(n){
 chapters.forEach((name,i)=>$('#book').add(new Option((i+1)+' · '+name,i)));
 $('#book').onchange=e=>{chapter=+e.target.value;renderMenu()};
 function renderMenu(){
+  syncBoardTargets();
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+({foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
+  $('#modeNote').textContent=modes[save.challenge]+' · '+({clock:'Puzzle pilot',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
   const {earned,need,cleared}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
@@ -4125,6 +4234,7 @@ function validateBackup({format,records:r}){
  check(c.original===undefined||typeof c.original==='boolean');
  check(c.archive===undefined||typeof c.archive==='boolean');
  check(c.wellPilot===undefined||typeof c.wellPilot==='boolean');
+ check(c.clockPilot===undefined||typeof c.clockPilot==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
  check(c.foundryArchive===undefined||typeof c.foundryArchive==='boolean');
  check(c.workshopArchive===undefined||typeof c.workshopArchive==='boolean');
@@ -4308,7 +4418,13 @@ $('#hardcore').onchange=e=>{
   advancePath(save.hardcore);save.u=Math.min(20,unlocked());store()
 };
 $('#finish').onchange=e=>{save.finish=+e.target.value;store()};
-$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';save.puzzle=false;save.wellPilot=false;save.foundryArchive=e.target.value==='foundry';save.workshopArchive=e.target.value==='workshop';save.refinedArchive=e.target.value==='refined';syncBoardTargets();store()};
+$('#layout').onchange=e=>{
+  const set=e.target.value;
+  save.original=set==='old';save.archive=set==='archive';
+  save.puzzle=false;save.wellPilot=false;save.clockPilot=set==='clock';
+  save.foundryArchive=set==='foundry';save.workshopArchive=set==='workshop';
+  save.refinedArchive=set==='refined';store()
+};
 $('#challenge').onchange=e=>{save.challenge=+e.target.value;store()};
 $('#input').onchange=e=>{
   save.input=e.target.value;store();
