@@ -153,7 +153,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
      // Wooden bridge over water; it burns away with the wood it touches.
      const group=new T.Group();scene.add(group);gates.push({i,j,group});
      const vertical=map[j-1]?.[i]==='='||map[j+1]?.[i]==='=';
-     for(let n=-1.5;n<=1.5;n++)block(x+(vertical?0:n*.245),y+(vertical?n*.245:0),vertical?.98:.22,vertical?.22:.98,.02,.07,wood,group);
+     for(let n=-1.5;n<=1.5;n++)block(x+(vertical?0:n*.245),y+(vertical?n*.245:0),vertical?.98:.22,vertical?.22:.98,.02,.07,L.exchangePlate?timber:wood,group);
      for(const a of [-.38,.38])for(const b of [-.38,.38])disc(x+a,y+b,.035,.095,brass,group)
    }
    if(ch==='*'){

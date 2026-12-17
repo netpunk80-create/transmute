@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21–23</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 21–23. Main keeps Headwaters, Millrace and Twin Locks. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21–24</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Puzzle pilot changes Levels 21–24. Main keeps Headwaters, Millrace, Twin Locks and Low Tide. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -410,7 +410,7 @@ body.lowFX *{animation:none!important;transition:none!important}
   <p class="note">On iPhone, tilting can flip the screen. To stop it, swipe down from the top right corner to open Control Center and turn on Rotation Lock (the padlock with an arrow).</p>
 </div></div>
 
-<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=50-21"></script><script>
+<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=50-24"></script><script>
 {
 // Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards (puzzle boards: embers burn them into pits)
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
@@ -1372,7 +1372,24 @@ const puzzles={
 '.....#...#..',
 '..Z..W......',
 '.....#...#p.',
-'.....#.*.#..']}
+'.....#.*.#..']},
+23:{pilot:true,preview:true,revision:1,target:50,name:'Turnabout',tip:'Steel on the arrow plate swaps the two pairs’ contents once.',map:[
+'...#~~##....',
+'.G.D~~W1.Y..',
+'...#~~##..S.',
+'#######.....',
+'.....##..3..',
+'.Z...~~.....',
+'...W.~~..*..',
+'~~~=~~<~~~~~',
+'###=###.....',
+'...W..#..Y..',
+'.Z.W..#.....',
+'...W..#.....',
+'####..xx.2..',
+'......xx....',
+'..*...#..Q..',
+'......#.*...']}
 };
 // end puzzles
 function boardSet(){
@@ -1547,6 +1564,7 @@ function parse(i){
       o.squareWell??={material:'ember',mouths:[]};
       o.squareWell.mouths.push(p)
     }
+    if(ch==='Q'&&o.puzzle){o.exchangePlate=p;o.plates.push(p)}
     if(ch==='p'&&o.puzzle){o.floodPlate=p;o.plates.push(p)}
     if(ch==='u'&&o.puzzle){o.liftPlate=p;o.plates.push(p)}
     if(ch==='b'&&o.puzzle){o.balancePlate=p;o.plates.push(p)}
@@ -2328,7 +2346,25 @@ function drawElements(){
  });
  g.restore()
 }
-// Both views use the same inlay. Clip out the rolling marble in the 3D view.
+// The arrow colors and shapes match the two pairs in both views.
+function drawExchangePlate(){
+  const {x,y}=L.exchangePlate,g=ctx;
+  if(!ball.hide&&Math.hypot(ball.x-x,ball.y-y)<.67)return;
+  g.save();g.scale(cs,cs);g.translate(x,y);
+  g.fillStyle=L.open?'#343739':'#141126';g.fillRect(-.37,-.37,.74,.74);
+  g.strokeStyle=L.open?'#969389':'#ffd081';g.lineWidth=.045;g.strokeRect(-.38,-.38,.76,.76);
+  g.lineCap=g.lineJoin='round';g.lineWidth=.065;
+  for(let i=0;i<2;i++){
+    g.fillStyle=g.strokeStyle=L.open?'#99988e':i?'#f4aaff':'#69ffef';
+    if(i)g.fillRect(-.315,-.24,.17,.17);
+    else{g.beginPath();g.arc(-.23,-.155,.092,0,7);g.fill()}
+    g.beginPath();g.moveTo(-.045,-.155);g.lineTo(.29,-.155);
+    g.moveTo(.16,-.28);g.lineTo(.29,-.155);g.lineTo(.16,-.03);g.stroke();
+    g.rotate(Math.PI)
+  }
+  g.restore()
+}
+// Clip out the rolling marble when painting the inlays.
 function drawWells(simple,w){
   const g=ctx,square=w===L.squareWell;
   g.save();g.scale(cs,cs);
@@ -2512,6 +2548,7 @@ function draw(t){
   workshopDetails();
   if((L.floodPlate||L.balancePlate)&&!L.open)drawFloodMarks();
   if(L.spans&&!L.open)drawLiftMarks();
+  if(L.exchangePlate)drawExchangePlate();
   if(L.well)drawWells(simple,L.well);
   if(L.squareWell)drawWells(simple,L.squareWell);
   drawElements();
@@ -2608,7 +2645,7 @@ function floodBridges(){
     burst(p.x,p.y,10,{s:2,l:.6,c:['#cfeaf7','#8fc6e0','#fff'],z:.045,up:-1.5,g:6})
   }
   sfx.splash();
-  if(L.squareWell&&!L.lit?.has(COLS*3+10))
+  if(li===22&&L.squareWell&&!L.lit?.has(COLS*3+10))
     L.well.loss=L.floodLoss='The bridge flooded. The far wooden gate is cut off. Restart to restore it.';
   if(li===13&&!L.floodLoss&&!L.lit?.has(13*COLS+3))
     L.floodLoss='The exit gate is cut off by water. Restart to reset the plate.'
@@ -2643,7 +2680,12 @@ function ignite(y,x,n){
       L.tinderLoss='The fire took out the crossing. Restart to restore it.';
     if(L.puzzle&&li===15)L.shiftLoss='The crossing burned away. Restart to restore it.';
     if(li===16&&L.liftPlate)L.liftLoss='The cracked crossing burned away. Restart to restore it.';
-    if(L.squareWell&&!L.coins[0].got){
+    // A late fire can leave a viable return through the round pair.
+    if(L.exchangePlate&&(!L.open||L.well.material!=='cork')){
+      L.well.loss??='The cracked crossing burned away.';
+      toast(L.well.loss+' Restart to try again.')
+    }
+    else if(li===22&&L.squareWell&&!L.coins[0].got){
       if(challenge===2)L.well.loss='The coin is cut off. Master Challenge needs all three.';
       toast(L.well.loss||'The coin is cut off. You can still finish this run.')
     }
@@ -3012,7 +3054,14 @@ function step(dt){
     }
     if(L.well&&!L.well.loss){
       const available=m=>ball.mat===m||L.well.material===m||L.squareWell?.material===m||L.pads.some(q=>q.m===m&&!q.spent);
-      if(L.squareWell){
+      if(L.exchangePlate){
+        if(!available('cork'))L.well.loss='The cork ring is spent. Neither pair holds cork.';
+        else if(p.m==='cork'&&L.well.material==='steel'&&L.pads.some(q=>q.m==='steel'&&!q.spent))
+          L.well.loss='The cork ring is spent and the steel ring is still lit.';
+        else if(p.m==='glass'&&!L.open)L.well.loss='The glass ring is spent. The arrow plate is still up.';
+        else if(!available('ember')&&L.t[1][6]==='W')L.well.loss='The ember is gone. The wooden gate is still closed.'
+      }
+      else if(L.squareWell){
         if(!L.open&&!available('steel'))L.well.loss='Steel is gone. The wave plate is still up.';
         else if(!available('cork'))L.well.loss='The cork ring is spent. Neither pair holds cork.';
         else if(!available('ember')&&L.t[13][5]==='W')L.well.loss='The ember is gone. The lower gate is still shut.'
@@ -3034,6 +3083,12 @@ function step(dt){
   }}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){
     L.press={x:p.x,y:p.y,start:L.age};L.open=true;
+    if(L.exchangePlate){
+      const a=L.well,b=L.squareWell;
+      [a.material,b.material]=[b.material,a.material];
+      a.changed=b.changed=L.age;
+      if(!L.lit?.has(6*COLS+3))a.loss??='The wells swapped. The wooden barrier still blocks the square well.'
+    }
     if(L.floodPlate||L.balancePlate)floodBridges();
     if(L.spans)for(const {x,y} of L.spans){
       L.t[Math.floor(y)][Math.floor(x)]='=';
@@ -3063,6 +3118,7 @@ function step(dt){
       }
       toast(L.balanceLoss||(L.shuttersLocked?'Bridges swapped. Shutter locked.':'Blue bridges down. Gold bridges up.'))
     }
+    else if(L.exchangePlate)toast(L.well.loss||'Swapped! Round wells hold '+L.well.material+' · Square wells hold '+L.squareWell.material+'.',3600);
     else if(L.squareWell)toast(L.floodLoss||'The iron door is open.');
     else if(L.liftPlate)toast(L.liftLoss||(L.shuttersLocked?'Bridge raised. Shutters locked.':'Bridges raised.'));
     else if(L.shuttersLocked)toast(L.shiftLoss||'Iron doors open. Shutters locked.');
