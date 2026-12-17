@@ -1,6 +1,6 @@
 # Transmute 5.0 · The Foundry
 
-Choose **Settings → Board set → Puzzle pilot · 21–24** to play the first four puzzles in The Aqueduct. If you already selected the pilot for Counterflow, Turnabout appears automatically once you clear Level 23.
+Choose **Settings → Board set → Puzzle pilot · 21–25** to play the first five puzzles in The Aqueduct. If you already selected the pilot for Turnabout, Imprint appears automatically once you clear Level 24.
 
 | Level | Puzzle pilot | Target | Main · 5.0 | Target |
 |---|---|---:|---|---:|
@@ -8,8 +8,9 @@ Choose **Settings → Board set → Puzzle pilot · 21–24** to play the first 
 | 22 | Confluence | 0:50 | Millrace | 0:28 |
 | 23 | Counterflow | 1:00 | Twin Locks | 0:37 |
 | 24 | Turnabout | 0:50 | Low Tide | 0:37 |
+| 25 | Imprint | 1:00 | The Spillway | 0:45 |
 
-The pilot changes only these four levels. Stars and unlocks carry over. Each layout keeps separate best times, challenge records and ghosts. The campaign still has five chapters and 150 stars.
+The pilot changes only these five levels. Stars, unlocks and secret chamber discoveries carry over. Each layout keeps separate best times, challenge records and ghosts. The campaign still has five chapters and 150 stars.
 
 Players using Main or upgrading from the 4.9 pilot start on Main 5.0 with all ten approved Foundry puzzles. For the previous Foundry, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original remain available. Existing archive selections carry over.
 
