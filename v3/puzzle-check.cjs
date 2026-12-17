@@ -56,6 +56,8 @@ function analyze(map){
       const fireMask=floods&&open?1<<g:linked[g];
       if(k==='W'&&!isBurned){if(m!=='ember')continue;nb|=fireMask;event='burn'}
       if(k==='='){if(isBurned||(floods&&open)){k='~'}else if(m==='ember')continue}
+      // In Shift Change a player can wait for T until the plate locks it shut.
+      if(k==='T'&&open)continue;
       if(k==='D'&&!open)continue;
       if('~<>^v'.includes(k)&&m!=='cork')continue;
       if(k==='x'){
