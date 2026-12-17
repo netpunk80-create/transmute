@@ -132,7 +132,7 @@ if(require.main===module){
   const puzzles=eval('('+block.slice(block.indexOf('{'),block.lastIndexOf('}')+1)+')');
   let ok=true;
   for(const [i,b] of Object.entries(puzzles)){
-    if(b.preview)continue; // Keep pilot solutions out of the public report.
+    if(b.preview||+i>=20)continue; // The public checker covers the Workshop and Foundry.
     const r=analyze(b.map);
     const good=r.solvable&&r.coins!==null&&r.traps.length>0;
     ok=ok&&good;

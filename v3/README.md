@@ -1,8 +1,8 @@
-# Transmute 5.0 · The Foundry
+# Transmute 5.1 · The Aqueduct
 
-Choose **Settings → Board set → Puzzle pilot · 21–30** to play all ten puzzles in The Aqueduct. If you already selected the pilot for Relay, Watershed appears automatically once you clear Level 29.
+Main now includes all ten Aqueduct puzzles, from Wellspring to Watershed. Players upgrading from Main or the Puzzle pilot get these boards automatically. To replay the previous Levels 21–30, choose **Settings → Board set → Foundry · 5.0**.
 
-| Level | Puzzle pilot | Target | Main · 5.0 | Target |
+| Level | Main · 5.1 | Target | Foundry · 5.0 | Target |
 |---|---|---:|---|---:|
 | 21 | Wellspring | 0:50 | Headwaters | 0:31 |
 | 22 | Confluence | 0:50 | Millrace | 0:28 |
@@ -15,11 +15,15 @@ Choose **Settings → Board set → Puzzle pilot · 21–30** to play all ten pu
 | 29 | Relay | 1:15 | Crosscurrents | 0:38 |
 | 30 | Watershed | 1:15 | The Floodgate | 0:57 |
 
-The pilot changes only these ten levels. Stars, unlocks and secret chamber discoveries carry over. Each layout keeps separate best times, challenge records and ghosts. The campaign still has five chapters and 150 stars.
+Pilot best times, coins, challenge records and ghosts stay with the promoted boards. The previous layouts retain their own records. Stars, unlocks, chamber discoveries and marble finishes carry over, and existing archive selections stay in place. The campaign still has five chapters, 50 levels and 150 stars.
 
-Players using Main or upgrading from the 4.9 pilot start on Main 5.0 with all ten approved Foundry puzzles. For the previous Foundry, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original remain available. Existing archive selections carry over.
+Clear all ten Aqueduct levels and earn 24 stars to open The Clocktower. Hardcore requires 30 stars. Mastering The Aqueduct earns the Sea pearl finish.
 
-| Level | Main · 5.0 | Target | Workshop · 4.9 |
+## The Foundry
+
+For the previous Foundry layouts, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original also remain available.
+
+| Level | Main · 5.1 | Target | Workshop · 4.9 |
 |---|---|---:|---|
 | 11 | Tinder | 0:30 | Reignition |
 | 12 | Pass Through | 0:45 | The Mill |
@@ -34,7 +38,7 @@ Players using Main or upgrading from the 4.9 pilot start on Main 5.0 with all te
 
 Main uses the approved pilot layouts’ existing best times, coins, challenge records and ghosts. Each earlier layout keeps its own records. Stars and unlocks carry across board sets. Each time counts against the target for the layout played. Clearing all ten Foundry levels with 21 stars opens The Aqueduct. Hardcore requires 30 stars.
 
-From this directory, run `node puzzle-check.cjs` for puzzle checks and `node routes.cjs` for the other layouts. Run `node workshop-test.cjs` and `node path-test.cjs` with Playwright and Chromium to check upgrades, records and chapter unlocks. The public `puzzle-routes.cjs` harness predates the Foundry promotion and still expects the 4.9 board selector.
+From this directory, run `node puzzle-check.cjs` for Workshop and Foundry puzzle checks and `node routes.cjs` for the earlier layouts. Aqueduct solutions and route tests stay private. Run `node workshop-test.cjs` and `node path-test.cjs` with Playwright and Chromium to check upgrades, records and chapter unlocks. The public `puzzle-routes.cjs` harness predates the Foundry promotion and still expects the 4.9 board selector.
 
 ## Transmute 4.8 · The Alchemist’s Trials
 

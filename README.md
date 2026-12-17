@@ -9,23 +9,25 @@ A tilt-controlled marble puzzle game for phones. Roll the ball across an alchemi
 | Cork | Floats on water | Slow |
 | Ember | Burns through wooden gates | Water puts it out |
 
-**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 5.0)
+**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 5.1)
 
 ## Editions
 
 | Edition | Link | What it is |
 |---|---|---|
-| 5.0 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 50 campaign levels, five secret chambers and the Alchemist’s Journal, Workshop and Foundry puzzles in levels 6–20, four archived board sets, three campaign modes, daily challenges, 30 achievements, 17 original music loops, independent ambience controls, chapter star goals and Hardcore progression, statistics, ghost racing and local backups |
+| 5.1 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 50 campaign levels, five secret chambers and the Alchemist’s Journal, Workshop, Foundry and Aqueduct puzzles in levels 6–30, five archived board sets, three campaign modes, daily challenges, 30 achievements, 17 original music loops, independent ambience controls, chapter star goals and Hardcore progression, statistics, ghost racing and local backups |
 | 2.1 | [/v2/](https://netpunk80-create.github.io/transmute/v2/) | 2D edition with the original 20 levels |
 | Classic | [/classic/](https://netpunk80-create.github.io/transmute/classic/) | The original 10-level game |
 
-2.1 and 5.0 share progress and settings. Classic keeps its own best times.
+2.1 and 5.1 share progress and settings. Classic keeps its own best times.
 
 See [v3/README.md](v3/README.md) for development notes and tests.
 
 ## Campaign
 
 The Workshop opens with five introductory levels, followed by Brittle, Cork Steps, Kindling, Firebreak and Transmute. Clear all ten levels and earn at least 18 stars to enter the Foundry. Subsequent chapters require all ten clears and 21, 24 or 27 stars. Hardcore requires 30 stars. Open chapters stay open.
+
+The Aqueduct is now part of Main. Select **Settings → Board set → Foundry · 5.0** to replay the previous Levels 21–30. Stars and unlocks carry across board sets. Each layout keeps its own best times, coins, challenge records and ghosts.
 
 ## Controls
 
