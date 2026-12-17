@@ -1,23 +1,25 @@
-# Transmute 4.9 · The Workshop
+# Transmute 5.0 · The Foundry
 
-Main is the default board set. Levels 1–5 retain their introductory layouts. Levels 6–10 use the approved puzzles. Selecting Puzzle pilot changes Foundry levels 11–20. Select Refined, Elements or Original to replay archived layouts. Existing pilot and archive selections carry over.
+Main now includes all ten approved Foundry puzzles. Levels 1–10 and 21–50 retain their layouts. The campaign still has five chapters and 150 stars.
 
-| Level | Main | Puzzle pilot |
-|---|---|---|
-| 11 | Reignition | Tinder |
-| 12 | The Mill | Pass Through |
-| 13 | Magnetic North | Defuse |
-| 14 | The Reservoir | High Water |
-| 15 | Tempered Glass | Glassworks |
-| 16 | The Clockwork | Shift Change |
-| 17 | Undertow | Drawbridge |
-| 18 | The Crucible | Double Cross |
-| 19 | Furnace II | Last Call |
-| 20 | The Last Casting | Full Circle |
+Players using Main or the former Puzzle pilot start on Main 5.0. For the previous Foundry, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original remain available. Existing archive selections carry over.
 
-Main and Puzzle pilot share the Workshop layout records, challenge times and ghosts. A time star earned on any board set counts toward campaign progress, with each time judged against the target for that layout. Chapter progress shows both cleared levels and stars. A new chapter requires all ten clears plus the star target. Previously opened chapters stay available.
+| Level | Main · 5.0 | Target | Workshop · 4.9 |
+|---|---|---:|---|
+| 11 | Tinder | 0:30 | Reignition |
+| 12 | Pass Through | 0:45 | The Mill |
+| 13 | Defuse | 0:50 | Magnetic North |
+| 14 | High Water | 0:45 | The Reservoir |
+| 15 | Glassworks | 0:45 | Tempered Glass |
+| 16 | Shift Change | 0:50 | The Clockwork |
+| 17 | Drawbridge | 0:55 | Undertow |
+| 18 | Double Cross | 0:55 | The Crucible |
+| 19 | Last Call | 0:55 | Furnace II |
+| 20 | Full Circle | 1:10 | The Last Casting |
 
-Run `node puzzle-routes.cjs` for main and pilot puzzle replays and `node routes.cjs` for the other layouts. Run `node workshop-test.cjs` and `node path-test.cjs` with Playwright and Chromium to check board selection, record sharing and chapter unlocks.
+Main uses the approved pilot layouts’ existing best times, coins, challenge records and ghosts. Each earlier layout keeps its own records. Stars and unlocks carry across board sets. Each time counts against the target for the layout played. Clearing all ten Foundry levels with 21 stars opens The Aqueduct. Hardcore requires 30 stars.
+
+From this directory, run `node puzzle-check.cjs` for puzzle checks and `node routes.cjs` for the other layouts. Run `node workshop-test.cjs` and `node path-test.cjs` with Playwright and Chromium to check upgrades, records and chapter unlocks. The public `puzzle-routes.cjs` harness predates the Foundry promotion and still expects the 4.9 board selector.
 
 ## Transmute 4.8 · The Alchemist’s Trials
 

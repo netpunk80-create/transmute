@@ -39,10 +39,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.evaluate(()=>__tm.L.coins.forEach(c=>Object.assign(c,__tm.ball)));
   await p.waitForFunction(()=>document.querySelector('#hCoin').textContent==='3/3');
   await clear();await shot('perfect');assert.match(await p.innerText('#wSub'),/60\/150 stars/);
-  const record=await read('ghost.refined.19');assert(record.points.length>9);
+  const record=await read('ghost.puzzle.19');assert(record.points.length>9);
   await p.reload();assert.match(await p.innerText('#play'),/21/);await click('levels');await p.selectOption('#book','1');await p.click('[data-i="19"]');await p.keyboard.down('ArrowDown');
   await p.waitForFunction(()=>window.traces>0);await p.keyboard.up('ArrowDown');
-  await p.evaluate(()=>Object.assign(__tm.ball,__tm.L.water[0],{vx:0,vy:0}));
+  await p.evaluate(()=>{
+    const {L,ball}=__tm;
+    // The water list includes raised bridges. Choose an exposed water tile.
+    const water=L.water.find(({x,y})=>L.t[Math.floor(y)][Math.floor(x)]==='~');
+    if(!water)throw Error('No open water for the retry test');
+    Object.assign(ball,water,{vx:0,vy:0});
+  });
   await p.waitForFunction(()=>__tm.mode==='fail');await p.waitForFunction(()=>__tm.mode==='play');
   const stats=await read('mastery.v1');assert.equal(stats.wins,1);assert.equal(stats.attempts,2);assert.equal(stats.coins,3);
   assert.equal(stats.clean.length,0);assert(stats.distance.steel>0);assert(stats.seconds>0);

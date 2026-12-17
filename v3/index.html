@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 4.9 · The Alchemist’s Labyrinth</title>
+<title>Transmute 5.0 · The Alchemist’s Labyrinth</title>
 <meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
-<meta property="og:title" content="Transmute · The Alchemist’s Labyrinth">
+<meta property="og:title" content="Transmute 5.0 · The Alchemist’s Labyrinth">
 <meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://netpunk80-create.github.io/transmute/v3/">
@@ -267,7 +267,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 4.9</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 5.0</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–20</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–20. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main includes the new Foundry puzzles in levels 11–20. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -412,7 +412,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 
 <script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=48"></script><script>
 {
-// Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards (pilot: embers burn them into pits)
+// Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards (puzzle boards: embers burn them into pits)
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
 const LEVELS=[
  {name:'Steel',tip:'Roll into the brass ring. Avoid the holes.',map:[
@@ -1064,7 +1064,7 @@ const refined={
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
 // Keep the original puzzle score and ghost keys when a board graduates to Main.
-// The Workshop shares its five approved layouts with the pilot. Levels 11–20 are pilot-only.
+// Main uses the approved Workshop and Foundry puzzles. Workshop 4.9 keeps the previous Foundry.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
@@ -1325,12 +1325,13 @@ const puzzles={
 };
 // end puzzles
 function boardSet(){
-  return save.puzzle?'puzzle':save.original?'old':save.archive?'archive':save.refinedArchive?'refined':'new'
+  // The former Puzzle pilot now matches Main, including saves restored from 4.9.
+  return save.puzzle?'new':save.workshopArchive?'workshop':save.original?'old':save.archive?'archive':save.refinedArchive?'refined':'new'
 }
 function revision(i){
   const set=boardSet();
   if(set==='old'||set==='archive')return;
-  if(puzzles[i]&&(set==='puzzle'||(set==='new'&&i>=5&&i<10)))return puzzles[i];
+  if(puzzles[i]&&(set==='new'||(set==='workshop'&&i<10)))return puzzles[i];
   return refined[i]
 }
 // Bonus boards are registered lazily beyond the daily slot. They never enter campaign totals.
@@ -2462,7 +2463,7 @@ function readInput(){
   tilt.x=clamp(x);tilt.y=clamp(y)}
 
 /* ---------- physics and rules ---------- */
-// Fire: the touched wood burns at once; on pilot boards the flames then travel
+// Fire: the touched wood burns at once; on puzzle boards the flames then travel
 // through connected planks, bridges and cracked boards, one tile every 0.08 s.
 function burn(r,c){
   const FIRE_STEP=.08;
@@ -2560,7 +2561,7 @@ function collide(){
     }
     if(ball.mat=='ember'&&(tile(r,c)=='W'||kindle)){
       burn(r,c);
-      // These pilots deflect the initial hit before the planks give way.
+      // These puzzles deflect the initial hit before the planks give way.
       if(!kindle||(li!==10&&li!==12&&!L.floodPlate&&!L.spans))continue
     }
     const nx=dx/d,ny=dy/d;ball.x+=nx*(BR-d);ball.y+=ny*(BR-d);
@@ -3166,7 +3167,7 @@ $('#book').onchange=e=>{chapter=+e.target.value;renderMenu()};
 function renderMenu(){
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+({puzzle:'Puzzle pilot',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
+  $('#modeNote').textContent=modes[save.challenge]+' · '+({workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
   const {earned,need,cleared}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
@@ -3538,6 +3539,7 @@ function validateBackup({format,records:r}){
  check(c.original===undefined||typeof c.original==='boolean');
  check(c.archive===undefined||typeof c.archive==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
+ check(c.workshopArchive===undefined||typeof c.workshopArchive==='boolean');
  check(c.refinedArchive===undefined||typeof c.refinedArchive==='boolean');
  const validPuzzle=k=>Object.hasOwn(puzzles,k)||revisedPilotKeys.includes(k);
  if(c.puzzleBest!==undefined){
@@ -3718,7 +3720,7 @@ $('#hardcore').onchange=e=>{
   advancePath(save.hardcore);save.u=Math.min(20,unlocked());store()
 };
 $('#finish').onchange=e=>{save.finish=+e.target.value;store()};
-$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';save.puzzle=e.target.value==='puzzle';save.refinedArchive=e.target.value==='refined';syncBoardTargets();store()};
+$('#layout').onchange=e=>{save.original=e.target.value==='old';save.archive=e.target.value==='archive';save.puzzle=false;save.workshopArchive=e.target.value==='workshop';save.refinedArchive=e.target.value==='refined';syncBoardTargets();store()};
 $('#challenge').onchange=e=>{save.challenge=+e.target.value;store()};
 $('#input').onchange=e=>{
   save.input=e.target.value;store();

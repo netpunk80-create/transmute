@@ -4,7 +4,8 @@
 // things in the wrong order, and which actions cause that?
 //
 // Tiles: # wall  M magnet  W wooden gate  = wooden bridge over water  ~ water
-//        x cracked boards  O hole  D iron door  P plate  p flood plate
+//        x cracked boards  O hole  D iron door  P plate  p flood plate  u lift plate
+//        b balance plate  = starts raised  + starts submerged
 //        * coin  S start  G goal  < > ^ v currents (water)
 //        s g c e  reusable pads (steel glass cork ember)
 //        1 2 3 4  brittle pads that crumble after one use (same order)
@@ -18,27 +19,42 @@ const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 
 function analyze(map){
   const H=map.length,W=map[0].length,at=(r,c)=>map[r][c];
-  // A flood divides a wood group at its bridges. Keep separate bits for
-  // the surviving pieces, and ignite them together only before the flood.
+  // Split wood at moving spans. Only the spans above water conduct fire.
   const floods=map.some(row=>row.includes('p'));
+  const lifts=map.some(row=>row.includes('u'));
+  const swaps=map.some(row=>row.includes('b'));
+  const moving=floods||lifts||swaps;
+  const kind=k=>k==='='||k==='+'?k:'wood';
+  let downBefore=0,downAfter=0;
   const group=map.map(row=>[...row].map(()=>-1));let groups=0;
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){
-    if(!'W=x'.includes(at(r,c))||group[r][c]>=0)continue;
+    if(!'W=+x'.includes(at(r,c))||group[r][c]>=0)continue;
+    if(at(r,c)==='+'||(lifts&&at(r,c)==='='))downBefore|=1<<groups;
+    if((floods||swaps)&&at(r,c)==='=')downAfter|=1<<groups;
     const q=[[r,c]];group[r][c]=groups;
     while(q.length){const [y,x]=q.pop();for(const [dy,dx] of DIRS){const ny=y+dy,nx=x+dx;
-      if(ny<0||nx<0||ny>=H||nx>=W||group[ny][nx]>=0||!'W=x'.includes(at(ny,nx)))continue;
-      if(floods&&((at(y,x)==='=')!==(at(ny,nx)==='=')))continue;
+      if(ny<0||nx<0||ny>=H||nx>=W||group[ny][nx]>=0||!'W=+x'.includes(at(ny,nx)))continue;
+      if(moving&&kind(at(y,x))!==kind(at(ny,nx)))continue;
       group[ny][nx]=groups;q.push([ny,nx])}}
     groups++}
   if(groups>32)throw Error('Wood groups exceed checker mask size');
   const linked=Array.from({length:groups},(_,g)=>1<<g);
-  if(floods)for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(moving)for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const g=group[y][x];if(g<0)continue;
     for(const h of [group[y+1]?.[x],group[y][x+1]]){
-      if(!(h>=0)||linked[g]===linked[h])continue;
-      const union=linked[g]|linked[h];
-      for(let j=0;j<groups;j++)if(union&(1<<j))linked[j]=union;
+      if(!(h>=0)||g===h)continue;
+      linked[g]|=1<<h;linked[h]|=1<<g;
     }
+  }
+  // A bridge can join two pieces only while both are still intact.
+  function connected(g,burned){
+    let mask=1<<g,pending=mask;
+    while(pending){
+      const i=31-Math.clz32(pending);
+      const more=linked[i]&~mask&~burned;
+      pending=(pending&~(1<<i))|more;mask|=more;
+    }
+    return mask
   }
   const brittle=[],coins=[];let start,goal;
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){const k=at(r,c);
@@ -53,10 +69,11 @@ function analyze(map){
       let k=at(y,x),nm=m,no=open,nb=burned,ns=spent,ng=got,event=null;
       const g=group[y][x],isBurned=g>=0&&(burned>>g&1);
       if(k==='#'||k==='M'||k==='O')continue;
-      const fireMask=floods&&open?1<<g:linked[g];
+      const submerged=open?downAfter:downBefore;
+      const fireMask=g<0?0:connected(g,burned|submerged);
       if(k==='W'&&!isBurned){if(m!=='ember')continue;nb|=fireMask;event='burn'}
-      if(k==='='){if(isBurned||(floods&&open)){k='~'}else if(m==='ember')continue}
-      // In Shift Change a player can wait for T until the plate locks it shut.
+      if(k==='='||k==='+'){if(isBurned||((submerged>>g)&1)){k='~'}else if(m==='ember')continue}
+      // Shift Change, Last Call and Full Circle allow waiting for T until the plate locks it shut.
       if(k==='T'&&open)continue;
       if(k==='D'&&!open)continue;
       if('~<>^v'.includes(k)&&m!=='cork')continue;
@@ -65,7 +82,7 @@ function analyze(map){
         if(m==='ember'){out.push([[r,c,m,open,burned|fireMask,spent,got],'burn']);continue}}
       const bi=brittle.indexOf(y*W+x);
       if(PAD[k]&&!(bi>=0&&(spent>>bi&1))&&PAD[k]!==m){nm=PAD[k];event=(bi>=0?'brittle ':'')+nm;if(bi>=0)ns|=1<<bi}
-      if((k==='P'||k==='p')&&nm==='steel'&&!open){no=1;event='plate'}
+      if('Ppub'.includes(k)&&nm==='steel'&&!open){no=1;event='plate'}
       const ci=coins.indexOf(y*W+x);if(ci>=0)ng|=1<<ci;
       out.push([[y,x,nm,no,nb,ns,ng],event])}
     return out}
