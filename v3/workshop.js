@@ -94,6 +94,9 @@ function workshop(T,host,levels,field,paintPad,visualScale){
    }
  }
  const red=metal(0xdd3825,.32,.28),mint=metal(0x69ebdb);
+ // The Aqueduct's stone wall texture would make the burnable gate look metallic.
+ const timber=L.well?metal(0xdc893e,.76,.02):wood;
+ const doorBars=L.well?metal(0xd9efff,.38,.38):iron;
  const emberLight=new T.MeshBasicMaterial({color:0xffbb50});
  for(let j=0;j<16;j++)for(let i=0;i<12;i++){
    const ch=map[j][i],x=i+.5,y=j+.5;
@@ -169,7 +172,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
      const group=new T.Group();scene.add(group);gates.push({i,j,group});
      const door=ch==='D',vertical=[-1,1].some(d=>map[j+d]?.[i]===ch)||(![ -1,1 ].some(d=>map[j][i+d]===ch)&&map[j-1]?.[i]==="#");
      const rail=(a,b,w,h,z,d,m)=>vertical?block(x+b,y+a,h,w,z,d,m,group):block(x+a,y+b,w,h,z,d,m,group);
-     for(let n=-2;n<=2;n++)rail(n*.19,0,.145,.96,.01,.24,door?iron:wood);
+     for(let n=-2;n<=2;n++)rail(n*.19,0,.145,.96,.01,.24,door?doorBars:timber);
      for(const n of [-.35,.35]){
        rail(0,n,.99,.15,.25,.08,door?black:dark);
        for(const k of [-.37,.37])disc(x+(vertical?n:k),y+(vertical?k:n),.045,.345,brass,group)

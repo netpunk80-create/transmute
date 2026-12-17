@@ -1,6 +1,8 @@
 # Transmute 5.0 · The Foundry
 
-Main now includes all ten approved Foundry puzzles. Levels 1–10 and 21–50 retain their layouts. The campaign still has five chapters and 150 stars.
+Choose **Settings → Board set → Puzzle pilot · 21** to play **Wellspring**, the opening level of The Aqueduct. Its target is 50 seconds. Main keeps **Headwaters** and its 31-second target. The two boards share stars and unlocks, with separate best times, challenge records and ghosts.
+
+Main includes all ten approved Foundry puzzles. The pilot changes only Level 21. The campaign still has five chapters and 150 stars.
 
 Players using Main or the former Puzzle pilot start on Main 5.0. For the previous Foundry, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original remain available. Existing archive selections carry over.
 
