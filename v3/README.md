@@ -1,10 +1,15 @@
 # Transmute 5.0 · The Foundry
 
-Choose **Settings → Board set → Puzzle pilot · 21** to play **Wellspring**, the opening level of The Aqueduct. Its target is 50 seconds. Main keeps **Headwaters** and its 31-second target. The two boards share stars and unlocks, with separate best times, challenge records and ghosts.
+Choose **Settings → Board set → Puzzle pilot · 21–22** to play the first two puzzles in The Aqueduct. If you already selected the pilot for Wellspring, Confluence appears automatically once you clear Level 21.
 
-Main includes all ten approved Foundry puzzles. The pilot changes only Level 21. The campaign still has five chapters and 150 stars.
+| Level | Puzzle pilot | Target | Main · 5.0 | Target |
+|---|---|---:|---|---:|
+| 21 | Wellspring | 0:50 | Headwaters | 0:31 |
+| 22 | Confluence | 0:50 | Millrace | 0:28 |
 
-Players using Main or the former Puzzle pilot start on Main 5.0. For the previous Foundry, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original remain available. Existing archive selections carry over.
+The pilot changes only these two levels. Stars and unlocks carry over. Each layout keeps separate best times, challenge records and ghosts. The campaign still has five chapters and 150 stars.
+
+Players using Main or upgrading from the 4.9 pilot start on Main 5.0 with all ten approved Foundry puzzles. For the previous Foundry, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original remain available. Existing archive selections carry over.
 
 | Level | Main · 5.0 | Target | Workshop · 4.9 |
 |---|---|---:|---|

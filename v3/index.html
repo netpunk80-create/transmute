@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes only Level 21. Main keeps Headwaters. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21–22</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Puzzle pilot changes Levels 21 and 22. Main keeps Headwaters and Millrace. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1338,7 +1338,24 @@ const puzzles={
 '...##...##..',
 '#####2####~~',
 '..*.....W~~~',
-'........W~~*']}
+'........W~~*']},
+21:{pilot:true,preview:true,revision:1,target:50,name:'Confluence',tip:'Three wells share one material. Roll over any well to swap.',map:[
+'....#....#..',
+'.S..4.Y..#G.',
+'....#....D..',
+'#..##....###',
+'.3.xx.......',
+'...xx....*..',
+'~~~~~>~~~~~~',
+'~~~~~~<~~~~~',
+'.....~~.....',
+'..Y..~~..Y..',
+'.....~~.....',
+'##W##~~##W##',
+'.....~~.....',
+'##2##~~..#..',
+'.*...xx..#1.',
+'...P.xx.*#..']}
 };
 // end puzzles
 function boardSet(){
@@ -2781,7 +2798,8 @@ function exchange(w){
     if(take===ball.mat)continue;
     w.material=ball.mat;w.changed=L.age;
     transform(p,take);
-    toast(w.loss||MAT[take].name+' taken · Both wells now hold '+w.material+'.',2600)
+    const label=w.mouths.length===2?'Both wells':'All three wells';
+    toast(w.loss||MAT[take].name+' taken · '+label+' now hold '+w.material+'.',2600)
   }
 }
 function step(dt){
@@ -2950,7 +2968,15 @@ function step(dt){
     }
     if(L.well&&!L.well.loss){
       const available=m=>ball.mat===m||L.well.material===m||L.pads.some(q=>q.m===m&&!q.spent);
-      if(!L.open&&p.m==='ember')L.well.loss='The door is shut. Ember burns the cracked boards.';
+      if(li===21){
+        if(!available('cork'))L.well.loss='The cork ring is spent. No cork remains.';
+        else if(!available('ember')&&L.t.some(row=>row.includes('W')))
+          L.well.loss='The ember is gone. A wooden gate is still closed.';
+        else if(!L.open&&!available('steel'))L.well.loss='Steel is gone. The plate is still up.';
+        else if(!L.open&&p.m==='steel'&&L.pads.some(q=>q.m==='glass'&&!q.spent))
+          L.well.loss='The only steel charge is spent. The glass ring is still lit.'
+      }
+      else if(!L.open&&p.m==='ember')L.well.loss='The door is shut. Ember burns the cracked boards.';
       else if(!L.open&&!available('steel'))L.well.loss='Steel is gone. The plate is still up.';
       else if(!available('cork'))L.well.loss='No cork left in the wells or on the board.';
       else if(!available('ember')&&!L.lit?.has(14*COLS+8))L.well.loss='The ember is gone. The wooden gate is still shut.';
