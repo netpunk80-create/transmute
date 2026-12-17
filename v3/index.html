@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21–29</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 21–29. Main keeps Headwaters, Millrace, Twin Locks, Low Tide, The Spillway, Salt Steps, Deep Channel, The Weir and Crosscurrents. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21–30</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Puzzle pilot changes Levels 21–30. Main keeps Headwaters, Millrace, Twin Locks, Low Tide, The Spillway, Salt Steps, Deep Channel, The Weir, Crosscurrents and The Floodgate. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1478,7 +1478,25 @@ sharedPin:true,locks:{U:['well','steel',true],X:['squareWell','glass',true],A:['
 '*.3#........',
 '####........',
 '.Y..S..Z....',
-'............']}
+'............']},
+29:{pilot:true,preview:true,revision:1,target:75,name:'Watershed',tip:'Three square wells share one supply. Steel on ∞ swaps and fixes both supplies and passes the pin.',
+sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','ember',true],A:['well','steel'],B:['squareWell','glass'],F:['well','cork'],C:['squareWell','cork']},map:[
+'....#...#...',
+'..Y.#.Z.#.Z.',
+'#W####D###V#',
+'............',
+'..S..#.....#',
+'....WWW##F##',
+'##2#W.r##..1',
+'~~==W####B##',
+'~~==~~~##*##',
+'##U#########',
+'##..#...#...',
+'*A..#.Z.#.G.',
+'#...W...##C#',
+'...Y#..###W#',
+'.3..#.W===W.',
+'....#..~>~.*']}
 };
 // end puzzles
 function boardSet(){
@@ -1671,6 +1689,7 @@ function parse(i){
   if(layout.locks){
     o.locks=o.gates.filter(g=>g.pair);
     if(layout.sharedPin)o.sharedPin=true;
+    if(layout.watershed)o.watershed=true;
     if(o.locks.some(g=>g.latch))o.latches=o.locks.filter(g=>g.latch);
     for(const g of o.locks)g.closed=o[g.pair].material!==g.need
   }
@@ -2833,7 +2852,11 @@ function burn(r,c){
   ignite(r,c,26);
   for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
-  if(li===18&&L.liftPlate&&!L.open&&L.lit.has(8*COLS+1)&&!L.liftLoss){
+  if(L.watershed&&cells.some(([y,x])=>y===7&&x===2)&&L.pads.some(p=>p.m==='cork'&&!p.spent)){
+    L.well.loss??='The bridge burned. The cork ring is across the water.';
+    toast(L.well.loss+' Restart to rebuild.',4000)
+  }
+  else if(li===18&&L.liftPlate&&!L.open&&L.lit.has(8*COLS+1)&&!L.liftLoss){
     L.liftLoss='The fire stopped at the water. The exit is still sealed.';
     toast(L.liftLoss)
   }
@@ -3098,6 +3121,12 @@ function updateWellGates(){
     if(g.closed!==closed){g.closed=closed;g.changed=L.age}
   }
 }
+// An open steel latch can still give access to the cork ring and the spare steel.
+function watershedStranded(){
+  return L.watershed&&!L.open&&L.pads.some(p=>p.m==='cork'&&!p.spent)&&
+    ![ball.mat,L.well.material,L.squareWell.material].includes('steel')&&
+    !L.latches.some(g=>g.pinned&&g.need==='steel')
+}
 function pinGate(g,previous){
   if(previous){
     previous.pinned=false;
@@ -3171,6 +3200,7 @@ function step(dt){
     if(L.sharedPin){
       const label=MAT[g.need].name+' gate has the pin.';
       const change=previous?' '+MAT[previous.need].name+' gate '+(previous.closed?'closed.':'stays open.'):'';
+      if(watershedStranded())L.well.loss??='The pin moved. The steel gate cut off the cork ring.';
       if(!L.relay&&previous?.closed&&(L.open||(previous.need==='ember'&&L.squareWell.material!=='cork')))
         L.well.loss??='The pin moved. The '+previous.need+' gate cut off the return.';
       toast(L.well.loss?L.well.loss+' Restart to reset.':label+change,3500)
@@ -3320,7 +3350,8 @@ function step(dt){
     if(L.well&&!L.well.loss){
       const available=m=>ball.mat===m||L.well.material===m||L.squareWell?.material===m||L.pads.some(q=>q.m===m&&!q.spent);
       if(L.sharedPin){
-        if(L.relay&&!L.open&&!available('steel'))L.well.loss='No steel remains for the ∞ plate.';
+        if(watershedStranded())L.well.loss='The glass ring took the last reachable steel.';
+        else if(L.relay&&!L.open&&!available('steel'))L.well.loss='No steel remains for the ∞ plate.';
         else if(!available('ember'))L.well.loss='The last ember is gone. Wood blocks the exit.';
         else if(!available('cork'))L.well.loss='No cork remains for the canal.'
       }
@@ -3384,7 +3415,16 @@ function step(dt){
             pinGate(next,held);
             L.relayNote='∞ Wells fixed. Pin sent to the '+next.need+' gate.'
           }else a.loss??='No pin was set for the ∞ plate to send.';
-          if(a.material!=='cork')a.loss??='∞ Round wells fixed at '+a.material+'. The cork gate is shut.';
+          if(L.watershed){
+            if(b.material!=='cork')a.loss??='∞ Square wells fixed at '+b.material+'. The cork gate is shut.';
+            else if(a.material!=='ember')a.loss??='∞ No ember remains for the exit.';
+            else if(!L.latches.some(g=>g.pinned&&g.need==='steel'))a.loss??='The pin moved. The gold steel gate is locked shut.';
+            else if(L.coins.some(c=>!c.got&&c.y<12)){
+              if(challenge===2)a.loss??='The fixed gates cut off a required coin.';
+              else L.relayNote='Pin sent to the steel gate. Coin access lost.'
+            }
+          }
+          else if(a.material!=='cork')a.loss??='∞ Round wells fixed at '+a.material+'. The cork gate is shut.';
           else if(b.material!=='ember')a.loss??='∞ No ember remains for the exit.';
           else if(!L.latches.some(g=>g.pinned&&g.need==='glass'))a.loss??='The pin moved. The gold glass gate is locked shut.';
           else if(L.coins.some(c=>!c.got&&c.x===5.5&&c.y===4.5)){
