@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–18</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–18. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–19</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–19. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1064,7 +1064,7 @@ const refined={
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
 // Keep the original puzzle score and ghost keys when a board graduates to Main.
-// The Workshop shares its five approved layouts with the pilot. Levels 11–18 are pilot-only.
+// The Workshop shares its five approved layouts with the pilot. Levels 11–19 are pilot-only.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
@@ -1287,7 +1287,24 @@ const puzzles={
 '...xx*xxx...',
 '...######...',
 '...1....1...',
-'.*.#.44.#...']}
+'.*.#.44.#...']},
+18:{pilot:true,revision:1,target:55,name:'Last Call',tip:'The steel plate raises the bridge and locks both shutters.',map:[
+'...#....#...',
+'.4.1T...#.u.',
+'...##xx.#...',
+'####..#.##1#',
+'.*.#.S..4W..',
+'.2.#....####',
+'........W...',
+'........W.3.',
+'.W......W...',
+'#x##..###...',
+'#=##T###~~v~',
+'#=##..##~~v~',
+'#W~~~2~~~<~~',
+'.W.##.##~~~~',
+'GW.##*##~~*~',
+'.W.#####~~~~']}
 };
 // end puzzles
 function boardSet(){
@@ -2441,7 +2458,11 @@ function burn(r,c){
   ignite(r,c,26);
   for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
-  if(L.balancePlate&&!L.open&&L.lit.has(8*COLS+8)&&!L.balanceLoss){
+  if(li===18&&L.liftPlate&&!L.open&&L.lit.has(8*COLS+1)&&!L.liftLoss){
+    L.liftLoss='The fire stopped at the water. The exit is still sealed.';
+    toast(L.liftLoss)
+  }
+  else if(L.balancePlate&&!L.open&&L.lit.has(8*COLS+8)&&!L.balanceLoss){
     L.balanceLoss='The fire stopped at the water. The far gate is still shut.';
     toast(L.balanceLoss)
   }
@@ -2488,7 +2509,7 @@ function ignite(y,x,n){
     if(L.puzzle&&li===10&&ball.y<10)
       L.tinderLoss='The fire took out the crossing. Restart to restore it.';
     if(L.puzzle&&li===15)L.shiftLoss='The crossing burned away. Restart to restore it.';
-    if(L.liftPlate)L.liftLoss='The cracked crossing burned away. Restart to restore it.';
+    if(li===16&&L.liftPlate)L.liftLoss='The cracked crossing burned away. Restart to restore it.';
     if(!L.defuseLoss&&!L.floodLoss)toast(L.liftLoss||L.shiftLoss||L.tinderLoss||'The cracked boards burned away.')
   }
   if(L.puzzle&&li===10&&was==='W'&&y===1&&!L.tinderLoss)
@@ -2784,7 +2805,7 @@ function step(dt){
         L.shiftLoss='The cork is spent and the iron doors are still closed.';
       if(L.shiftLoss)toast(L.shiftLoss)
     }
-    if(L.liftPlate&&!L.liftLoss){
+    if(li===16&&L.liftPlate&&!L.liftLoss){
       // Only report visible consequences. Fire already travelling counts as lit.
       const gateLit=L.lit?.has(COLS+3);
       if(p.m==='glass'&&!gateLit)
@@ -2793,6 +2814,18 @@ function step(dt){
         L.liftLoss='The marble turned to steel. No glass remains for the crossing.';
       else if(p.m!=='ember'&&!gateLit&&L.pads.every(q=>q.m!=='ember'||q.spent))
         L.liftLoss='Both embers are out. The wooden gate is still closed.';
+      if(L.liftLoss)toast(L.liftLoss)
+    }
+    if(li===18&&L.liftPlate&&!L.liftLoss){
+      const spent=(m,x)=>L.pads.some(q=>q.spent&&q.m===m&&Math.floor(q.x)===x);
+      // A fire already on its way to the gate counts, even during the animation.
+      if(p.m==='cork'&&!L.lit?.has(14*COLS+1))
+        L.liftLoss='The cork ring is spent. The exit is still sealed.';
+      else if(p.m==='glass'&&spent('cork',10))
+        L.liftLoss='The last cork is gone. Restart to recharge the pads.';
+      else if((p.m==='glass'||(p.m==='steel'&&p.x<4))&&spent('ember',1)&&
+              !(L.lit?.has(14*COLS+1)&&L.lit.has(7*COLS+8)))
+        L.liftLoss='The ember went out. A wooden gate is still closed.';
       if(L.liftLoss)toast(L.liftLoss)
     }
     if(L.balancePlate&&!L.balanceLoss){
@@ -2816,11 +2849,17 @@ function step(dt){
       L.t[Math.floor(y)][Math.floor(x)]='=';
       burst(x,y,7,{s:1.8,l:.5,c:['#aee9ff','#fff','#ffcc76'],z:.05,up:-1,g:6})
     }
-    if(L.puzzle&&li===15){
+    if(L.puzzle&&L.gates.length){
       L.shuttersLocked=true;
       for(const g of L.gates)g.closed=true;
-      if(!L.shiftLoss&&L.pads.some(q=>q.m==='glass'&&q.x>9&&!q.spent))
+      if(li===15&&!L.shiftLoss&&L.pads.some(q=>q.m==='glass'&&q.x>9&&!q.spent))
         L.shiftLoss='Shutters locked. The dry route is cut off. Restart to reset the clock.';
+      if(li===18&&!L.liftLoss){
+        if(L.pads.some(q=>q.m==='ember'&&q.x>8&&q.spent))
+          L.liftLoss='Shutters locked. No ember remains within reach.';
+        else if(L.pads.some(q=>q.m==='glass'&&q.y>10&&!q.spent))
+          L.liftLoss='Shutters locked. The island ring is still lit.';
+      }
     }
     buildBg();sfx.plate();buzz([30,40,60]);
     if(L.balancePlate){
@@ -2828,7 +2867,7 @@ function step(dt){
         L.balanceLoss='The bridge sank. Water now cuts off the wooden gate.';
       toast(L.balanceLoss||'Blue bridges down. Gold bridges up.')
     }
-    else if(L.liftPlate)toast(L.liftLoss||'Bridges raised.');
+    else if(L.liftPlate)toast(L.liftLoss||(L.shuttersLocked?'Bridge raised. Shutters locked.':'Bridges raised.'));
     else if(L.shuttersLocked)toast(L.shiftLoss||'Iron doors open. Shutters locked.');
     else toast(L.floodLoss||(L.floodPlate?'Bridges flooded. Iron doors open.':L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.'))
   }}
