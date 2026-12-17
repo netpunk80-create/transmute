@@ -1,6 +1,6 @@
 # Transmute 5.0 · The Foundry
 
-Choose **Settings → Board set → Puzzle pilot · 21–28** to play the first eight puzzles in The Aqueduct. If you already selected the pilot for Holdfast, Handoff appears automatically once you clear Level 27.
+Choose **Settings → Board set → Puzzle pilot · 21–29** to play the first nine puzzles in The Aqueduct. If you already selected the pilot for Handoff, Relay appears automatically once you clear Level 28.
 
 | Level | Puzzle pilot | Target | Main · 5.0 | Target |
 |---|---|---:|---|---:|
@@ -12,8 +12,9 @@ Choose **Settings → Board set → Puzzle pilot · 21–28** to play the first 
 | 26 | Interlock | 0:55 | Salt Steps | 0:45 |
 | 27 | Holdfast | 1:00 | Deep Channel | 0:46 |
 | 28 | Handoff | 1:00 | The Weir | 0:40 |
+| 29 | Relay | 1:15 | Crosscurrents | 0:38 |
 
-The pilot changes only these eight levels. Stars, unlocks and secret chamber discoveries carry over. Each layout keeps separate best times, challenge records and ghosts. The campaign still has five chapters and 150 stars.
+The pilot changes only these nine levels. Stars, unlocks and secret chamber discoveries carry over. Each layout keeps separate best times, challenge records and ghosts. The campaign still has five chapters and 150 stars.
 
 Players using Main or upgrading from the 4.9 pilot start on Main 5.0 with all ten approved Foundry puzzles. For the previous Foundry, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original remain available. Existing archive selections carry over.
 

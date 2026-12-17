@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21–28</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 21–28. Main keeps Headwaters, Millrace, Twin Locks, Low Tide, The Spillway, Salt Steps, Deep Channel and The Weir. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.0</option><option value="pilot">Puzzle pilot · 21–29</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Puzzle pilot changes Levels 21–29. Main keeps Headwaters, Millrace, Twin Locks, Low Tide, The Spillway, Salt Steps, Deep Channel, The Weir and Crosscurrents. Choose Workshop · 4.9 to replay the previous layouts. Stars and unlocks carry over. Each layout keeps its own times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1460,7 +1460,25 @@ sharedPin:true,locks:{U:['well','steel',true],V:['squareWell','ember',true],A:['
 '~~<~#...#...',
 '....#.*.#...',
 '..Z.2...W.G.',
-'....#...#...']}
+'....#...#...']},
+28:{pilot:true,preview:true,revision:1,target:75,name:'Relay',tip:'Steel on ∞ swaps and fixes the wells. It also sends the pin to the other gold gate, even if shut.',
+sharedPin:true,locks:{U:['well','steel',true],X:['squareWell','glass',true],A:['well','steel'],B:['squareWell','glass'],H:['well','ember'],F:['well','cork']},map:[
+'....#*..#...',
+'.Z..F...W.G.',
+'....#...#...',
+'~~^~########',
+'~~~~#*B.#2..',
+'....###.#...',
+'.Y..#.r.W...',
+'##D#####...#',
+'##.####..#1#',
+'...W..#HD#.#',
+'#.##..#..#U#',
+'#A###X#.....',
+'*.3#........',
+'####........',
+'.Y..S..Z....',
+'............']}
 };
 // end puzzles
 function boardSet(){
@@ -1641,7 +1659,10 @@ function parse(i){
       o.squareWell??={material:'ember',mouths:[]};
       o.squareWell.mouths.push(p)
     }
-    if((ch==='Q'||ch==='I')&&o.puzzle){o.exchangePlate=p;o.imprint=ch==='I';o.plates.push(p)}
+    if('QIr'.includes(ch)&&o.puzzle){
+      o.exchangePlate=p;o.imprint=ch!=='Q';o.plates.push(p);
+      if(ch==='r')o.relay=true
+    }
     if(ch==='p'&&o.puzzle){o.floodPlate=p;o.plates.push(p)}
     if(ch==='u'&&o.puzzle){o.liftPlate=p;o.plates.push(p)}
     if(ch==='b'&&o.puzzle){o.balancePlate=p;o.plates.push(p)}
@@ -2303,6 +2324,7 @@ function workshopDetails(){
 function drawSharedPin(simple){
   const b=ctx;
   b.save();b.scale(cs,cs);
+  if(L.relay)b.translate(-.46,.46);
   for(const g of L.latches){
     b.beginPath();b.arc(g.x,g.y-.46,.144,0,7);
     b.fillStyle='#281b14';b.fill();b.lineWidth=.045;b.strokeStyle='#ffd566';b.stroke()
@@ -2332,6 +2354,7 @@ function drawWellGate(g){
   }
   if(g.latch){
     // The gold rails stay visible in both views. A tick replaces the badge once set.
+    if(L.relay)b.rotate(Math.PI/2);
     for(const y of [-.45,.45]){
       b.fillStyle='#4f2d0a';b.fillRect(-.55,y-.105,1.1,.21);
       b.fillStyle='#f9b532';b.fillRect(-.51,y-.075,1.02,.15);
@@ -2343,6 +2366,7 @@ function drawWellGate(g){
       for(const s of [-1,1]){
         b.beginPath();b.moveTo(.32*s,-.13);b.lineTo(.45*s,0);b.lineTo(.32*s,.13);b.stroke()
       }
+      if(L.relay)b.rotate(-Math.PI/2);
       if(g.pinned){
         b.beginPath();b.moveTo(-.2,0);b.lineTo(-.055,.15);b.lineTo(.21,-.16);
         b.lineWidth=.105;b.strokeStyle='#ffdf68';b.stroke()
@@ -2354,6 +2378,7 @@ function drawWellGate(g){
       }
       b.restore();return
     }
+    if(L.relay)b.rotate(-Math.PI/2);
     b.scale(.84,.84)
   }
   if(g.closed){
@@ -2531,6 +2556,14 @@ function drawExchangePlate(){
     g.rotate(Math.PI)
   }
   if(L.imprint)drawInfinite(g,.43);
+  if(L.relay&&!L.open){
+    g.translate(0,-.48);
+    g.fillStyle='#ffc83e';g.strokeStyle='#452609';g.lineWidth=.055;
+    g.beginPath();g.arc(0,-.09,.144,0,7);g.fill();g.stroke();
+    g.fillStyle='#fff3b0';g.beginPath();g.arc(-.04,-.13,.052,0,7);g.fill();
+    g.beginPath();g.moveTo(0,.055);g.lineTo(0,.17);g.stroke();
+    g.strokeStyle='#ffce57';g.lineWidth=.043;g.stroke()
+  }
   g.restore()
 }
 // Clip out the rolling marble when painting the inlays.
@@ -3065,6 +3098,15 @@ function updateWellGates(){
     if(g.closed!==closed){g.closed=closed;g.changed=L.age}
   }
 }
+function pinGate(g,previous){
+  if(previous){
+    previous.pinned=false;
+    L.pinMove={x:previous.x,y:previous.y,start:L.age}
+  }
+  g.pinned=true;g.changed=L.age;
+  if(previous)updateWellGates();
+  burst(g.x,g.y,12,{s:1.6,l:.4,c:['#ffc94f','#fff4bc','#ffdf68'],z:.04})
+}
 function exchange(w){
   for(const p of w.mouths){
     // Leave the rim before another exchange, even if the ball stops or jitters.
@@ -3084,7 +3126,7 @@ function exchange(w){
       updateWellGates();
       const linked=L.locks.filter(g=>L[g.pair]===w);
       const active=linked.filter(g=>!g.closed&&!g.pinned);
-      const state=active.length>1?'Both steel gates open.':active.length?MAT[w.material].name+' gate open.':
+      const state=active.length>1?'Both '+w.material+' gates open.':active.length?MAT[w.material].name+' gate open.':
         linked.some(g=>g.pinned)?'Gold gate stays open.':L.sharedPin?'Linked gates shut.':'Both linked gates shut.';
       toast(L.well.loss||label+' hold '+w.material+'. '+state,2900)
     }
@@ -3124,18 +3166,12 @@ function step(dt){
   if(L.latches)for(const g of L.latches){
     if(g.closed||g.pinned||Math.abs(ball.x-g.x)>=.5||Math.abs(ball.y-g.y)>=.5)continue;
     const previous=L.sharedPin&&L.latches.find(q=>q.pinned);
-    if(previous){
-      previous.pinned=false;
-      L.pinMove={x:previous.x,y:previous.y,start:L.age}
-    }
-    g.pinned=true;g.changed=L.age;
-    if(previous)updateWellGates();
+    pinGate(g,previous);
     sfx.plate();buzz(35);
-    burst(g.x,g.y,12,{s:1.6,l:.4,c:['#ffc94f','#fff4bc','#ffdf68'],z:.04});
     if(L.sharedPin){
       const label=MAT[g.need].name+' gate has the pin.';
       const change=previous?' '+MAT[previous.need].name+' gate '+(previous.closed?'closed.':'stays open.'):'';
-      if(previous?.closed&&(L.open||(previous.need==='ember'&&L.squareWell.material!=='cork')))
+      if(!L.relay&&previous?.closed&&(L.open||(previous.need==='ember'&&L.squareWell.material!=='cork')))
         L.well.loss??='The pin moved. The '+previous.need+' gate cut off the return.';
       toast(L.well.loss?L.well.loss+' Restart to reset.':label+change,3500)
     }
@@ -3284,7 +3320,8 @@ function step(dt){
     if(L.well&&!L.well.loss){
       const available=m=>ball.mat===m||L.well.material===m||L.squareWell?.material===m||L.pads.some(q=>q.m===m&&!q.spent);
       if(L.sharedPin){
-        if(!available('ember'))L.well.loss='The last ember is gone. Wood blocks the exit.';
+        if(L.relay&&!L.open&&!available('steel'))L.well.loss='No steel remains for the ∞ plate.';
+        else if(!available('ember'))L.well.loss='The last ember is gone. Wood blocks the exit.';
         else if(!available('cork'))L.well.loss='No cork remains for the canal.'
       }
       else if(L.latches){
@@ -3340,7 +3377,22 @@ function step(dt){
       a.changed=b.changed=L.age;
       if(L.locks){
         updateWellGates();
-        if(L.sharedPin){
+        if(L.relay){
+          const held=L.latches.find(g=>g.pinned);
+          if(held){
+            const next=L.latches.find(g=>g!==held);
+            pinGate(next,held);
+            L.relayNote='∞ Wells fixed. Pin sent to the '+next.need+' gate.'
+          }else a.loss??='No pin was set for the ∞ plate to send.';
+          if(a.material!=='cork')a.loss??='∞ Round wells fixed at '+a.material+'. The cork gate is shut.';
+          else if(b.material!=='ember')a.loss??='∞ No ember remains for the exit.';
+          else if(!L.latches.some(g=>g.pinned&&g.need==='glass'))a.loss??='The pin moved. The gold glass gate is locked shut.';
+          else if(L.coins.some(c=>!c.got&&c.x===5.5&&c.y===4.5)){
+            if(challenge===2)a.loss??='The square wells locked a required coin away.';
+            else L.relayNote='Pin sent to the glass gate. One coin is cut off.'
+          }
+        }
+        else if(L.sharedPin){
           if(a.material!=='cork'||b.material!=='ember'||!L.latches.some(g=>g.pinned&&g.need==='steel'))
             a.loss??='The ∞ plate left a gate fixed shut.'
         }
@@ -3387,7 +3439,7 @@ function step(dt){
       toast(L.balanceLoss||(L.shuttersLocked?'Bridges swapped. Shutter locked.':'Blue bridges down. Gold bridges up.'))
     }
     else if(L.locks)toast(L.well.loss?L.well.loss+' Restart to reset.':
-      L.sharedPin?'∞ Wells fixed. The gold pin can still move.':
+      L.relay?L.relayNote:L.sharedPin?'∞ Wells fixed. The gold pin can still move.':
       L.latches?'∞ Wells fixed. Pinned gates stay open.':'∞ Wells fixed. Ember and cork gates stay open.',3800);
     else if(L.imprint)toast(L.well.loss?L.well.loss+' Restart to reset.':
       'Swapped! ∞ Round wells now give '+L.well.material+' and square wells give '+L.squareWell.material+'.',4200);
