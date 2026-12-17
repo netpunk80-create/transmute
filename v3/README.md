@@ -1,6 +1,6 @@
 # Transmute 4.9 · The Workshop
 
-Main is the default board set. Levels 1–5 retain their introductory layouts. Levels 6–10 use the approved puzzles. Selecting Puzzle pilot changes Foundry levels 11–17. Select Refined, Elements or Original to replay archived layouts. Existing pilot and archive selections carry over.
+Main is the default board set. Levels 1–5 retain their introductory layouts. Levels 6–10 use the approved puzzles. Selecting Puzzle pilot changes Foundry levels 11–18. Select Refined, Elements or Original to replay archived layouts. Existing pilot and archive selections carry over.
 
 | Level | Main | Puzzle pilot |
 |---|---|---|
@@ -11,6 +11,7 @@ Main is the default board set. Levels 1–5 retain their introductory layouts. L
 | 15 | Tempered Glass | Glassworks |
 | 16 | The Clockwork | Shift Change |
 | 17 | Undertow | Drawbridge |
+| 18 | The Crucible | Double Cross |
 
 Main and Puzzle pilot share the Workshop layout records, challenge times and ghosts. A time star earned on any board set counts toward campaign progress, with each time judged against the target for that layout. Chapter progress shows both cleared levels and stars. A new chapter requires all ten clears plus the star target. Previously opened chapters stay available.
 

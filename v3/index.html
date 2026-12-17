@@ -293,8 +293,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–17</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–17. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 4.9</option><option value="puzzle">Puzzle pilot · 11–18</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main includes the new Workshop puzzles in levels 6–10. Puzzle pilot also changes levels 11–18. Board sets share stars and unlocks. Different layouts keep separate times and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1064,7 +1064,7 @@ const refined={
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
 // Keep the original puzzle score and ghost keys when a board graduates to Main.
-// The Workshop shares its five approved layouts with the pilot. Levels 11–17 are pilot-only.
+// The Workshop shares its five approved layouts with the pilot. Levels 11–18 are pilot-only.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
@@ -1270,7 +1270,24 @@ const puzzles={
 '...##.###.##',
 '.4.##.~~>^~~',
 '...2..~~.S3.',
-'.*....~~....']}
+'.*....~~....']},
+17:{pilot:true,revision:1,target:55,name:'Double Cross',tip:'The steel plate lowers blue bridges and raises gold ones.',map:[
+'...W...2W...',
+'.b.W....W.G.',
+'...W....W...',
+'...W##1#W###',
+'##.W##xxW.*.',
+'~~==~~..++..',
+'~^==~~~~++^~',
+'~^==~~~~++^~',
+'...W####W...',
+'.S.W####W...',
+'.3.W####W.3.',
+'..2######...',
+'...xx*xxx...',
+'...######...',
+'...1....1...',
+'.*.#.44.#...']}
 };
 // end puzzles
 function boardSet(){
@@ -1423,6 +1440,11 @@ function parse(i){
     const p={x:c+.5,y:r+.5};
     o.t[r][c]='#WMD~x='.includes(ch)?ch:'.';
     if(ch==='=')o.water.push(p);
+    if(ch==='+'&&o.puzzle){
+      (o.spans??=[]).push(p);o.water.push(p);o.t[r][c]='~';
+      // The renderer uses the same wooden model for both sets of bridges.
+      o.map[r]=o.map[r].replaceAll('+','=')
+    }
     if('1234'.includes(ch))o.pads.push({...p,m:Object.keys(MAT)['1234'.indexOf(ch)],brittle:true});
     if(ch==='R')o.rotors.push(p);
     if(ch==='T')o.gates.push({...p,closed:true});
@@ -1433,6 +1455,7 @@ function parse(i){
     if(ch=='O')o.holes.push(p);if(ch=='*')o.coins.push(p);if(ch=='S')o.s=p;if(ch=='G')o.goal=p;
     if(ch==='p'&&o.puzzle){o.floodPlate=p;o.plates.push(p)}
     if(ch==='u'&&o.puzzle){o.liftPlate=p;o.plates.push(p)}
+    if(ch==='b'&&o.puzzle){o.balancePlate=p;o.plates.push(p)}
     if(ch=='P')o.plates.push(p);if(ch=='M')o.mags.push(p);if(ch=='~')o.water.push(p);
     if(PAD[ch])o.pads.push({...p,m:PAD[ch]})})});
   if(o.liftPlate){
@@ -2095,7 +2118,7 @@ function drawShutterDial(g){
 function drawLiftMarks(){
   const g=ctx;
   g.save();g.scale(cs,cs);g.lineCap='round';g.lineJoin='round';
-  for(const p of [...L.spans,L.liftPlate]){
+  for(const p of L.liftPlate?[...L.spans,L.liftPlate]:L.spans){
     if(Math.hypot(p.x-ball.x,p.y-ball.y)<.55)continue;
     g.save();g.translate(p.x,p.y);
     if(p!==L.liftPlate){
@@ -2128,7 +2151,18 @@ function drawFloodMarks(){
     }
     g.restore()
   };
-  mark(L.floodPlate,.29);
+  if(L.floodPlate)mark(L.floodPlate,.29);
+  else if(Math.hypot(L.balancePlate.x-ball.x,L.balancePlate.y-ball.y)>.55){
+    const {x,y}=L.balancePlate;
+    g.save();g.translate(x,y);
+    g.fillStyle='#102638';g.beginPath();g.arc(0,0,.37,0,2*Math.PI);g.fill();
+    for(const d of [-1,1]){
+      g.strokeStyle=d<0?'#71ecff':'#ffca61';g.lineWidth=.065;
+      g.beginPath();g.moveTo(d*.14,-d*.19);g.lineTo(d*.14,d*.19);
+      g.moveTo(d*.04,-d*.08);g.lineTo(d*.14,-d*.19);g.lineTo(d*.24,-d*.08);g.stroke()
+    }
+    g.restore()
+  }
   for(const p of L.water)if(tile(Math.floor(p.y),Math.floor(p.x))==='=')mark(p,.22);
   g.restore()
 }
@@ -2334,8 +2368,8 @@ function draw(t){
   }
   if(li!==DAILY&&typeof Worlds!=='undefined')Worlds.trim(ctx,L,chapterOf(li),cs,simple);
   workshopDetails();
-  if(L.floodPlate&&!L.open)drawFloodMarks();
-  if(L.liftPlate&&!L.open)drawLiftMarks();
+  if((L.floodPlate||L.balancePlate)&&!L.open)drawFloodMarks();
+  if(L.spans&&!L.open)drawLiftMarks();
   drawElements();
   drawTrial();
   drawGhost();
@@ -2407,7 +2441,11 @@ function burn(r,c){
   ignite(r,c,26);
   for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
-  if(cells.length>1&&!L.spreadSeen&&!cells.some(([y,x])=>L.t[y][x]==='x')){L.spreadSeen=true;toast('The fire spreads along the wood.')}}
+  if(L.balancePlate&&!L.open&&L.lit.has(8*COLS+8)&&!L.balanceLoss){
+    L.balanceLoss='The fire stopped at the water. The far gate is still shut.';
+    toast(L.balanceLoss)
+  }
+  else if(cells.length>1&&!L.spreadSeen&&!cells.some(([y,x])=>L.t[y][x]==='x')){L.spreadSeen=true;toast('The fire spreads along the wood.')}}
 function floodBridges(){
   // An ignition has already committed its connected wood to burning.
   // Let that animation finish, but cut all remaining fire paths immediately.
@@ -2481,7 +2519,7 @@ function collide(){
     if(ball.mat=='ember'&&(tile(r,c)=='W'||kindle)){
       burn(r,c);
       // These pilots deflect the initial hit before the planks give way.
-      if(!kindle||(li!==10&&li!==12&&!L.floodPlate&&!L.liftPlate))continue
+      if(!kindle||(li!==10&&li!==12&&!L.floodPlate&&!L.spans))continue
     }
     const nx=dx/d,ny=dy/d;ball.x+=nx*(BR-d);ball.y+=ny*(BR-d);
     const vn=ball.vx*nx+ball.vy*ny;
@@ -2757,12 +2795,24 @@ function step(dt){
         L.liftLoss='Both embers are out. The wooden gate is still closed.';
       if(L.liftLoss)toast(L.liftLoss)
     }
+    if(L.balancePlate&&!L.balanceLoss){
+      // Either bank can supply a return trip. Count charges, not sides.
+      const lit=[3,8].filter(x=>L.lit?.has(COLS+x)).length;
+      const spent=m=>L.pads.filter(q=>q.m===m&&q.spent).length;
+      if(p.m==='cork'&&spent('cork')>lit)
+        L.balanceLoss='The cork ring is spent. A wooden gate is still shut.';
+      else if(p.m==='glass'&&p.y<4&&!L.open)
+        L.balanceLoss='The upper glass ring is spent. Restart to recharge it.';
+      else if(p.m==='steel'&&p.y>12&&spent('ember')>lit)
+        L.balanceLoss='An ember went out before the fire reached a gate.';
+      if(L.balanceLoss)toast(L.balanceLoss)
+    }
     L.shift={x:p.x,y:p.y,mat:p.m,start:L.age};
     burst(p.x,p.y,18,materialFX[p.m]);const v=Math.hypot(ball.vx,ball.vy),mx=MAT[p.m].max;if(v>mx){ball.vx*=mx/v;ball.vy*=mx/v}}}
   if(ball.mat=='steel'&&!L.open)for(const p of L.plates){if(Math.hypot(p.x-ball.x,p.y-ball.y)<.4){
     L.press={x:p.x,y:p.y,start:L.age};L.open=true;
-    if(L.floodPlate)floodBridges();
-    if(L.liftPlate)for(const {x,y} of L.spans){
+    if(L.floodPlate||L.balancePlate)floodBridges();
+    if(L.spans)for(const {x,y} of L.spans){
       L.t[Math.floor(y)][Math.floor(x)]='=';
       burst(x,y,7,{s:1.8,l:.5,c:['#aee9ff','#fff','#ffcc76'],z:.05,up:-1,g:6})
     }
@@ -2773,7 +2823,12 @@ function step(dt){
         L.shiftLoss='Shutters locked. The dry route is cut off. Restart to reset the clock.';
     }
     buildBg();sfx.plate();buzz([30,40,60]);
-    if(L.liftPlate)toast(L.liftLoss||'Bridges raised.');
+    if(L.balancePlate){
+      if(!L.balanceLoss&&!L.lit?.has(COLS+3))
+        L.balanceLoss='The bridge sank. Water now cuts off the wooden gate.';
+      toast(L.balanceLoss||'Blue bridges down. Gold bridges up.')
+    }
+    else if(L.liftPlate)toast(L.liftLoss||'Bridges raised.');
     else if(L.shuttersLocked)toast(L.shiftLoss||'Iron doors open. Shutters locked.');
     else toast(L.floodLoss||(L.floodPlate?'Bridges flooded. Iron doors open.':L.outOfGlass?'Door open, but the glass pad is spent. Restart to recharge it.':'Clunk. The iron doors are open.'))
   }}
@@ -2809,6 +2864,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.balanceLoss)return L.balanceLoss;
  if(L.liftLoss)return L.liftLoss;
  if(L.shiftLoss)return L.shiftLoss;
  if(L.floodLoss)return L.floodLoss;
@@ -2836,7 +2892,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss||L.defuseLoss||L.floodLoss||L.shiftLoss||L.liftLoss))hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss||L.defuseLoss||L.floodLoss||L.shiftLoss||L.liftLoss||L.balanceLoss))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();
