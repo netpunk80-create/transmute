@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 5.2 · The Alchemist’s Labyrinth</title>
+<title>Transmute 5.3 · The Alchemist’s Labyrinth</title>
 <meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
-<meta property="og:title" content="Transmute 5.2 · The Alchemist’s Labyrinth">
+<meta property="og:title" content="Transmute 5.3 · The Alchemist’s Labyrinth">
 <meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://netpunk80-create.github.io/transmute/v3/">
@@ -316,7 +316,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <div id="rewind" hidden></div>
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 5.2</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 5.3</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -342,8 +342,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes all ten new Vault puzzles, ending with The Philosopher’s Stone. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.3</option><option value="clocktower">Clocktower · 5.2</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main includes all ten new Vault puzzles. Choose Clocktower · 5.2 for the original Vault (Levels 41–50), Aqueduct · 5.1 for the original Clocktower (Levels 31–40) or an earlier edition for older layouts. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -370,7 +370,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <div class="ov" id="guide"><div class="panel"><h2>How to play</h2>
 <p>To open the next chapter, clear all 10 levels in the current chapter and earn its required stars. The Workshop needs 18, the Foundry 21, the Aqueduct 24 and the Clocktower 27. Collect all 30 in any chapter for its gold medal and marble finish. Hardcore requires 30 stars for every new chapter. The Champion trophy counts only stars earned while playing Hardcore.</p>
 <p>A dashed gold ring marks a one-use pad. It goes dark when it changes your material. Fire spreads along connected wood, including bridges and cracked boards.</p>
-<p>Elements · Chapters III–V</p>
+<p>In the Vault on Main, each pair of matching sockets shares one gold tile. Roll off the tile to move it to its reflection. A blue rim marks water underneath.</p>
+<p>Elements · Archived boards</p>
 <p>Fans push cork in the direction of the air. Wait for pulsing fans to stop. Ride the water arrows and touch the floating blue ring as cork.</p>
 <p>Roll ember over both torch bowls to ignite the fuse. Follow its sparks to the barred seal. Ember also melts blue ice. In the Vault, activate the float switch too.</p>
   <p>Progress and settings are shared with 2.1 on this browser.</p>
@@ -1114,7 +1115,7 @@ const refined={
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
 // Keep the original puzzle score and ghost keys when a board graduates to Main.
-// Aqueduct 5.1 keeps puzzles through Level 30, Foundry 5.0 through 20 and Workshop 4.9 through 10.
+// Clocktower 5.2 keeps puzzles through Level 40, Aqueduct 5.1 through 30, Foundry 5.0 through 20 and Workshop 4.9 through 10.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
@@ -1717,7 +1718,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '*..#..4.#.L.',
 '.3.#....##W#',
 '..S#*...#.G.']},
-40:{pilot:true,preview:true,revision:1,target:55,name:'First Light',tip:'Roll off a gold square to move it to its reflection.',map:[
+40:{pilot:true,revision:1,target:55,name:'First Light',tip:'Roll off a gold square to move it to its reflection.',map:[
 '#...#..#...#',
 '#~.*#.*#*.~#',
 '#~###xx###~#',
@@ -1734,7 +1735,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.S..@..%~D..',
 '...##..##.G.',
 '##....######']},
-41:{pilot:true,preview:true,revision:1,target:50,name:'The Loan',tip:'Each pair shares one gold square. It moves when you roll off.',map:[
+41:{pilot:true,revision:1,target:50,name:'The Loan',tip:'Each pair shares one gold square. It moves when you roll off.',map:[
 '#...~~~~...#',
 '...~~~~~~...',
 '..###..###..',
@@ -1751,7 +1752,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.S.######..#',
 '#~#######.*#',
 '.G.######..#']},
-42:{pilot:true,preview:true,revision:1,target:50,name:'Watermark',tip:'A blue rim means water beneath the gold. A dark socket is a pit.',
+42:{pilot:true,revision:1,target:50,name:'Watermark',tip:'A blue rim means water beneath the gold. A dark socket is a pit.',
 waterSockets:{2:9,5:9,9:2,12:2},map:[
 '#..##.#....#',
 '...DxG#...3.',
@@ -1769,7 +1770,7 @@ waterSockets:{2:9,5:9,9:2,12:2},map:[
 '...######...',
 '..P......1..',
 '............']},
-43:{pilot:true,preview:true,revision:1,target:75,name:'Fire Assay',tip:'Fire spreads through connected timber. Gold never burns.',
+43:{pilot:true,revision:1,target:75,name:'Fire Assay',tip:'Fire spreads through connected timber. Gold never burns.',
 waterSockets:{2:3},map:[
 '#*###..##..#',
 '#2###..##.*.',
@@ -1787,7 +1788,7 @@ waterSockets:{2:3},map:[
 '#D###S.###D#',
 '.3.##D###.4.',
 '#..##*###..#']},
-44:{pilot:true,preview:true,revision:1,target:50,name:'Still Life',tip:'Look for a way back before you leave the island.',map:[
+44:{pilot:true,revision:1,target:50,name:'Still Life',tip:'Look for a way back before you leave the island.',map:[
 '############',
 '#.*######G.#',
 '#..######..#',
@@ -1804,7 +1805,7 @@ waterSockets:{2:3},map:[
 '#P.##..##.2#',
 '####.*..####',
 '############']},
-45:{pilot:true,preview:true,revision:1,target:85,name:'Counterweight',tip:'Both wells share one material. Roll through either to trade.',map:[
+45:{pilot:true,revision:1,target:85,name:'Counterweight',tip:'Both wells share one material. Roll through either to trade.',map:[
 '######.*####',
 '#####.~#####',
 '#..##P###..#',
@@ -1821,7 +1822,7 @@ waterSockets:{2:3},map:[
 '#..##..###.#',
 '#*###D####Y#',
 '###G~.###..#']},
-46:{pilot:true,preview:true,revision:1,target:60,name:'Afterimage',tip:'The purple clock rewinds one material change. Gold stays where it moved.',
+46:{pilot:true,revision:1,target:60,name:'Afterimage',tip:'The purple clock rewinds one material change. Gold stays where it moved.',
 waterSockets:{9:3},map:[
 '####.S.#####',
 '#*###3###G.#',
@@ -1839,7 +1840,7 @@ waterSockets:{9:3},map:[
 '##..####..D#',
 '###@####%#.#',
 '##.........#']},
-47:{pilot:true,preview:true,revision:1,target:75,name:'The Divide',tip:'Fire follows connected timber. A blue rim means water beneath the gold.',
+47:{pilot:true,revision:1,target:75,name:'The Divide',tip:'Fire follows connected timber. A blue rim means water beneath the gold.',
 waterSockets:{9:3,12:3},map:[
 '#..##..##..#',
 '...@....%...',
@@ -1857,7 +1858,7 @@ waterSockets:{9:3,12:3},map:[
 '#..##2####.#',
 '#..##.####1#',
 '#####*###*.#']},
-48:{pilot:true,preview:true,revision:1,target:45,name:'A Single Flaw',tip:'Each pair shares one gold tile. Every departure counts.',map:[
+48:{pilot:true,revision:1,target:45,name:'A Single Flaw',tip:'Each pair shares one gold tile. Every departure counts.',map:[
 '############',
 '#####*######',
 '#####..#####',
@@ -1874,7 +1875,7 @@ waterSockets:{9:3,12:3},map:[
 '#####..#####',
 '######*#####',
 '############']},
-49:{pilot:true,preview:true,revision:1,target:85,name:'The Philosopher’s Stone',tip:'The gold still moves when you roll away. The rings work once.',map:[
+49:{pilot:true,revision:1,target:85,name:'The Philosopher’s Stone',tip:'The gold still moves when you roll away. The rings work once.',map:[
 '#...#..#...#',
 '#~.*#.*#*.~#',
 '#~###xx###~#',
@@ -1895,8 +1896,8 @@ waterSockets:{9:3,12:3},map:[
 // end puzzles
 function boardSet(){
   // Retired pilots now open in Main, including restored backups.
-  if(save.clockPilot||save.wellPilot||save.puzzle)return 'new';
-  if(save.vaultPilot)return 'vault';
+  if(save.vaultPilot||save.clockPilot||save.wellPilot||save.puzzle)return 'new';
+  if(save.clocktowerArchive)return 'clocktower';
   if(save.aqueductArchive)return 'aqueduct';
   if(save.foundryArchive)return 'foundry';
   return save.workshopArchive?'workshop':save.original?'old':save.archive?'archive':save.refinedArchive?'refined':'new'
@@ -1904,7 +1905,7 @@ function boardSet(){
 function revision(i){
   const set=boardSet();
   if(set==='old'||set==='archive')return;
-  if(puzzles[i]&&(set==='vault'||(set==='new'&&!puzzles[i].preview)||(set==='aqueduct'&&i<30)||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
+  if(puzzles[i]&&(set==='new'||(set==='clocktower'&&i<40)||(set==='aqueduct'&&i<30)||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
   return refined[i]
 }
 // Bonus boards are registered lazily beyond the daily slot. They never enter campaign totals.
@@ -5269,7 +5270,7 @@ function recapChapter(status,mastered,opened){
   }
   const title=document.createElement('strong'),preview=document.createElement('small');
   title.textContent=status.earned===30?'★  30 / 30 stars  ★':status.earned+' / 30 stars';
-  const clues=['','Burn through timber and time the crossings.','Ride the currents and find the float switches.',revision(30)===puzzles[30]?'Clocks rewind material changes. The board remembers.':'Watch the gears and time your approach.','Combine all four materials in the final vault.'];
+  const clues=['','Burn through timber and time the crossings.','Ride the currents and find the float switches.',revision(30)===puzzles[30]?'Clocks rewind material changes. The board remembers.':'Watch the gears and time your approach.',revision(40)===puzzles[40]?'Roll off a gold tile to move it to its reflection.':'Combine all four materials in the final vault.'];
   preview.textContent=next<chapters.length?(opened?'':(save.path>=next?'Next · ':'Ahead · ')+chapters[next]+' — ')+clues[next]:
     status.earned===30?'The final chapter is mastered.':'Return for the remaining stars.';
   panel.style.setProperty('--chapterGold',enamel[next]);
@@ -5435,7 +5436,7 @@ function renderMenu(){
   syncBoardTargets();
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+({vault:'Puzzle pilot',aqueduct:'Aqueduct 5.1',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
+  $('#modeNote').textContent=modes[save.challenge]+' · '+({clocktower:'Clocktower 5.2',aqueduct:'Aqueduct 5.1',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
   const {earned,need,cleared}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
@@ -5810,6 +5811,7 @@ function validateBackup({format,records:r}){
  check(c.clockPilot===undefined||typeof c.clockPilot==='boolean');
  check(c.vaultPilot===undefined||typeof c.vaultPilot==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
+ check(c.clocktowerArchive===undefined||typeof c.clocktowerArchive==='boolean');
  check(c.aqueductArchive===undefined||typeof c.aqueductArchive==='boolean');
  check(c.foundryArchive===undefined||typeof c.foundryArchive==='boolean');
  check(c.workshopArchive===undefined||typeof c.workshopArchive==='boolean');
@@ -5996,8 +5998,8 @@ $('#finish').onchange=e=>{save.finish=+e.target.value;store()};
 $('#layout').onchange=e=>{
   const set=e.target.value;
   save.original=set==='old';save.archive=set==='archive';
-  save.puzzle=false;save.wellPilot=false;save.clockPilot=false;
-  save.vaultPilot=set==='vault';
+  save.puzzle=false;save.wellPilot=false;save.clockPilot=false;save.vaultPilot=false;
+  save.clocktowerArchive=set==='clocktower';
   save.aqueductArchive=set==='aqueduct';
   save.foundryArchive=set==='foundry';save.workshopArchive=set==='workshop';
   save.refinedArchive=set==='refined';store()

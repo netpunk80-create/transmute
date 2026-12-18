@@ -1,8 +1,29 @@
-# Transmute 5.2 · The Clocktower
+# Transmute 5.3 · The Alchemist’s Vault
 
-Main now includes all ten Clocktower puzzles, from Rewind to The Last Bell. Players upgrading from Main or the Puzzle pilot get them automatically. To replay the original Clocktower, choose **Settings → Board set → Aqueduct · 5.1**. This archive keeps Levels 1–30 as they were in 5.1.
+Main now includes all ten Vault puzzles. Players upgrading from Main or the Vault pilot get them automatically. Choose **Settings → Board set → Clocktower · 5.2** for the original Vault. This archive preserves the full 5.2 campaign, including the approved puzzles through Level 40.
 
-| Level | Main · 5.2 | Target | Aqueduct · 5.1 | Target |
+| Level | Main · 5.3 | Target | Clocktower · 5.2 | Target |
+|---|---|---:|---|---:|
+| 41 | First Light | 0:55 | The Seal | 1:05 |
+| 42 | The Loan | 0:50 | Gold Leaf | 1:08 |
+| 43 | Watermark | 0:50 | Quicksilver | 1:06 |
+| 44 | Fire Assay | 1:15 | Twin Crucibles | 0:57 |
+| 45 | Still Life | 0:50 | Hidden Chamber | 1:14 |
+| 46 | Counterweight | 1:25 | Red Cipher | 1:18 |
+| 47 | Afterimage | 1:00 | The Retort | 1:20 |
+| 48 | The Divide | 1:15 | Grand Design | 1:03 |
+| 49 | A Single Flaw | 0:45 | Final Exchange | 1:11 |
+| 50 | The Philosopher’s Stone | 1:25 | The Philosopher’s Stone | 1:02 |
+
+Each pair of sockets shares one gold tile. Roll off it to move it to its reflection. A blue rim marks water beneath the tile. The first clear of the new finale has its own ending. Earning all 30 Vault stars unlocks the Amethyst finish.
+
+Pilot best times, coins, challenge records and ghosts stay with the promoted boards. The previous layouts retain their own records. Stars, unlocks, chamber discoveries and marble finishes carry over, and existing archive selections stay in place. The campaign still has five chapters, 50 levels and 150 stars.
+
+## The Clocktower
+
+Choose **Settings → Board set → Aqueduct · 5.1** to replay the original Clocktower. This archive keeps Levels 1–30 as they were in 5.1.
+
+| Level | Main · 5.3 | Target | Aqueduct · 5.1 | Target |
 |---|---|---:|---|---:|
 | 31 | Rewind | 0:50 | Pendulum | 0:49 |
 | 32 | First Chime | 1:00 | Tick Tock | 1:03 |
@@ -17,13 +38,13 @@ Main now includes all ten Clocktower puzzles, from Rewind to The Last Bell. Play
 
 Clear all ten Clocktower boards and earn 27 stars to open The Alchemist’s Vault. Hardcore requires 30 stars. Earning all 30 unlocks the Clockwork marble finish.
 
-Pilot best times, coins, challenge records and ghosts stay with the promoted boards. The previous layouts retain their own records. Stars, unlocks, chamber discoveries and marble finishes carry over, and existing archive selections stay in place. The campaign still has five chapters, 50 levels and 150 stars.
+Clocktower records from the 5.2 release remain available in both Main and Clocktower · 5.2.
 
 ## The Aqueduct
 
 Choose **Settings → Board set → Foundry · 5.0** for the previous Levels 21–30.
 
-| Level | Main · 5.2 | Target | Foundry · 5.0 | Target |
+| Level | Main · 5.3 | Target | Foundry · 5.0 | Target |
 |---|---|---:|---|---:|
 | 21 | Wellspring | 0:50 | Headwaters | 0:31 |
 | 22 | Confluence | 0:50 | Millrace | 0:28 |
@@ -42,7 +63,7 @@ Clear all ten Aqueduct levels and earn 24 stars to open The Clocktower. Hardcore
 
 For the previous Foundry layouts, choose **Settings → Board set → Workshop · 4.9**. Refined, Elements and Original also remain available.
 
-| Level | Main · 5.2 | Target | Workshop · 4.9 |
+| Level | Main · 5.3 | Target | Workshop · 4.9 |
 |---|---|---:|---|
 | 11 | Tinder | 0:30 | Reignition |
 | 12 | Pass Through | 0:45 | The Mill |
@@ -57,7 +78,7 @@ For the previous Foundry layouts, choose **Settings → Board set → Workshop �
 
 Main uses the approved pilot layouts’ existing best times, coins, challenge records and ghosts. Each earlier layout keeps its own records. Stars and unlocks carry across board sets. Each time counts against the target for the layout played. Clearing all ten Foundry levels with 21 stars opens The Aqueduct. Hardcore requires 30 stars.
 
-From this directory, run `node puzzle-check.cjs` for Workshop and Foundry puzzle checks and `node routes.cjs` for the earlier layouts. Aqueduct and Clocktower solutions and route tests stay private. Run `node workshop-test.cjs` and `node path-test.cjs` with Playwright and Chromium to check upgrades, records and chapter unlocks. The public `puzzle-routes.cjs` harness predates the Foundry promotion and still expects the 4.9 board selector.
+From this directory, run `node puzzle-check.cjs` for Workshop and Foundry puzzle checks and `node routes.cjs` for the earlier layouts. Aqueduct, Clocktower and Vault solutions and route tests stay private. Run `node workshop-test.cjs` and `node path-test.cjs` with Playwright and Chromium to check upgrades, records and chapter unlocks. The public `puzzle-routes.cjs` harness predates the Foundry promotion and still expects the 4.9 board selector.
 
 ## Transmute 4.8 · The Alchemist’s Trials
 

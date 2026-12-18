@@ -9,17 +9,17 @@ A tilt-controlled marble puzzle game for phones. Roll the ball across an alchemi
 | Cork | Floats on water | Slow |
 | Ember | Burns through wooden gates | Water puts it out |
 
-**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 5.2)
+**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 5.3)
 
 ## Editions
 
 | Edition | Link | What it is |
 |---|---|---|
-| 5.2 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 50 campaign levels, five secret chambers and the Alchemist’s Journal, Workshop, Foundry, Aqueduct and Clocktower puzzles in levels 6–40, six archived board sets, three campaign modes, daily challenges, 30 achievements, 17 original music loops, independent ambience controls, chapter star goals and Hardcore progression, statistics, ghost racing and local backups |
+| 5.3 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 50 campaign levels, five secret chambers and the Alchemist’s Journal, five chapters of puzzles, seven archived board sets, three campaign modes, daily challenges, 30 achievements, 17 original music loops, independent ambience controls, chapter star goals and Hardcore progression, statistics, ghost racing and local backups |
 | 2.1 | [/v2/](https://netpunk80-create.github.io/transmute/v2/) | 2D edition with the original 20 levels |
 | Classic | [/classic/](https://netpunk80-create.github.io/transmute/classic/) | The original 10-level game |
 
-2.1 and 5.2 share progress and settings. Classic keeps its own best times.
+2.1 and 5.3 share progress and settings. Classic keeps its own best times.
 
 See [v3/README.md](v3/README.md) for development notes and tests.
 
@@ -27,7 +27,7 @@ See [v3/README.md](v3/README.md) for development notes and tests.
 
 The Workshop opens with five introductory levels, followed by Brittle, Cork Steps, Kindling, Firebreak and Transmute. Clear all ten levels and earn at least 18 stars to enter the Foundry. Subsequent chapters require all ten clears and 21, 24 or 27 stars. Hardcore requires 30 stars. Open chapters stay open.
 
-Main now includes all ten Clocktower puzzles. Choose **Settings → Board set → Aqueduct · 5.1** to replay the original Clocktower (Levels 31–40) or **Foundry · 5.0** to replay the previous Levels 21–30. Stars and unlocks carry across board sets. Each layout keeps its own best times, coins, challenge records and ghosts.
+Main includes all ten puzzles in The Alchemist’s Vault. Choose **Settings → Board set → Clocktower · 5.2** to replay the original Vault (Levels 41–50) or **Aqueduct · 5.1** for the original Clocktower (Levels 31–40). Stars and unlocks carry across board sets. Each layout keeps its own best times, coins, challenge records and ghosts.
 
 ## Controls
 
