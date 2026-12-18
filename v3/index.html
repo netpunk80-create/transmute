@@ -336,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes the new Vault puzzles through Level 44, Fire Assay. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes the new Vault puzzles through Level 45, Still Life. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1778,7 +1778,24 @@ waterSockets:{2:3},map:[
 '...%....@...',
 '#D###S.###D#',
 '.3.##D###.4.',
-'#..##*###..#']}
+'#..##*###..#']},
+44:{pilot:true,preview:true,revision:1,target:50,name:'Still Life',tip:'Look for a way back before you leave the island.',map:[
+'############',
+'#.*######G.#',
+'#..######..#',
+'#x########D#',
+'#..#######x#',
+'...%....@...',
+'..##....##..',
+'#.###..###.#',
+'#.###S.###.*',
+'#.###..###.#',
+'..##....##..',
+'...%....@...',
+'#..##..##..#',
+'#P.##..##.2#',
+'####.*..####',
+'############']}
 };
 // end puzzles
 function boardSet(){
@@ -3133,6 +3150,39 @@ function dividedSun(g,r,ink,light){
 }
 function drawCrest(){
   const g=ctx;
+  if(li===44){
+    // Cut emerald in the velvet lid. Each pair lights one facet of its setting.
+    g.save();g.scale(cs,cs);g.translate(6,2.5);
+    const velvet=g.createRadialGradient(0,0,.12,0,0,3);
+    velvet.addColorStop(0,'#185350');velvet.addColorStop(.65,'#112739');velvet.addColorStop(1,'#100f21');
+    const shape=(points,fill,line)=>{
+      g.beginPath();for(const [x,y] of points)g.lineTo(x,y);g.closePath();
+      if(fill){g.fillStyle=fill;g.fill()}
+      if(line){g.strokeStyle=line;g.stroke()}
+    };
+    g.lineWidth=.045;
+    const rim=[[-2.91,-1.56],[-2.06,-2.39],[2.06,-2.39],[2.91,-1.56],[2.91,2.39],[-2.91,2.39]];
+    shape(rim,velvet,'#986345');
+    g.save();g.scale(.94,.92);shape(rim,null,'#e7bf7c');g.restore();
+    for(const side of [-1,1]){
+      g.save();g.scale(side,1);
+      shape([[0,-1.5],[.84,-1.21],[.5,-.34]],'#82ffe0');
+      shape([[.84,-1.21],[1.45,-.34],[.5,-.34]],side===1?'#199b87':'#42cdb2');
+      shape([[0,-1.5],[.5,-.34],[0,-.34]],'#49dfbe');
+      shape([[0,-.34],[.5,-.34],[0,1.45]],side===1?'#06b39e':'#209e92');
+      shape([[.5,-.34],[1.45,-.34],[0,1.45]],side===1?'#0a535b':'#147b76');
+      shape([[0,-1.5],[.84,-1.21],[1.45,-.34],[0,1.45]],null,'#b3ffe3');
+      for(const [i,p] of L.gold.pairs.entries()){
+        const y=i ? .65 : -.65,lit=(p.col<6?-1:1)===side;
+        shape([[1.82,y],[2.11,y-.48],[2.4,y],[2.11,y+.48]],lit?'#ffd77a':'#261e38',lit?'#fff2bd':'#946849')
+      }
+      g.fillStyle='#d9ac6d';g.fillRect(1.05,2.24,1.04,.2);
+      g.restore()
+    }
+    g.translate(-.84,-1.21);
+    shape([[0,-.53],[.065,-.07],[.4,0],[.065,.07],[0,.53],[-.065,.07],[-.4,0],[-.065,-.07]],'#ffffef');
+    g.restore();return
+  }
   if(li===43){
     // Each enamel panel records the ignition of the timber above it.
     g.save();g.scale(cs,cs);g.translate(6,11);
@@ -3705,6 +3755,13 @@ function drawTrial(){
   if(L.seal){
     const {x,y}=L.seal;
     g.translate(x,y);g.rotate(t*.6);
+    if(L.gold&&li===44){
+      g.strokeStyle='#0d2b39';g.lineWidth=.14;
+      g.strokeRect(-.36,-.36,.72,.72);g.rotate(Math.PI/4);g.strokeRect(-.36,-.36,.72,.72);
+      g.strokeStyle='#8fffe0';g.lineWidth=.067;
+      g.strokeRect(-.36,-.36,.72,.72);g.rotate(Math.PI/4);g.strokeRect(-.36,-.36,.72,.72);
+      g.restore();return
+    }
     g.strokeStyle='#ffecab';g.lineWidth=.045;g.globalAlpha=.76+.21*Math.cos(t*4);
     g.strokeRect(-.325,-.325,.65,.65);g.rotate(Math.PI/4);g.strokeRect(-.325,-.325,.65,.65)
   }else{
@@ -4190,9 +4247,20 @@ function assayLoss(pair){
   else if(challenge===2&&m==='ember'&&L.open&&L.pads.some(p=>p.y===1.5&&!p.spent))
     return 'A lit glass ring cuts off a required coin.'
 }
+function stillLoss(g,pair){
+  if(!pair){
+    if(!L.open)return 'Only glass remains. The steel plate is still up.';
+    return
+  }
+  if(ball.x<3&&g.pairs.every(p=>p.col>6))return 'Both gold squares moved away from the west side.';
+  if(ball.x>=9&&g.pairs.every(p=>p.col<6)){
+    if(!L.open)return 'The east side is cut off with the door shut.';
+    if(challenge===2&&(!L.coins[0].got||!L.coins[2].got))return 'A required coin is out of reach across the gaps.'
+  }
+}
 function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
+  const loss=li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){
