@@ -271,6 +271,13 @@ body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{b
 #chapterRecap strong,#chapterRecap small{display:block;color:var(--chapterGold)}
 #chapterRecap strong{font:700 18px Georgia,serif}
 #win.on #chapterRecap{animation:rise .5s ease-out}
+#stone{text-align:center;font:italic clamp(15px,4vw,19px)/1.35 Georgia,serif;color:#fff0c2;margin:0 auto 12px;text-wrap:balance}
+#stone canvas{width:clamp(86px,19vh,154px);height:auto;margin:-8px auto 4px}
+#stone:not([hidden])~.row{position:sticky;bottom:-14px;z-index:2;justify-content:center;padding:10px 0 4px;background:#161024;border-top:1px solid #9b774b;box-shadow:0 10px 0 #161024,0 -8px 12px #161024aa}
+#stone:not([hidden])~.row button{flex:1;min-width:0;padding:0 6px}
+#win .panel:has(#stone:not([hidden])){background:radial-gradient(ellipse at 50% 16%,#493063 0%,#201633 47%,#100e1e 100%);border-color:#f7d48b}
+#win .panel:has(#stone:not([hidden])) #wT{text-align:center;text-wrap:balance;font-size:clamp(22px,6vw,30px)}
+@media(max-height:680px){#stone canvas{width:80px}#stone{margin-bottom:5px}}
 body.lowFX *{animation:none!important;transition:none!important}
 #app .bar button{min-height:44px;touch-action:manipulation}
 #hTime{font-variant-numeric:tabular-nums}
@@ -336,7 +343,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes the new Vault puzzles through Level 49, A Single Flaw. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes all ten new Vault puzzles, ending with The Philosopher’s Stone. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -436,6 +443,7 @@ body.lowFX *{animation:none!important;transition:none!important}
     <small>Marble finish unlocked · Equip in Settings</small>
   </div>
   <h2 id="wT">Cleared</h2>
+  <div id="stone" hidden><canvas width="360" height="360" aria-hidden="true"></canvas>What you gave away brought you home.</div>
   <div id="chapterRecap" hidden></div>
   <p id="wSub" class="note"></p>
   <p id="gateResult" role="status" hidden></p><div id="honour" hidden></div><div id="awards"></div><p id="earned"></p><div class="stats">
@@ -1865,7 +1873,24 @@ waterSockets:{9:3,12:3},map:[
 '#..@....%..#',
 '#####..#####',
 '######*#####',
-'############']}
+'############']},
+49:{pilot:true,preview:true,revision:1,target:85,name:'The Philosopher’s Stone',tip:'The gold still moves when you roll away. The rings work once.',map:[
+'#...#..#...#',
+'#~.*#.*#*.~#',
+'#~###xx###~#',
+'#.##....##.#',
+'#..%....@..#',
+'#.##.##.##.#',
+'#4##.##.##3#',
+'#.##.##.##.#',
+'#.##.##.##.#',
+'#.##....##.#',
+'#..%....@..#',
+'#W###..###.#',
+'#xW##..#D..#',
+'D~WP%..@.x2S',
+'G#W1#.######',
+'##Wxx.######']}
 };
 // end puzzles
 function boardSet(){
@@ -2452,6 +2477,12 @@ const sfx={
     tone(185,.15,'triangle',.22,93,.32);tone(740,.21,'sine',.07,0,.33)
   },
   plate:()=>{tone(390,.07,'square',.07,170);tone(192,.14,'sine',.22,115,.04);sfx.door()},
+  stone:()=>{
+    if(playing)playing.gain.gain.setTargetAtTime(.12,ac.currentTime,.075);
+    sfx.sunlight();
+    tone(146.83,1.5,'sine',.14);
+    [392,523.25,659.25,784].forEach((f,i)=>tone(f,.92,'sine',.12,0,.29+i*.066))
+  },
   win:()=>{
     if(playing)playing.gain.gain.setTargetAtTime(.12,ac.currentTime,.075);
     [392,523,659,784].forEach((f,i)=>tone(f,.37,'sine',.15,0,i*.082))
@@ -3290,7 +3321,86 @@ function obsidian(g){
   }
   g.restore()
 }
+// The four chapter marks are set into the plinth, then into the finished Stone.
+function chapterMark(g,i,x,y,r){
+  g.save();g.translate(x,y);g.scale(r,r);
+  g.lineWidth=.09;g.strokeStyle='#ffdb8a';g.fillStyle='#1c132c';
+  g.beginPath();g.arc(0,0,1,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle=g.strokeStyle=enamel[i];g.lineWidth=.15;g.lineCap='round';
+  if(i===1){
+    g.rotate(-.66);g.fillRect(-.11,-.32,.22,1);g.fillRect(-.53,-.55,1.06,.37)
+  }else if(i===2){
+    g.beginPath();g.moveTo(-.2,-.74);g.bezierCurveTo(.56,-.32,.78,.59,0,.67);
+    g.bezierCurveTo(-.53,.69,-.7,.05,-.38,-.21);g.quadraticCurveTo(-.31,.1,-.19,.09);
+    g.quadraticCurveTo(.04,-.13,-.2,-.74);g.fill()
+  }else if(i===3){
+    for(const h of [-.18,.22]){
+      g.beginPath();g.moveTo(-.64,h);g.bezierCurveTo(-.24,h-.45,.18,h+.45,.64,h);g.stroke()
+    }
+  }else{
+    g.beginPath();g.moveTo(-.43,-.55);g.lineTo(.43,-.55);g.lineTo(-.43,.55);
+    g.lineTo(.43,.55);g.closePath();g.stroke()
+  }
+  g.restore()
+}
+function drawStone(t){
+  const c=$('#stone canvas'),g=c.getContext('2d');
+  g.save();g.clearRect(0,0,c.width,c.height);g.translate(180,180);g.scale(160,160);
+  const halo=g.createRadialGradient(0,0,0,0,0,1.1);
+  halo.addColorStop(0,'#fffebd');halo.addColorStop(.5,'#ff933587');halo.addColorStop(1,'#e8631800');
+  g.fillStyle=halo;g.fillRect(-1.1,-1.1,2.2,2.2);
+  const brass=g.createLinearGradient(-.3,-.9,.36,.9);
+  ['#ffc565','#fffbde','#b9661a','#ffda78','#fffbd7','#b7651d'].forEach((v,i)=>brass.addColorStop(i/5,v));
+  const circle=(r,paint,w)=>{
+    g.beginPath();g.arc(0,0,r,0,Math.PI*2);
+    if(w){g.lineWidth=w;g.strokeStyle=paint;g.stroke()}
+    else{g.fillStyle=paint;g.fill()}
+  };
+  circle(.88,brass,.016);circle(.79,'#29162c');circle(.79,brass,.04);
+  g.save();g.rotate((t-1)*.26);
+  for(let i=0;i<32;i++){
+    g.rotate(Math.PI/16);g.fillStyle=i%2?'#e4a647':brass;
+    g.beginPath();g.moveTo(-.062,.46);g.lineTo(0,i%2?.64:.74);g.lineTo(.062,.46);g.fill()
+  }
+  g.restore();
+  for(let i=0;i<4;i++){
+    const angle=i*Math.PI/2-Math.PI*.75;
+    g.save();g.globalAlpha=clamp(5*t-i*.78,0,1);
+    chapterMark(g,i+1,.84*Math.cos(angle),.84*Math.sin(angle),.21);g.restore()
+  }
+  const gem=g.createRadialGradient(-.14,-.18,.01,0,0,.52);
+  ['#ffffff','#ffffba','#ffcc3a','#f47916','#a92c1c','#431031'].forEach((v,i)=>gem.addColorStop(i/5,v));
+  circle(.5,'#170e29');
+  for(const side of [-1,1]){
+    g.save();g.translate(side*.17*(1-t)**3,0);
+    g.beginPath();g.arc(0,0,.47,(side===1?-.5:.5)*Math.PI,(side===1?.5:1.5)*Math.PI);
+    g.closePath();g.fillStyle=gem;g.fill();g.clip();
+    for(let i=0;i<12;i++){
+      g.rotate(Math.PI/6);g.fillStyle=i%2?'#a0152938':'#fff69b55';
+      g.beginPath();g.moveTo(-.13,.47);g.lineTo(0,.24);g.lineTo(.13,.47);g.fill()
+    }
+    g.restore()
+  }
+  circle(.5,brass,.055);circle(.56,'#462014',.012);
+  g.globalAlpha=t*t;g.fillStyle='#fffde6';
+  for(let i=0;i<4;i++){
+    g.rotate(Math.PI/2);g.beginPath();g.moveTo(-.08,0);g.lineTo(0,i%2?.32:.23);g.lineTo(.08,0);g.fill()
+  }
+  circle(.1,'#fff');g.restore()
+}
 function drawCrest(){
+  if(li===49){
+    const g=ctx;
+    g.save();g.scale(cs,cs);g.translate(9,15);
+    const night=g.createLinearGradient(0,-1,0,1);
+    night.addColorStop(0,'#17112b');night.addColorStop(.52,'#3a2149');night.addColorStop(1,'#100f20');
+    g.fillStyle=night;g.fillRect(-2.95,-.95,5.9,1.9);
+    g.strokeStyle='#c29358';g.lineWidth=.042;g.strokeRect(-2.84,-.84,5.68,1.68);
+    g.fillStyle='#c29358';g.fillRect(-2.8,-.02,5.6,.04);
+    for(let i=0;i<4;i++)chapterMark(g,i+1,[-2.22,-1.17,1.17,2.22][i],0,.41);
+    g.beginPath();g.arc(0,0,.64,0,Math.PI*2);g.fillStyle='#1b1130';g.fill();g.stroke();
+    dividedSun(g,.55,'#ffcb64','#fff4bf');g.restore()
+  }
   const g=ctx;
   if(li===47){
     // The eastern sun flares at ignition. The tide rises when fire reaches the west bridge.
@@ -3775,6 +3885,18 @@ function draw(t){
     }
   }
   drawParts();
+  if(L.stone&&mode==='win'){
+    const k=simple?1:Math.min(1,anim/.38);
+    ctx.save();ctx.scale(cs,cs);ctx.translate(L.goal.x,L.goal.y);
+    ctx.strokeStyle='#fff2aa';ctx.lineWidth=.08;
+    for(const side of [-1,1]){
+      ctx.save();ctx.scale(side,1);ctx.translate(.16*(1-k),0);
+      ctx.beginPath();ctx.arc(0,0,.43,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.restore()
+    }
+    const bloom=ctx.createRadialGradient(0,0,.07,0,0,.9);
+    bloom.addColorStop(0,'#fff');bloom.addColorStop(.34,'#ffde61');bloom.addColorStop(1,'#ff883400');
+    ctx.globalAlpha=k;ctx.fillStyle=bloom;ctx.fillRect(-1,-1,2,2);ctx.restore()
+  }
   if(drag.on){const b=cv.getBoundingClientRect(),ox=drag.ox-b.left,oy=drag.oy-b.top,R=cs*1.4;
     ctx.strokeStyle='rgba(255,244,220,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,R,0,7);ctx.stroke();
     ctx.fillStyle='rgba(255,244,220,.45)';ctx.beginPath();ctx.arc(ox+tilt.x*R,oy+tilt.y*R,cs*.35,0,7);ctx.fill()}}
@@ -3808,9 +3930,9 @@ function burn(r,c){
   ignite(r,c,26);
   for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
-  if((li===43||li===47)&&L.gold){
+  if((li===43||li===47||li===49)&&L.gold){
     goldNotice(L.gold);
-    if(!L.gold.loss&&cells.length>1)toast(li===47?'Fire opens the timber gate and burns the west bridge.':'The timber is burning. The gold is intact.',2600);
+    if(!L.gold.loss&&cells.length>1)toast(li===49?'Fire is spreading through the timber and cracked boards.':li===47?'Fire opens the timber gate and burns the west bridge.':'The timber is burning. The gold is intact.',2600);
     return
   }
   if(L.rewind?.dual&&cells.some(([y,x])=>y===3&&x===4)){
@@ -3910,7 +4032,7 @@ function ignite(y,x,n){
       if(challenge===2)L.rewind.loss??='The fire cut off a required coin.';
       toast(L.rewind.loss?L.rewind.loss+' Restart to reset.':'The fire cut off a coin. You can still finish.')
     }
-    else if(!(li===47&&L.gold)&&!L.defuseLoss&&!L.floodLoss&&!L.rewind?.tolls)toast(L.liftLoss||L.shiftLoss||L.tinderLoss||'The cracked boards burned away.')
+    else if(!((li===47||li===49)&&L.gold)&&!L.defuseLoss&&!L.floodLoss&&!L.rewind?.tolls)toast(L.liftLoss||L.shiftLoss||L.tinderLoss||'The cracked boards burned away.')
   }
   if(L.puzzle&&li===10&&was==='W'&&y===1&&!L.tinderLoss)
     toast('The fire reached the far gate.')
@@ -4596,9 +4718,30 @@ function flawLoss(g,pair){
   if(pair!==top&&ball.x>=9&&center.col===2&&base.col===3)return 'Both exits from this ledge are empty.';
   if(master&&pair===center&&ball.x>=3&&ball.x<4)return 'The last crossing cut off a required coin.'
 }
+function stoneLoss(g,pair){
+  const [high,low,foot]=g.pairs,fire=L.lit?.has(11*COLS+1);
+  if(!fire&&ball.mat==='cork')return 'The cork ring is spent and the timber is intact.';
+  if(!pair){
+    if(!L.open&&ball.mat==='steel'&&foot.col===7)return 'Steel cannot leave the plate. The gold is across the gap.';
+    return
+  }
+  // Check only departures into a wing. Backing onto the central pier is safe.
+  if(pair===foot&&ball.x<4){
+    if(!fire||ball.mat!=='cork')return 'The plate has lost its way back.';
+    if(challenge===2&&got<3)return 'The remaining coins are across the gap.'
+  }
+  if(pair!==foot&&ball.x<3){
+    if(!L.open)return 'The west wing is cut off from the steel ring.';
+    if(high.col===8&&low.col===8)return 'Both exits from the west wing are empty.'
+  }
+  if(ball.x>=8){
+    if(!fire&&pair===high)return 'The only way out spends cork before the fire.';
+    if(low.col===3&&foot.col===4&&(!fire||high.col===3))return 'The east wing has lost its crossings.'
+  }
+}
 function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=li===48?flawLoss(g,pair):li===47?divideLoss(g,pair):li===46?afterimageLoss(g,pair):li===45?counterweightLoss(g,pair):li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
+  const loss=li===49?stoneLoss(g,pair):li===48?flawLoss(g,pair):li===47?divideLoss(g,pair):li===46?afterimageLoss(g,pair):li===45?counterweightLoss(g,pair):li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){
@@ -4969,7 +5112,12 @@ function step(dt){
   }}
   const pull=(p)=>{const dx=p.x-ball.x,dy=p.y-ball.y,d=Math.hypot(dx,dy);
     if(d<HR+BR*.3){ball.vx+=dx*14*dt;ball.vy+=dy*14*dt}return d};
-  if(pull(L.goal)<HR-BR*.25){if(L.trial&&!L.trial.ready){toast(boardTip());return}if(L.elements&&!L.elements.open){toast(L.elements.lit.size<L.elements.torches.length?'Light both torches with ember.':L.elements.buoy&&!L.elements.pressed?'Touch the floating ring with cork.':'Wait for the fuse to reach the seal.');return}if(challenge===2&&got<L.coins.length){toast('Collect all three coins first.');return}mode='win';$('#app').inert=true;anim=0;ball.tx=L.goal.x;ball.ty=L.goal.y;buzz([40,60,40,60,120]);sfx.win();return}
+  if(pull(L.goal)<HR-BR*.25){if(L.trial&&!L.trial.ready){toast(boardTip());return}if(L.elements&&!L.elements.open){toast(L.elements.lit.size<L.elements.torches.length?'Light both torches with ember.':L.elements.buoy&&!L.elements.pressed?'Touch the floating ring with cork.':'Wait for the fuse to reach the seal.');return}if(challenge===2&&got<L.coins.length){toast('Collect all three coins first.');return}mode='win';$('#app').inert=true;anim=0;ball.tx=L.goal.x;ball.ty=L.goal.y;buzz([40,60,40,60,120]);
+    if(li===49&&L.gold&&!save.puzzleBest[puzzleKey(li)]){
+      L.stone=true;sfx.stone()
+    }else sfx.win();
+    return
+  }
   for(const h of L.holes){if(pull(h)<HR-BR*.25){ball.tx=h.x;ball.ty=h.y;fail('hole');return}}}
 
 function fail(kind){
@@ -5107,6 +5255,7 @@ function tally(time,coins,count){
     const f=1-Math.pow(1-clamp((now-started)/650,0,1),3);
     $('#wTime').textContent=fmt(time*f);
     $('#wCoin').textContent=Math.floor(coins*f)+'/'+count;
+    if(L.stone)drawStone(clamp((now-started)/650,0,1));
     if(f<1)scoreFrame=requestAnimationFrame(tick)
   }
   scoreFrame=requestAnimationFrame(tick)
@@ -5209,6 +5358,8 @@ $('#trialTab').onclick=()=>journalPage(false);
 $('#fieldTab').onclick=()=>journalPage(true);
 function showWin(){
   cancelAnimationFrame(scoreFrame);
+  $('#stone').hidden=!L.stone;
+  if(L.stone)drawStone(quietFX()?1:0);
   $('#chapterRecap').hidden=true;
   $('#reveal').hidden=true;$('#win').classList.remove('record');
   $('#win .panel').scrollTop=0;
