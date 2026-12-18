@@ -336,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes First Light and The Loan at Levels 41 and 42. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes First Light, The Loan and Watermark at Levels 41–43. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1742,7 +1742,25 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...@....%..#',
 '.S.######..#',
 '#~#######.*#',
-'.G.######..#']}
+'.G.######..#']},
+42:{pilot:true,preview:true,revision:1,target:50,name:'Watermark',tip:'A blue rim means water beneath the gold. A dark socket is a pit.',
+waterSockets:{2:9,5:9,9:2,12:2},map:[
+'#..##.#....#',
+'...DxG#...3.',
+'##%######@##',
+'*#2####...S.',
+'~..~~~~~~...',
+'##@######%##',
+'...~~~~~~...',
+'.....D......',
+'...######...',
+'##@######%##',
+'#..######..#',
+'*~.######.~*',
+'##%######@##',
+'...######...',
+'..P......1..',
+'............']}
 };
 // end puzzles
 function boardSet(){
@@ -1902,9 +1920,12 @@ function parse(i){
     // @ and % share one support, reflected about the board's vertical axis.
     if(o.puzzle&&ch==='@'){
       const gold=o.gold??={pairs:[]};
-      gold.pairs.push({row:r,col:c,twin:COLS-1-c})
+      const pair={row:r,col:c,twin:COLS-1-c};
+      if(layout.waterSockets?.[r]!==undefined)pair.wet=layout.waterSockets[r];
+      gold.pairs.push(pair)
     }
-    if(o.puzzle&&ch==='%')o.t[r][c]='_';
+    if(o.puzzle&&ch==='%')o.t[r][c]=layout.waterSockets?.[r]===c?'~':'_';
+    if(layout.waterSockets?.[r]===c)o.water.push(p);
     if(ch==='=')o.water.push(p);
     if(ch==='+'&&o.puzzle){
       (o.spans??=[]).push(p);o.water.push(p);o.t[r][c]='~';
@@ -3094,6 +3115,28 @@ function dividedSun(g,r,ink,light){
 }
 function drawCrest(){
   const g=ctx;
+  if(li===42){
+    g.save();g.scale(cs,cs);g.translate(6,11);
+    const sky=g.createLinearGradient(0,-1,0,1);
+    sky.addColorStop(0,'#221934');sky.addColorStop(.62,'#25445a');sky.addColorStop(1,'#10172c');
+    g.fillStyle=sky;g.fillRect(-2.96,-.96,5.92,1.92);
+    g.lineWidth=.035;g.strokeStyle='#cb9e60';g.strokeRect(-2.86,-.87,5.72,1.74);
+    g.save();g.beginPath();g.rect(-2,-.86,4,.97);g.clip();
+    g.translate(0,.12);dividedSun(g,.94,'#ffcb68','#fff4c6');g.restore();
+    for(let j=0;j<3;j++){
+      g.beginPath();g.strokeStyle=['#a2f6ff','#55c9e0','#508eb9'][j];g.lineWidth=.052;
+      const y=.14+j*.205;
+      g.moveTo(-2.56,y);
+      for(let n=-4;n<4;n++)g.bezierCurveTo(n*.64+.2,y-.22,n*.64+.44,y+.22,(n+1)*.64,y);
+      g.stroke()
+    }
+    for(const dir of [-1,1]){
+      g.save();g.scale(dir,1);g.translate(1.7,-.37);
+      g.fillStyle='#eabb75';g.fillRect(-.76,-.018,1.52,.036);
+      g.rotate(Math.PI/4);g.fillRect(-.12,-.12,.24,.24);g.restore()
+    }
+    g.restore();return
+  }
   if(li===41){
     // Two half-moons echo the occupied sides of the upper and lower bridges.
     g.save();g.scale(cs,cs);g.translate(6,9.5);
@@ -3151,14 +3194,25 @@ function drawGold(simple){
       g.translate(6,y);g.rotate(Math.PI/4);g.fillRect(-.115,-.115,.23,.23);g.restore()
     }
     for(const c of [p.col,p.twin]){
-      const full=c===p.col;
+      const full=c===p.col,wet=c===p.wet;
       g.save();g.translate(c+.5,y);
       g.fillStyle='#130e1b';g.fillRect(-.5,-.5,1,1);
-      facet(.452,.335,'#1b1025',armed?'#fffdd0':'#ce9249',armed?.084:.048);
+      const rim=wet?'#64efff':armed?'#fffdd0':'#ce9249';
+      facet(.452,.335,wet?'#036f99':'#1b1025',rim,wet||armed ? .084 : .048);
+      if(wet&&armed)facet(.39,.28,null,'#fffdd0',.05);
       if(full){
+        if(wet)g.scale(.88,.88);
         facet(.413,.31,metal(.4,['#fff9c8','#ffdc68','#ee990e','#ffe17b','#aa5708']),'#ffed96',.034);
         facet(.34,.264,armed?'#fff5aa':null,'#a45e0c',.032);
         dividedSun(g,.288,'#562608','#87400c')
+      }else if(wet){
+        facet(.39,.28,metal(.4,['#08538a','#089dba','#06547a']),null,0);
+        const phase=simple?0:Math.sin(L.age*3+y)*.042;
+        g.strokeStyle='#c8fbff';g.lineWidth=.054;g.lineCap='round';
+        for(const h of [-.135,.085]){
+          const k=h+phase;
+          g.beginPath();g.moveTo(-.28,k);g.bezierCurveTo(-.08,k-.215,.08,k+.215,.28,k);g.stroke()
+        }
       }else{
         facet(.359,.269,'#06040e','#584161',.043);
         g.fillStyle=armed?'#fff39a':'#daa257';
@@ -4048,9 +4102,25 @@ function loanLoss(g,pair){
     if(master&&middleLit)return 'The lit rings cut off a required coin.'
   }
 }
+function watermarkLoss(g,pair){
+  const steel=ball.mat==='steel';
+  if(!pair){
+    if(ball.mat==='glass'&&!L.open)return 'The cork is gone. The door is still shut.';
+    if(steel&&challenge===2&&got<3)return 'The last cork is gone. A required coin is across water.';
+    return
+  }
+  const south=ball.y>=pair.row+1,east=ball.x>6;
+  if(pair.row===2&&south)return 'The gold moved away. The upper bank is cut off.';
+  if(pair.row===5&&east&&!south&&steel)return 'Water surrounds this bank. The cork ring is dark.';
+  if(pair.row===12&&!south&&steel&&!L.open)return 'The plate is still up. The gold moved away.';
+  if((pair.row===9&&south)||(pair.row===12&&!south)){
+    const other=g.pairs.find(q=>q.row===(south?12:9));
+    if((other.col>6)!==east&&(steel||east))return 'Both crossings here have lost their gold.'
+  }
+}
 function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=li===41?loanLoss(g,pair):lightLoss(g,pair);
+  const loss=li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){
@@ -4058,13 +4128,16 @@ function goldStep(g){
   if(p&&(c!==p.col||r!==p.row)){
     g.armed=null;
     [p.col,p.twin]=[p.twin,p.col];
-    L.t[p.row][p.col]='.';L.t[p.row][p.twin]='_';
+    L.t[p.row][p.col]='.';L.t[p.row][p.twin]=p.twin===p.wet?'~':'_';
     p.changed=L.age;sfx.sunlight();buzz(22);
     goldNotice(g,p)
   }
   // Side walls constrain through crossings to ±0.20. A shallow brush is free.
   if(!g.armed)for(const q of g.pairs){
-    if(Math.abs(ball.x-q.col-.5)<=(li===41?.30:.24)&&Math.abs(ball.y-q.row-.5)<=.36){
+    const dx=Math.abs(ball.x-q.col-.5),dy=Math.abs(ball.y-q.row-.5);
+    // Watermark's crossings run vertically. Keep the same margin along travel.
+    const along=li===42?dy:dx,across=li===42?dx:dy;
+    if(along<=(li===40 ? .24 : .30)&&across<=.36){
       g.armed=q;break
     }
   }
