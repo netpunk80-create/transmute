@@ -336,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes the new Vault puzzles through Level 45, Still Life. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes the new Vault puzzles through Level 46, Counterweight. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1795,7 +1795,24 @@ waterSockets:{2:3},map:[
 '#..##..##..#',
 '#P.##..##.2#',
 '####.*..####',
-'############']}
+'############']},
+45:{pilot:true,preview:true,revision:1,target:85,name:'Counterweight',tip:'Both wells share one material. Roll through either to trade.',map:[
+'######.*####',
+'#####.~#####',
+'#..##P###..#',
+'...@....%...',
+'#..######..#',
+'#~D######..#',
+'#..######..#',
+'...@....%...',
+'#..##.###..#',
+'#~###Y####.#',
+'#3###.*###x#',
+'#x#######..#',
+'...%....@.S#',
+'#..##..###.#',
+'#*###D####Y#',
+'###G~.###..#']}
 };
 // end puzzles
 function boardSet(){
@@ -3150,6 +3167,34 @@ function dividedSun(g,r,ink,light){
 }
 function drawCrest(){
   const g=ctx;
+  if(li===45){
+    // The left pan carries the marble, the right pan the shared supply.
+    const held=L.well.material,heavy=ball.mat==='steel'?1:-1;
+    const swing=quietFX()||L.well.changed===undefined?1:Math.min(1,(L.age-L.well.changed)/.38);
+    const tiltY=.34*heavy*(swing*swing*(6-4*swing)-1);
+    g.save();g.scale(cs,cs);g.translate(6,5.5);
+    const enamel=g.createLinearGradient(0,-1.5,0,1.5);
+    enamel.addColorStop(0,'#111329');enamel.addColorStop(.6,'#204155');enamel.addColorStop(1,'#151327');
+    g.fillStyle=enamel;g.fillRect(-2.95,-1.45,5.9,2.9);
+    g.strokeStyle='#ce9957';g.lineWidth=.04;g.strokeRect(-2.86,-1.36,5.72,2.72);
+    g.strokeStyle='#5d818a';g.beginPath();g.arc(0,-.34,.92,0,7);g.stroke();
+    g.fillStyle='#cb8a46';g.beginPath();g.moveTo(0,-1.14);g.lineTo(.24,.91);g.lineTo(-.24,.91);g.fill();
+    g.fillStyle='#f5cb7e';g.fillRect(-.58,.9,1.16,.11);
+    const beam=-.56;
+    for(const side of [-1,1]){
+      const x=side*1.82,y=beam-side*tiltY;
+      g.strokeStyle='#ffda8c';g.lineWidth=.095;g.beginPath();g.moveTo(0,beam);g.lineTo(x,y);g.stroke();
+      g.save();g.translate(x,y);g.strokeStyle='#d6ad79';g.lineWidth=.035;
+      g.beginPath();g.moveTo(-.67,1.09);g.lineTo(0,0);g.lineTo(.67,1.09);g.stroke();
+      g.fillStyle='#f3c378';g.beginPath();g.moveTo(-.73,1.06);g.quadraticCurveTo(0,1.54,.73,1.06);g.fill();
+      g.fillStyle='#ffe4a3';g.beginPath();g.arc(0,0,.11,0,7);g.fill();
+      g.translate(-.37,.32);g.scale(.74,.74);paintPad(g,(side<0?ball.mat:held)[0]);g.restore()
+    }
+    g.fillStyle='#633b26';g.strokeStyle='#ffe19b';g.lineWidth=.06;
+    g.beginPath();g.arc(0,beam,.21,0,7);g.fill();g.stroke();
+    g.fillStyle='#75e9da';g.beginPath();g.arc(0,beam,.09,0,7);g.fill();
+    g.restore();return
+  }
   if(li===44){
     // Cut emerald in the velvet lid. Each pair lights one facet of its setting.
     g.save();g.scale(cs,cs);g.translate(6,2.5);
@@ -4258,9 +4303,22 @@ function stillLoss(g,pair){
     if(challenge===2&&(!L.coins[0].got||!L.coins[2].got))return 'A required coin is out of reach across the gaps.'
   }
 }
+function counterweightLoss(g,pair){
+  if(!pair)return;
+  const [top,mid,low]=g.pairs,steel=ball.mat==='steel';
+  if(ball.x<3){
+    if(steel&&pair===low)return 'The gold moved. Steel cannot cross the cracked boards.';
+    if(steel&&!L.open)return 'Water and the closed door cut off the steel.';
+    if(top.col>6&&mid.col>6&&(steel||low.col>6))return 'The gold moved out of reach on the east side.'
+  }
+  if(top.col<6&&mid.col<6){
+    if(pair===low&&low.col<6&&steel&&ball.x<9)return 'The gold moved. Steel cannot cross the cracked boards.';
+    if(ball.x>=9&&(steel||low.col<6))return 'The gold moved away. The east bank is cut off.'
+  }
+}
 function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
+  const loss=li===45?counterweightLoss(g,pair):li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){
@@ -4485,7 +4543,8 @@ function step(dt){
         L.balanceLoss='An ember went out before the fire reached a gate.';
       if(L.balanceLoss)toast(L.balanceLoss)
     }
-    if(L.well&&!L.well.loss){
+    if(li===45&&L.gold&&!L.gold.loss)toast('Cork taken · Both wells still hold '+L.well.material+'.',2600);
+    if(L.well&&!L.gold&&!L.well.loss){
       const available=m=>ball.mat===m||L.well.material===m||L.squareWell?.material===m||L.pads.some(q=>q.m===m&&!q.spent);
       if(L.sharedPin){
         if(watershedStranded())L.well.loss='The glass ring took the last reachable steel.';
