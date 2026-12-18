@@ -335,8 +335,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Main includes all ten Clocktower puzzles. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Puzzle pilot changes only Level 41 to First Light. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1708,12 +1708,30 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '~~~#....#...',
 '*..#..4.#.L.',
 '.3.#....##W#',
-'..S#*...#.G.']}
+'..S#*...#.G.']},
+40:{pilot:true,preview:true,revision:1,target:55,name:'First Light',tip:'Roll off a gold square to move it to its reflection.',map:[
+'#...#..#...#',
+'#~.*#.*#*.~#',
+'#~###xx###~#',
+'#.##....##.#',
+'#.1@....%..#',
+'#.##.##.##.#',
+'.P.#.##.##3#',
+'..##.##.##.#',
+'#2##.##.##x#',
+'#x##....##x#',
+'#.2@....%..#',
+'#####..#####',
+'#####..#####',
+'.S..@..%~D..',
+'...##..##.G.',
+'##....######']}
 };
 // end puzzles
 function boardSet(){
   // Retired pilots now open in Main, including restored backups.
   if(save.clockPilot||save.wellPilot||save.puzzle)return 'new';
+  if(save.vaultPilot)return 'vault';
   if(save.aqueductArchive)return 'aqueduct';
   if(save.foundryArchive)return 'foundry';
   return save.workshopArchive?'workshop':save.original?'old':save.archive?'archive':save.refinedArchive?'refined':'new'
@@ -1721,7 +1739,7 @@ function boardSet(){
 function revision(i){
   const set=boardSet();
   if(set==='old'||set==='archive')return;
-  if(puzzles[i]&&(set==='new'||(set==='aqueduct'&&i<30)||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
+  if(puzzles[i]&&(set==='vault'||(set==='new'&&!puzzles[i].preview)||(set==='aqueduct'&&i<30)||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
   return refined[i]
 }
 // Bonus boards are registered lazily beyond the daily slot. They never enter campaign totals.
@@ -1864,6 +1882,12 @@ function parse(i){
   layout.map.forEach((row,r)=>{o.t[r]=[];[...row].forEach((ch,c)=>{
     const p={x:c+.5,y:r+.5};
     o.t[r][c]='#WMD~x='.includes(ch)?ch:'.';
+    // @ and % share one support, reflected about the board's vertical axis.
+    if(o.puzzle&&ch==='@'){
+      const gold=o.gold??={pairs:[]};
+      gold.pairs.push({row:r,col:c,twin:COLS-1-c})
+    }
+    if(o.puzzle&&ch==='%')o.t[r][c]='_';
     if(ch==='=')o.water.push(p);
     if(ch==='+'&&o.puzzle){
       (o.spans??=[]).push(p);o.water.push(p);o.t[r][c]='~';
@@ -2256,6 +2280,11 @@ const sfx={
     else if(m=='cork'){tone(225,.095,'sine',.29*k,112);hiss(.07,'lowpass',925,.21*k,320)}
     else{tone(300,.08,'triangle',.2*k,200);hiss(.08,'bandpass',2500,.1*k)}},
   coin:()=>{tone(1320,.1,'triangle',.18);tone(1760,.2,'triangle',.18,0,.07)},
+  sunlight:()=>{
+    for(const [f,delay] of [[587.33,0],[880,.135]]){
+      tone(f,.68,'sine',.19,0,delay);tone(2*f,.19,'sine',.047,0,delay)
+    }
+  },
   bell:()=>{tone(392,1.7,'sine',.15);tone(784,1.25,'sine',.085);tone(1184,.76,'sine',.045);tone(1954,.41,'sine',.03)},
   powerOff:()=>tone(520,.4,'sine',.12,110,.25),
   morph:()=>{tone(300,.35,'sine',.2,1200);hiss(.3,'bandpass',800,.08,4000)},
@@ -2340,7 +2369,7 @@ function buildBg(){
   // cracked boards
   each(t=>t=='x',(r,c,x,y)=>{g.fillStyle='rgba(120,70,30,.25)';g.fillRect(x,y,cs,cs);
     g.strokeStyle='rgba(90,45,15,.5)';g.lineWidth=1;g.beginPath();g.moveTo(x,y+cs*.5);g.lineTo(x+cs,y+cs*.5);g.stroke();
-    g.strokeStyle='rgba(45,20,5,.85)';g.lineWidth=cs*.04;g.beginPath();
+    g.strokeStyle=L.gold?'#ffdc83':'rgba(45,20,5,.85)';g.lineWidth=cs*.04;g.beginPath();
     let px=x+cs*(.1+rnd()*.3),py=y;g.moveTo(px,py);for(let k=1;k<=4;k++){px=x+cs*(.15+rnd()*.7);py=y+cs*k/4;g.lineTo(px,py)}g.stroke();
     g.lineWidth=cs*.025;g.beginPath();g.moveTo(x+cs*.5,y+cs*.5);g.lineTo(x+cs*(.8+rnd()*.2),y+cs*(.2+rnd()*.3));g.stroke()});
   // burned-out cracked boards leave a charred pit
@@ -3030,6 +3059,88 @@ function drawWells(simple,w){
   }
   g.restore()
 }
+// The crest is repeated in miniature on each plate. The two sides of the
+// stamp stay distinct even with no sound, motion or lighting effects.
+function dividedSun(g,r,ink,light){
+  g.save();g.scale(r,r);
+  for(let i=0;i<12;i++){
+    g.rotate(Math.PI/6);
+    if(i===5||i===11)continue;
+    g.fillStyle=ink;g.beginPath();g.moveTo(-.11,.56);g.lineTo(0,i%3===2?1.13:.92);
+    g.lineTo(.11,.56);g.fill()
+  }
+  for(const side of [-1,1]){
+    g.save();g.scale(side,1);g.fillStyle=side===1?light:ink;
+    g.beginPath();g.arc(.085,0,.465,-Math.PI/2,Math.PI/2);g.fill();g.restore()
+  }
+  g.restore()
+}
+function drawCrest(){
+  const g=ctx;
+  g.save();g.scale(cs,cs);g.translate(6,7);
+  g.fillStyle='#211833';g.fillRect(-.96,-1.96,1.92,3.92);
+  g.strokeStyle='#b99460';g.lineWidth=.036;g.strokeRect(-.87,-1.87,1.74,3.74);
+  g.fillStyle='#efbf73';g.fillRect(-.022,-1.86,.044,3.72);
+  for(const side of [-1,1]){
+    g.save();g.translate(0,side*1.35);g.rotate(Math.PI/4);
+    g.fillRect(-.1,-.1,.2,.2);g.restore()
+  }
+  g.beginPath();g.arc(0,0,.8,0,7);g.fillStyle='#302044';g.fill();g.stroke();
+  dividedSun(g,.69,'#ffce65','#fff2bb');g.restore()
+}
+function drawGold(simple){
+  const g=ctx,v=L.gold;
+  g.save();g.scale(cs,cs);
+  // In WebGL the marble has already been drawn beneath this canvas.
+  if(render3D&&!ball.hide){
+    g.beginPath();g.rect(0,0,COLS,ROWS);g.moveTo(ball.x,ball.y);
+    g.arc(ball.x,ball.y,BR*visualScale*ball.s*ball.a,0,Math.PI*2);
+    g.clip('evenodd')
+  }
+  function facet(r,k,fill,line,width){
+    g.beginPath();
+    for(const [x,y] of [[-k,-r],[k,-r],[r,-k],[r,k],[k,r],[-k,r],[-r,k],[-r,-k]])g.lineTo(x,y);
+    g.closePath();
+    if(fill){g.fillStyle=fill;g.fill()}
+    if(line){g.lineWidth=width;g.strokeStyle=line;g.stroke()}
+  }
+  function metal(r,colors){
+    const grad=g.createLinearGradient(-r,-r,r,r);
+    colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));return grad
+  }
+  for(const p of v.pairs){
+    const armed=p===v.armed,f=simple||p.changed===undefined?0:Math.max(0,1-(L.age-p.changed)/.48);
+    const y=p.row+.5;
+    if(armed||f){
+      g.save();g.globalAlpha=armed?1:f;
+      g.fillStyle='#733710';g.fillRect(p.col+.5,y-.054,p.twin-p.col,.108);
+      g.fillStyle='#fff8ba';g.fillRect(p.col+.5,y-.028,p.twin-p.col,.056);
+      g.translate(6,y);g.rotate(Math.PI/4);g.fillRect(-.115,-.115,.23,.23);g.restore()
+    }
+    for(const c of [p.col,p.twin]){
+      const full=c===p.col;
+      g.save();g.translate(c+.5,y);
+      g.fillStyle='#130e1b';g.fillRect(-.5,-.5,1,1);
+      facet(.452,.335,'#1b1025',armed?'#fffdd0':'#ce9249',armed?.084:.048);
+      if(full){
+        facet(.413,.31,metal(.4,['#fff9c8','#ffdc68','#ee990e','#ffe17b','#aa5708']),'#ffed96',.034);
+        facet(.34,.264,armed?'#fff5aa':null,'#a45e0c',.032);
+        dividedSun(g,.288,'#562608','#87400c')
+      }else{
+        facet(.359,.269,'#06040e','#584161',.043);
+        g.fillStyle=armed?'#fff39a':'#daa257';
+        for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.fillRect(-.077,.31,.154,.067)}
+      }
+      if(f){
+        g.globalAlpha=f;facet(.45,.34,null,'#ffffda',.09);
+        g.translate(full?.31:-.31,-.28);g.fillStyle='#fff';
+        g.fillRect(-.036,-.29,.072,.58);g.fillRect(-.2,-.035,.4,.07)
+      }
+      g.restore()
+    }
+  }
+  g.restore()
+}
 function draw(t){
   const simple=quietFX();
   if(simple)t=0;
@@ -3127,8 +3238,10 @@ function draw(t){
   const shade=ctx.createRadialGradient(cs*6,cs*7,cs*3,cs*6,cs*8,cs*10);
   shade.addColorStop(0,'#54260000');shade.addColorStop(1,'#39160333');
   ctx.fillStyle=shade;ctx.fillRect(0,0,cs*12,cs*16);
+  if(L.gold)drawGold(simple);
   drawBall(t);
   }
+  if(render3D&&L.gold)drawGold(simple);
   // Screen-space glints and sparks stay legible on small displays.
   if(!ball.hide&&ball.a>0){
     const radius=BR*visualScale*cs*ball.s;
@@ -3163,6 +3276,7 @@ function draw(t){
     ctx.restore()
   }
   if(li!==DAILY&&typeof Worlds!=='undefined')Worlds.trim(ctx,L,chapterOf(li),cs,simple);
+  if(L.gold)drawCrest();
   workshopDetails();
   if((L.floodPlate||L.balancePlate)&&!L.open)drawFloodMarks();
   if(L.spans&&!L.open)drawLiftMarks();
@@ -3854,6 +3968,59 @@ function rewindStep(w){
     rewindNotice(w,(w.dual?(p.oldest?'Oldest':'Newest')+' taken · ':'Rewound to ')+MAT[ball.mat].name+' · Clock spent.')
   }
 }
+function lightLoss(g,pair){
+  const west=ball.x<3,east=ball.x>=9,steel=ball.mat==='steel';
+  const live=m=>L.pads.some(p=>p.m===m&&!p.spent);
+  if(!pair){
+    if(west&&steel&&g.pairs[0].col===8&&L.pads.find(p=>p.y===8.5).spent)
+      return 'The glass ring above the boards is dark. Steel can’t cross.';
+    return
+  }
+  if(pair.row===13){
+    if(ball.x>=8&&challenge===2&&got<3)return 'The last crossing cut off a required coin.';
+    return
+  }
+  if(!west&&!east)return;
+  const other=g.pairs.find(q=>q!==pair&&q.row!==13);
+  if((other.col<6)!==west)return 'Both gold squares are across the divide.';
+  const lower=pair.row===10;
+  if(east){
+    if(lower&&steel)return 'The gold moved. Steel can’t cross the boards.';
+    if(!L.open)return 'The plate is still up. The gold moved out of reach.';
+    if(challenge===2&&(live('steel')||live('glass')))
+      return 'A lit ring cuts off a required coin.'
+  }else{
+    if(ball.mat==='cork'&&(live('steel')||live('glass')))
+      return 'A lit ring blocks the way back with cork.';
+    if(lower&&steel&&L.pads.find(p=>p.y===10.5).spent||
+       !lower&&(steel||live('steel'))&&L.pads.find(p=>p.y===8.5).spent)
+      return 'The glass ring is dark. Steel can’t cross the boards.'
+  }
+}
+function lightNotice(g,pair){
+  if(g.loss)return;
+  const loss=lightLoss(g,pair);
+  if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
+}
+function goldStep(g){
+  const c=Math.floor(ball.x),r=Math.floor(ball.y),p=g.armed;
+  if(p&&(c!==p.col||r!==p.row)){
+    g.armed=null;
+    [p.col,p.twin]=[p.twin,p.col];
+    L.t[p.row][p.col]='.';L.t[p.row][p.twin]='_';
+    p.changed=L.age;sfx.sunlight();buzz(22);
+    lightNotice(g,p)
+  }
+  // Side walls constrain through crossings to ±0.20. A shallow brush is free.
+  if(!g.armed)for(const q of g.pairs){
+    if(Math.abs(ball.x-q.col-.5)<=.24&&Math.abs(ball.y-q.row-.5)<=.36){
+      g.armed=q;break
+    }
+  }
+  if(tile(r,c)==='_'){
+    ball.tx=c+.5;ball.ty=r+.5;fail('hole')
+  }
+}
 function step(dt){
   machinery(dt);
   const M=MAT[ball.mat];
@@ -3868,7 +4035,11 @@ function step(dt){
 
   ball.rot+=sp*dt*2.2;
   const n=Math.max(1,Math.ceil(sp*dt/.1));
-  for(let i=0;i<n;i++){ball.x+=ball.vx*dt/n;ball.y+=ball.vy*dt/n;collide();if(mode!='play')return}
+  for(let i=0;i<n;i++){
+    ball.x+=ball.vx*dt/n;ball.y+=ball.vy*dt/n;collide();
+    if(mode==='play'&&L.gold)goldStep(L.gold);
+    if(mode!='play')return
+  }
   if(ball.mat=='ember'&&sp>.5&&Math.random()<dt*8){burst(ball.x,ball.y,1,{s:.8,l:.5,c:['#ffb03a','#ff6a1a'],z:.035,g:-1.5});if(Math.random()<.5)sfx.crackle()}
   let cell=tile(Math.floor(ball.y),Math.floor(ball.x));
   if(cell=='='&&ball.mat=='ember'){burn(Math.floor(ball.y),Math.floor(ball.x));cell='~'}
@@ -3905,6 +4076,7 @@ function step(dt){
     }
     transform(p,p.m);
     if(p.brittle){p.spent=true;buildBg();sfx.powerOff();burst(p.x,p.y,8,{s:.8,l:.5,c:['#9a978f','#6b6862'],z:.05})}
+    if(L.gold)lightNotice(L.gold);
     if(L.rewind){
       const past=L.rewind.past;
       const added=MAT[past.at(-1)].name;
@@ -4269,6 +4441,7 @@ function hud(){
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
 function boardTip(){
+ if(L.gold?.loss)return L.gold.loss;
  if(L.rewind?.loss)return L.rewind.loss+' Restart to reset.';
  if(L.well?.loss)return L.floodLoss||L.well.loss+' Restart to refill the wells.';
  if(L.balanceLoss)return L.balanceLoss;
@@ -4301,7 +4474,7 @@ function startLevel(i,retry){
   }
   if(i===DAILY&&retry&&LEVELS[i].day!==Daily.today()){dailyLobby();return}
   // Dismiss puzzle notices on a fresh attempt, but keep automatic failure feedback.
-  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.rewind||L.well||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss||L.defuseLoss||L.floodLoss||L.shiftLoss||L.liftLoss||L.balanceLoss))hint();
+  if(retry&&mode!=='fail'&&L?.puzzle&&(li===5||L.gold||L.rewind||L.well||L.outOfCork||L.kindlingLoss||L.firebreakLoss||L.finaleLoss||L.tinderLoss||L.passLoss||L.defuseLoss||L.floodLoss||L.shiftLoss||L.liftLoss||L.balanceLoss))hint();
   clearInput();carry=0;screenFor('play');clock=performance.now();last=clock/1000;grace=retry ? .45 : 0;
   if(raw&&!retry)neutral={...raw};
   if(i!==li||!retry)fadeScene();
@@ -4506,7 +4679,7 @@ function renderMenu(){
   syncBoardTargets();
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+({aqueduct:'Aqueduct 5.1',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
+  $('#modeNote').textContent=modes[save.challenge]+' · '+({vault:'Puzzle pilot',aqueduct:'Aqueduct 5.1',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
   const {earned,need,cleared}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
@@ -4879,6 +5052,7 @@ function validateBackup({format,records:r}){
  check(c.archive===undefined||typeof c.archive==='boolean');
  check(c.wellPilot===undefined||typeof c.wellPilot==='boolean');
  check(c.clockPilot===undefined||typeof c.clockPilot==='boolean');
+ check(c.vaultPilot===undefined||typeof c.vaultPilot==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
  check(c.aqueductArchive===undefined||typeof c.aqueductArchive==='boolean');
  check(c.foundryArchive===undefined||typeof c.foundryArchive==='boolean');
@@ -5067,6 +5241,7 @@ $('#layout').onchange=e=>{
   const set=e.target.value;
   save.original=set==='old';save.archive=set==='archive';
   save.puzzle=false;save.wellPilot=false;save.clockPilot=false;
+  save.vaultPilot=set==='vault';
   save.aqueductArchive=set==='aqueduct';
   save.foundryArchive=set==='foundry';save.workshopArchive=set==='workshop';
   save.refinedArchive=set==='refined';store()
