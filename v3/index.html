@@ -157,6 +157,8 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 #rewind .slots .vacant{border:1px dashed #bfa78688;background:#291b1990;color:#cfb89d}
 #rewind .slots strong,#rewind .slots b{font-size:12px}
 #rewind .slots .copied{color:#ecfaff;border-color:#70c7ff;background:#103e79;box-shadow:0 0 5px #208cff88}
+#rewind .slots .price{position:relative}
+#rewind .slots .price::after{content:"−";position:absolute;right:-4px;top:-7px;background:#ac1527;color:white;border:1px solid #ff9f90;border-radius:50%;width:12px;font:bold 13px/12px system-ui}
 @media(prefers-reduced-motion:no-preference){
   body:not(.lowFX) #rewind .slots .copied{animation:stampIn .38s ease-out}
   @keyframes stampIn{from{transform:translateY(-7px) scale(1.12);background:#148ce6}}
@@ -325,7 +327,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="clock">Puzzle pilot</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 31–35 to Rewind, First Chime, Overwind, Mainspring and Echo. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot changes Levels 31–36 to Rewind, First Chime, Overwind, Mainspring, Echo and The Toll. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1612,7 +1614,24 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.P....N.#...',
 '....#...#..L',
 '##D######...',
-'*.....xx...*']}
+'*.....xx...*']},
+35:{pilot:true,preview:true,revision:1,capacity:3,target:70,name:'The Toll',tip:'Each red gate takes your newest memory once, then stays open.',map:[
+'...#........',
+'.*.#......P.',
+'...#........',
+'##xWW#######',
+'...#....#...',
+'.N.#..4.#.L.',
+'...#....#...',
+'##t#....##t#',
+'............',
+'....#...####',
+'~~~~~#..W...',
+'...#####..2.',
+'.3.#..*.#..*',
+'...###..####',
+'...xx2.S.D.G',
+'...###..####']}
 };
 // end puzzles
 function boardSet(){
@@ -1775,13 +1794,17 @@ function parse(i){
       o.map[r]=o.map[r].replaceAll('+','=')
     }
     if('1234'.includes(ch))o.pads.push({...p,m:Object.keys(MAT)['1234'.indexOf(ch)],brittle:true});
-    if('LNji'.includes(ch)&&o.puzzle){
+    if('LNjit'.includes(ch)&&o.puzzle){
       o.rewind??={clocks:[],past:[],changed:-1};
       if(layout.capacity)o.rewind.capacity=layout.capacity;
       if(ch==='N'){p.oldest=true;o.rewind.dual=true}
       if(ch==='j'){p.gear=true;o.rewind.gear=p}
       if(ch==='i'){p.stamp=true;o.rewind.stamp=p}
-      o.rewind.clocks.push(p)
+      if(ch==='t'){
+        const gate={...p,toll:true,closed:true};
+        (o.rewind.tolls??=[]).push(gate);o.gates.push(gate);
+        o.map[r]=o.map[r].slice(0,c)+'T'+o.map[r].slice(c+1)
+      }else o.rewind.clocks.push(p)
     }
     if(ch==='R')o.rotors.push(p);
     if(ch==='T')o.gates.push({...p,closed:true});
@@ -2546,7 +2569,33 @@ function drawWellGate(g){
   }
   b.restore()
 }
+function drawToll(g){
+  const b=ctx,price=L.rewind.past.at(-1);
+  b.save();
+  const ink=g.paid?'#93ffce':'#ff9780';
+  b.lineJoin=b.lineCap='round';
+  for(const x of [-.46,.46]){
+    b.fillStyle='#261411';b.fillRect(x-.09,-.51,.18,1.02);
+    b.fillStyle=ink;b.fillRect(x-.055,-.45,.11,.9)
+  }
+  if(g.paid){
+    b.fillStyle='#064035';b.beginPath();b.arc(0,0,.31,0,7);b.fill();
+    b.strokeStyle=ink;b.lineWidth=.085;
+    b.beginPath();b.moveTo(-.16,0);b.lineTo(-.035,.13);b.lineTo(.17,-.13);b.stroke()
+  }else{
+    b.fillStyle='#7a1021';b.strokeStyle=ink;b.lineWidth=.055;
+    b.beginPath();b.roundRect(-.41,-.45,.82,.9,.12);b.fill();b.stroke();
+    if(price){
+      b.save();b.translate(-.39,-.4);b.scale(.7,.7);paintPad(b,price[0]);b.restore()
+    }
+    const x=price ? .28:0,y=price ? .27:0,r=price ? .23:.31;
+    b.beginPath();b.arc(x,y,r,0,7);b.fillStyle='#bb1025';b.fill();b.strokeStyle='#fff';b.lineWidth=.045;b.stroke();
+    b.fillStyle='#fff';b.fillRect(x-r*.65,y-.045,r*1.3,.09)
+  }
+  b.restore()
+}
 function drawShutterDial(g){
+  if(g.toll)return drawToll(g);
   if(g.pair)return drawWellGate(g);
   ctx.beginPath();ctx.arc(0,0,.31,0,7);ctx.fillStyle='#211a18';ctx.fill();
   ctx.lineWidth=.09;ctx.strokeStyle=g.closed?'#ff9b51':'#80ffe0';ctx.beginPath();
@@ -3132,7 +3181,7 @@ function ignite(y,x,n){
       if(challenge===2)L.rewind.loss??='The fire cut off a required coin.';
       toast(L.rewind.loss?L.rewind.loss+' Restart to reset.':'The fire cut off a coin. You can still finish.')
     }
-    else if(!L.defuseLoss&&!L.floodLoss)toast(L.liftLoss||L.shiftLoss||L.tinderLoss||'The cracked boards burned away.')
+    else if(!L.defuseLoss&&!L.floodLoss&&!L.rewind?.tolls)toast(L.liftLoss||L.shiftLoss||L.tinderLoss||'The cracked boards burned away.')
   }
   if(L.puzzle&&li===10&&was==='W'&&y===1&&!L.tinderLoss)
     toast('The fire reached the far gate.')
@@ -3155,6 +3204,12 @@ function collide(){
     if(!solid(r,c)&&!kindle)continue;
     const px=clamp(ball.x,c,c+1),py=clamp(ball.y,r,r+1),dx=ball.x-px,dy=ball.y-py,d=Math.hypot(dx,dy);
     if(d>=BR||d===0)continue;
+    if(L.rewind?.tolls&&!L.rewind.loss){
+      const gate=L.rewind.tolls.find(g=>g.closed&&g.x===c+.5&&g.y===r+.5);
+      if(gate&&(gate.notice===undefined||L.age-gate.notice>3)){
+        gate.notice=L.age;toast('Empty history. This gate needs one memory.',2400)
+      }
+    }
     if(L.locks&&!L.well.loss){
       const gate=L.locks.find(g=>g.closed&&g.x===c+.5&&g.y===r+.5);
       if(gate&&(gate.notice===undefined||L.age-gate.notice>3)){
@@ -3295,7 +3350,7 @@ function machinery(dt){
     }
   }
   for(const g of L.gates){
-    if(g.pair)continue;
+    if(g.pair||g.toll)continue;
     const clear=Math.abs(ball.x-g.x)>.5+BR || Math.abs(ball.y-g.y)>.5+BR;
     g.closed=(L.shuttersLocked||L.age%5<2) && (g.closed||clear)
   }
@@ -3376,6 +3431,26 @@ function exchange(w){
     else toast(L.well?.loss||MAT[take].name+' taken · '+label+' now hold '+w.material+'.',2600)
   }
 }
+function tollLoss(w){
+  const paid=m=>w.tolls.some(g=>g.paid===m);
+  const gold=w.clocks.some(p=>p.oldest&&p.spent);
+  const purple=w.clocks.some(p=>!p.oldest&&p.spent);
+  if(paid('cork'))return 'The gate took cork. Nothing else floats.';
+  if(!L.open){
+    if(paid('steel'))return 'The gate took steel. The plate is still up.';
+    if((gold||purple)&&!L.pads.some(p=>p.m==='ember'&&p.spent))return 'The clock spent steel before the wood burned.';
+    if(purple)return 'The purple clock is spent. The plate is still up.';
+    if(gold&&ball.mat!=='steel')return 'Steel left the marble before the plate went down.';
+    if(ball.mat==='ember'&&!paid('glass'))return 'Cork is newest. Either gate will take it.';
+    const east=L.pads.some(p=>p.m==='glass'&&p.x>9&&p.spent);
+    if((gold||east)&&!L.lit?.has(3*COLS+4))return 'Wood still blocks the plate. The ember ring is spent.';
+    if(gold&&!L.lit?.has(10*COLS+8))return 'Wood blocks the glass ring. The ember ring is spent.'
+  }
+  if(challenge===2&&!L.coins[0].got){
+    if(w.tolls.some(g=>g.x>9&&g.paid==='glass'))return 'That toll puts a required coin out of reach.';
+    if(ball.mat==='ember')return 'The cracked boards can’t carry ember to the coin.'
+  }
+}
 function echoLoss(w){
   const burned=(x,y)=>L.lit?.has(y*COLS+x);
   const glass=L.pads.some(p=>p.m==='glass'&&p.spent);
@@ -3451,7 +3526,11 @@ function rewindNotice(w,message){
   const left=w.clocks.filter(p=>!p.spent).length;
   const can=m=>ball.mat===m||w.past.slice(Math.max(0,w.past.length-left)).includes(m);
   const fresh=m=>L.pads.some(p=>p.m===m&&!p.spent);
-  if(w.stamp)w.loss??=echoLoss(w);
+  if(w.tolls){
+    for(const g of w.tolls)g.closed=!g.paid&&!w.past.length;
+    w.loss??=tollLoss(w)
+  }
+  else if(w.stamp)w.loss??=echoLoss(w);
   else if(w.gear)w.loss??=springLoss(w);
   else if(w.capacity)w.loss??=overwindLoss(w);
   else if(w.dual)w.loss??=chimeLoss(w);
@@ -3472,6 +3551,12 @@ function remember(w,material){
 }
 // A clock consumes history without recording the rewind as another change.
 function rewindStep(w){
+  if(w.tolls)for(const g of w.tolls){
+    if(g.paid||g.closed||Math.hypot(g.x-ball.x,g.y-ball.y)>=.43)continue;
+    g.paid=w.past.pop();w.changed=L.age;w.dropped=null;
+    sfx.plate();buzz(30);
+    rewindNotice(w,'Gate paid with '+MAT[g.paid].name+'. It stays open.')
+  }
   for(const p of w.clocks){
     if(p.spent)continue;
     const d=Math.hypot(p.x-ball.x,p.y-ball.y);
@@ -3797,7 +3882,7 @@ function step(dt){
       L.t[Math.floor(y)][Math.floor(x)]='=';
       burst(x,y,7,{s:1.8,l:.5,c:['#aee9ff','#fff','#ffcc76'],z:.05,up:-1,g:6})
     }
-    if(L.puzzle&&L.gates.length&&!L.locks){
+    if(L.puzzle&&L.gates.length&&!L.locks&&!L.rewind?.tolls){
       L.shuttersLocked=true;
       for(const g of L.gates)g.closed=true;
       if(li===15&&!L.shiftLoss&&L.pads.some(q=>q.m==='glass'&&q.x>9&&!q.spent))
@@ -3861,7 +3946,7 @@ function chimeHistory(w){
   const turned=w.gear&&w.turned===w.changed;
   const items=w.past.map((m,i)=>{
     const first=gold&&i===0,last=purple&&i===w.past.length-1;
-    const effect=i!==w.past.length-1?'':turned?' moved':w.copied===w.changed?' copied':'';
+    const effect=i!==w.past.length-1?'':turned?' moved':w.copied===w.changed?' copied':w.tolls?.some(g=>!g.paid)?' price':'';
     return '<span class="'+(first?'first ':'')+(last?'last':'')+effect+'">'+MAT[m].name+'</span>'
   });
   if(w.capacity){
