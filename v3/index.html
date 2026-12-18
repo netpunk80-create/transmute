@@ -336,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes the new Vault puzzles through Level 47, Afterimage. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes the new Vault puzzles through Level 48, The Divide. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1830,7 +1830,25 @@ waterSockets:{9:3},map:[
 '#*#.####.P.#',
 '##..####..D#',
 '###@####%#.#',
-'##.........#']}
+'##.........#']},
+47:{pilot:true,preview:true,revision:1,target:75,name:'The Divide',tip:'Fire follows connected timber. A blue rim means water beneath the gold.',
+waterSockets:{9:3,12:3},map:[
+'#..##..##..#',
+'...@....%...',
+'#S########.#',
+'#.########4#',
+'#.~*#G.###.#',
+'#=###..###.#',
+'#=WWxWWxWWW#',
+'#..3#D###..#',
+'P...#~##...#',
+'###%#..#@###',
+'....#..#...#',
+'#..##..##..#',
+'...%....@...',
+'#..##2####.#',
+'#..##.####1#',
+'#####*###*.#']}
 };
 // end puzzles
 function boardSet(){
@@ -3185,6 +3203,48 @@ function dividedSun(g,r,ink,light){
 }
 function drawCrest(){
   const g=ctx;
+  if(li===47){
+    // The eastern sun flares at ignition. The tide rises when fire reaches the west bridge.
+    const lit=!!L.lit,high=L.t[6][1]==='~',t=quietFX()?0:L.age;
+    g.save();g.scale(cs,cs);g.translate(6,3);
+    const sky=g.createLinearGradient(-4,0,4,0);
+    sky.addColorStop(0,'#0e243e');sky.addColorStop(.44,high?'#167395':'#294c71');
+    sky.addColorStop(.5,'#24152f');sky.addColorStop(.56,lit?'#cf451b':'#7a3d42');sky.addColorStop(1,'#321628');
+    g.fillStyle=sky;g.fillRect(-3.96,-.96,7.92,1.92);
+    g.save();g.beginPath();g.rect(-3.86,-.86,7.72,1.72);g.clip();
+    for(const s of [-1,1]){
+      g.save();g.scale(s,1);
+      const hot=s>0,active=hot?lit:high;
+      g.fillStyle=hot?(lit?'#fff4b9':'#ffbc62'):'#c0faff';
+      const r=active ? .52 : .41;
+      g.save();g.translate(1.88,-.16);g.scale(r,r);g.beginPath();
+      if(hot)g.arc(0,0,1,0,7);
+      else{
+        g.arc(0,0,1,1,4.44);
+        g.bezierCurveTo(-1,-.2,-.33,.94,Math.cos(1),Math.sin(1))
+      }
+      g.fill();g.restore();
+      for(let j=0;j<2;j++){
+        g.beginPath();g.moveTo(0,1);
+        for(let i=0;i<=48;i++){
+          const x=i/12;
+          const y=hot ? .54-.7*Math.max(0,1-Math.abs(x-3.18+j*.53))-.27*Math.abs(Math.sin(x*4+j)):
+            .29+.1*Math.sin(x*5+t+j*2)-(active ? .23 : 0);
+          g.lineTo(x,y+j*.31)
+        }
+        g.lineTo(4,1);g.fillStyle=j?'#15152d':hot?'#722338':'#07527a';
+        g.strokeStyle=hot?'#ff9952':'#74dfff';g.lineWidth=.035;g.fill();g.stroke()
+      }
+      g.fillStyle=hot?'#ffe397':'#d2fcff';
+      for(const [x,y] of [[.8,-.42],[1.16,-.15],[2.69,-.49],[3.47,-.58]]){
+        g.fillRect(x-.022,y-.09,.044,.18);g.fillRect(x-.09,y-.022,.18,.044)
+      }
+      g.restore()
+    }
+    g.restore();g.strokeStyle='#ce995c';g.lineWidth=.045;g.strokeRect(-3.86,-.86,7.72,1.72);
+    g.fillStyle='#efbe70';g.fillRect(-.024,-.86,.048,1.72);g.rotate(Math.PI/4);g.fillRect(-.18,-.18,.36,.36);
+    g.restore();return
+  }
   if(li===46){
     const dial=L.rewind.clocks[0],used=!!dial.spent;
     const t=used?(quietFX()?1:Math.min(1,(L.age-dial.spentAt)/.64)):0;
@@ -3656,9 +3716,9 @@ function burn(r,c){
   ignite(r,c,26);
   for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
-  if(li===43&&L.gold){
+  if((li===43||li===47)&&L.gold){
     goldNotice(L.gold);
-    if(!L.gold.loss&&cells.length>1)toast('The timber is burning. The gold is intact.',2600);
+    if(!L.gold.loss&&cells.length>1)toast(li===47?'Fire opens the timber gate and burns the west bridge.':'The timber is burning. The gold is intact.',2600);
     return
   }
   if(L.rewind?.dual&&cells.some(([y,x])=>y===3&&x===4)){
@@ -3758,7 +3818,7 @@ function ignite(y,x,n){
       if(challenge===2)L.rewind.loss??='The fire cut off a required coin.';
       toast(L.rewind.loss?L.rewind.loss+' Restart to reset.':'The fire cut off a coin. You can still finish.')
     }
-    else if(!L.defuseLoss&&!L.floodLoss&&!L.rewind?.tolls)toast(L.liftLoss||L.shiftLoss||L.tinderLoss||'The cracked boards burned away.')
+    else if(!(li===47&&L.gold)&&!L.defuseLoss&&!L.floodLoss&&!L.rewind?.tolls)toast(L.liftLoss||L.shiftLoss||L.tinderLoss||'The cracked boards burned away.')
   }
   if(L.puzzle&&li===10&&was==='W'&&y===1&&!L.tinderLoss)
     toast('The fire reached the far gate.')
@@ -4411,9 +4471,33 @@ function afterimageLoss(g,pair){
     if(master&&!west&&!down&&L.open&&base.col>6&&!L.coins[2].got)return 'The gold moved. A required coin is out of reach.'
   }else if(west&&!down&&middle.col>6)return 'The gold moved. The lower crossing is cut off.'
 }
+function divideLoss(g,pair){
+  const [north,middle,south]=g.pairs,m=ball.mat,cork=m==='cork';
+  const master=challenge===2;
+  if(!pair){
+    if(cork&&!L.lit)return 'The cork ring is spent. The timber gate is still shut.';
+    if(cork&&!L.open)return 'The cork ring is spent. The steel plate is still up.';
+    if(m==='glass'&&!L.open)return 'The steel ring is out of reach. The plate is still up.';
+    if((m==='steel'||m==='glass')&&L.pads.some(p=>p.m==='cork'&&p.spent))
+      return 'The last cork is gone. Water blocks the exit.';
+    return
+  }
+  if(pair===north){
+    if(ball.x<3&&!cork)return 'The gold moved away. The fire ring is out of reach.';
+    if(master&&!L.open)return 'The plate is still up. A required coin is now out of reach.';
+    if(ball.x>=9&&south.col<6)return 'Both crossings on the east bank are gone.'
+  }else if(pair===middle){
+    if(ball.x<6&&ball.y>=10&&!cork)return 'The gold moved. Water cuts off the west bank.';
+    if(ball.x>=6&&(ball.y<9)===(north.col<6))return 'The gold moved away. The east passage is cut off.'
+  }else{
+    if(ball.x>=9&&north.col<6)return 'The gold moved. The southeast bank is cut off.';
+    if(m==='ember'&&(!L.open||master))return master?'The gold moved. A required coin is cut off.':'The steel ring is cut off. The plate is still up.';
+    if(master&&m==='steel'&&ball.x<3)return 'The gold moved away from the glass ring and its coin.'
+  }
+}
 function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=li===46?afterimageLoss(g,pair):li===45?counterweightLoss(g,pair):li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
+  const loss=li===47?divideLoss(g,pair):li===46?afterimageLoss(g,pair):li===45?counterweightLoss(g,pair):li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){
@@ -4428,8 +4512,8 @@ function goldStep(g){
   // Side walls constrain through crossings to ±0.20. A shallow brush is free.
   if(!g.armed)for(const q of g.pairs){
     const dx=Math.abs(ball.x-q.col-.5),dy=Math.abs(ball.y-q.row-.5);
-    // Watermark and Afterimage use north-south crossings.
-    const vertical=li===42||li===46,along=vertical?dy:dx,across=vertical?dx:dy;
+    // The Divide has two east-west crossings and a north-south pair between them.
+    const vertical=li===42||li===46||(li===47&&q.row===9),along=vertical?dy:dx,across=vertical?dx:dy;
     if(along<=(li===40 ? .24 : .30)&&across<=.36){
       g.armed=q;break
     }
