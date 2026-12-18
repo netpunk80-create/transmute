@@ -336,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes the new Vault puzzles through Level 46, Counterweight. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes the new Vault puzzles through Level 47, Afterimage. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1812,7 +1812,25 @@ waterSockets:{2:3},map:[
 '...%....@.S#',
 '#..##..###.#',
 '#*###D####Y#',
-'###G~.###..#']}
+'###G~.###..#']},
+46:{pilot:true,preview:true,revision:1,target:60,name:'Afterimage',tip:'The purple clock rewinds one material change. Gold stays where it moved.',
+waterSockets:{9:3},map:[
+'####.S.#####',
+'#*###3###G.#',
+'#~###~###x##',
+'#D.......D##',
+'###%####@###',
+'#...####...#',
+'#.########.#',
+'2.########.*',
+'#...####...#',
+'###%####@###',
+'#...####~###',
+'#~#1####L###',
+'#*#.####.P.#',
+'##..####..D#',
+'###@####%#.#',
+'##.........#']}
 };
 // end puzzles
 function boardSet(){
@@ -3167,6 +3185,58 @@ function dividedSun(g,r,ink,light){
 }
 function drawCrest(){
   const g=ctx;
+  if(li===46){
+    const dial=L.rewind.clocks[0],used=!!dial.spent;
+    const t=used?(quietFX()?1:Math.min(1,(L.age-dial.spentAt)/.64)):0;
+    g.save();g.scale(cs,cs);g.translate(6,7);
+    const night=g.createRadialGradient(0,0,.15,0,0,3.4);
+    night.addColorStop(0,used?'#664127':'#603a89');night.addColorStop(.57,'#261c45');night.addColorStop(1,'#100f26');
+    g.fillStyle=night;g.strokeStyle='#c3945c';g.lineWidth=.045;
+    g.beginPath();
+    for(const [x,y] of [[-3.9,-.9],[-1.9,-.9],[-1.9,-1.9],[1.9,-1.9],[1.9,-.9],[3.9,-.9],[3.9,.9],[1.9,.9],[1.9,1.9],[-1.9,1.9],[-1.9,.9],[-3.9,.9]])g.lineTo(x,y);
+    g.closePath();g.fill();g.stroke();
+    const brass=g.createLinearGradient(-1,0,1,0);
+    ['#b56635','#ffe499','#bb773d','#ffefb5','#ab552b'].forEach((c,i)=>brass.addColorStop(i/4,c));
+    for(const side of [-1,1]){
+      g.save();g.scale(side,1);
+      g.strokeStyle='#786293';g.lineWidth=.03;g.beginPath();g.arc(0,0,1.64,-1.15,1.15);g.stroke();
+      for(let i=0;i<3;i++){
+        const x=2.06+i*.65,r=.23-i*.055;
+        g.save();g.translate(x,0);g.rotate(Math.PI/4);
+        g.globalAlpha=1-i*.25;g.fillStyle=used?'#ffcd69':'#c69bff';
+        g.fillRect(-r,-r,2*r,2*r);g.restore()
+      }
+      g.restore();
+      g.save();g.scale(1,side);
+      g.fillStyle=brass;g.fillRect(-1.06,1.32,2.12,.15);g.fillRect(-.92,1.48,1.84,.07);
+      g.beginPath();g.moveTo(-.81,1.3);g.bezierCurveTo(-.81,.42,-.13,.4,-.08,0);
+      g.lineTo(.08,0);g.bezierCurveTo(.13,.4,.81,.42,.81,1.3);g.closePath();
+      g.fillStyle='#191330';g.fill();g.strokeStyle='#c0d4ff';g.lineWidth=.052;g.stroke();
+      g.save();g.clip();
+      if(side<0){
+        const h=1.01*Math.max(0,1-t*1.32);
+        g.fillStyle='#bd82ff';g.fillRect(-.82,0,1.64,h);
+        if(h>.06){g.fillStyle='#f6daff';g.fillRect(-.82,h-.055,1.64,.055)}
+      }else if(t>.18){
+        const h=(t-.18)/.82;
+        g.fillStyle='#ffd66d';g.beginPath();g.moveTo(0,1.3-.78*h);
+        g.lineTo(.99*h,1.3);g.lineTo(-.99*h,1.3);g.closePath();g.fill()
+      }
+      g.restore();
+      g.strokeStyle='#ffffff8c';g.lineWidth=.055;g.beginPath();
+      g.moveTo(-.66,1.2);g.quadraticCurveTo(-.64,.87,-.48,.72);g.stroke();
+      g.restore()
+    }
+    for(const x of [-.99,.91]){g.fillStyle=brass;g.fillRect(x,-1.32,.08,2.64)}
+    if(t>0&&t<1){
+      g.fillStyle='#fff3cb';
+      for(let i=0;i<18;i++){
+        const age=t-i*.044;
+        if(age>0&&age<.24)g.fillRect(-.03,.02+20*age*age,.065,.08)
+      }
+    }
+    g.restore();return
+  }
   if(li===45){
     // The left pan carries the marble, the right pan the shared supply.
     const held=L.well.material,heavy=ball.mat==='steel'?1:-1;
@@ -4110,6 +4180,11 @@ function chimeLoss(w){
   }
 }
 function rewindNotice(w,message){
+  if(L.gold){
+    goldNotice(L.gold);
+    if(!L.gold.loss)toast(message,2400);
+    return
+  }
   const left=w.clocks.filter(p=>!p.spent).length;
   const can=m=>ball.mat===m||w.past.slice(Math.max(0,w.past.length-left)).includes(m);
   const fresh=m=>L.pads.some(p=>p.m===m&&!p.spent);
@@ -4196,6 +4271,7 @@ function rewindStep(w){
     }
     if(!w.past.length){toast('No change to undo. This clock is still ready.',2400);continue}
     p.spent=true;w.changed=L.age;
+    if(L.gold)p.spentAt=L.age;
     w.dropped=null;
     transform(p,p.oldest?w.past.shift():w.past.pop());
     sfx.powerOff();
@@ -4316,9 +4392,28 @@ function counterweightLoss(g,pair){
     if(ball.x>=9&&(steel||low.col<6))return 'The gold moved away. The east bank is cut off.'
   }
 }
+function afterimageLoss(g,pair){
+  const [top,middle,base]=g.pairs,m=ball.mat;
+  if(!pair){
+    if(m==='glass'&&(!L.open||top.col>6))return 'The glass ring is dark. Glass cannot cross open water.';
+    if(m==='cork'&&L.rewind.clocks[0].spent&&!L.open)return 'The clock is spent. The plate still needs steel.';
+    return
+  }
+  const west=pair.col>6,down=ball.y>=pair.row+1,master=challenge===2;
+  if(pair===top){
+    if(m==='steel')return 'The gold moved. Steel is too heavy for the cracked boards.';
+    if(L.open&&down&&(!west||base.col>6))return 'The gold moved above you. The return crossing is gone.';
+    if(master&&!west&&down&&!L.open)return 'The gold moved. A required coin is now out of reach.';
+    if(master&&L.open&&!west&&!down&&base.col>6&&!L.coins[1].got)return 'The gold moved away from a required coin.'
+  }else if(pair===middle){
+    if(west&&down&&m==='steel')return 'Water is exposed. Steel cannot cross back.';
+    if(!west&&down===L.open)return 'The gold moved away. The east passage is cut off.';
+    if(master&&!west&&!down&&L.open&&base.col>6&&!L.coins[2].got)return 'The gold moved. A required coin is out of reach.'
+  }else if(west&&!down&&middle.col>6)return 'The gold moved. The lower crossing is cut off.'
+}
 function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=li===45?counterweightLoss(g,pair):li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
+  const loss=li===46?afterimageLoss(g,pair):li===45?counterweightLoss(g,pair):li===44?stillLoss(g,pair):li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){
@@ -4333,8 +4428,8 @@ function goldStep(g){
   // Side walls constrain through crossings to ±0.20. A shallow brush is free.
   if(!g.armed)for(const q of g.pairs){
     const dx=Math.abs(ball.x-q.col-.5),dy=Math.abs(ball.y-q.row-.5);
-    // Watermark's crossings run vertically. Keep the same margin along travel.
-    const along=li===42?dy:dx,across=li===42?dx:dy;
+    // Watermark and Afterimage use north-south crossings.
+    const vertical=li===42||li===46,along=vertical?dy:dx,across=vertical?dx:dy;
     if(along<=(li===40 ? .24 : .30)&&across<=.36){
       g.armed=q;break
     }
@@ -4398,7 +4493,7 @@ function step(dt){
     }
     transform(p,p.m);
     if(p.brittle){p.spent=true;buildBg();sfx.powerOff();burst(p.x,p.y,8,{s:.8,l:.5,c:['#9a978f','#6b6862'],z:.05})}
-    if(L.gold)goldNotice(L.gold);
+    if(L.gold&&!L.rewind)goldNotice(L.gold);
     if(L.rewind){
       const past=L.rewind.past;
       const added=MAT[past.at(-1)].name;
@@ -4406,7 +4501,8 @@ function step(dt){
         const notice=L.rewind.dropped?MAT[L.rewind.dropped].name+' dropped out. '+added+' moved in.':
           past.length===L.rewind.capacity?'History full. Next change drops '+MAT[past[0]].name+'.':added+' added to history.';
         rewindNotice(L.rewind,notice)
-      }else rewindNotice(L.rewind,L.rewind.dual?added+' added to history.':'Clocks now rewind to '+added+'.')
+      }else if(L.gold)rewindNotice(L.rewind,L.rewind.clocks[0].spent?'Clock spent. No more rewinds.':'The clock can restore '+added+'.');
+      else rewindNotice(L.rewind,L.rewind.dual?added+' added to history.':'Clocks now rewind to '+added+'.')
     }
     if(L.puzzle&&li===5){
       if(p.brittle)toast('The gold ring went dark. That pad is spent.',3000);
@@ -4753,7 +4849,8 @@ function hud(){
     const w=L.rewind,left=w.clocks.filter(p=>!p.spent).length;
     w.displayed=w.changed;
     const upcoming=w.past.slice().reverse().slice(0,left).map(m=>MAT[m].name);
-    $('#rewind').innerHTML=w.dual?chimeHistory(w):'<strong>↶ '+left+(left===1?' clock':' clocks')+'</strong>  ·  '+
+    if(L.gold)$('#rewind').innerHTML=left?'<strong>Rewind</strong>  ·  '+(upcoming[0]||'No changes yet'):'<strong>Clock spent</strong>';
+    else $('#rewind').innerHTML=w.dual?chimeHistory(w):'<strong>↶ '+left+(left===1?' clock':' clocks')+'</strong>  ·  '+
       (!left?'All spent':!upcoming.length?'No changes yet':upcoming.join('  ›  '))
   }
   $('#hLvl').textContent=L.trial?'Trial '+(L.trial.n+1):li===DAILY?'Daily':'Level '+(li+1);
