@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 5.3 · The Alchemist’s Labyrinth</title>
+<title>Transmute 5.4 · The Final Polish | RDG Interactive</title>
+<link rel="icon" type="image/svg+xml" href="RDG-Icon.svg">
+<link rel="preload" as="image" href="RDG-Interactive.svg">
 <meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
-<meta property="og:title" content="Transmute 5.3 · The Alchemist’s Labyrinth">
+<meta property="og:title" content="Transmute 5.4 · The Final Polish">
 <meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://netpunk80-create.github.io/transmute/v3/">
@@ -44,11 +46,6 @@ canvas{display:block;border-radius:5px;touch-action:none}
 .mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:10px 0 4px}
 .mats div{background:var(--wal2);border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.35}
 .mats b{display:block}
-.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:10px 0 14px}
-.lv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;min-height:88px;text-align:left;background:var(--wal2)}
-.lv b{font:400 22px/1 "Alfa Slab One",serif;color:var(--brass)}
-.lv small{font-size:13px;color:var(--mut);font-weight:400}
-.lv:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .stats div{background:var(--wal2);border-radius:10px;padding:10px 6px;text-align:center}
@@ -85,9 +82,6 @@ header,.bar{justify-content:center;padding:4px 6px;gap:6px}
 .frame{border:1px solid #f3d28b;box-shadow:0 10px 24px #0008,inset 0 0 0 3px #613d25,inset 0 0 0 4px #c59656}
 #toast{display:grid;place-items:center;margin:auto;text-align:center;width:min(98%,530px);font-size:13px;line-height:1.25;height:52px;color:#f9d696;padding:0 4px}
 #toast:not(.on){color:#bcd1c2}
-.levels{grid-template-columns:repeat(2,1fr)}
-.lv{padding:8px;min-height:82px}
-.lv:disabled{opacity:.64}
 .stats b{font-size:clamp(16px,5vw,24px)}
 #settings label{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:10px}
 input{accent-color:#e6b968;max-width:48%}
@@ -100,7 +94,6 @@ input{accent-color:#e6b968;max-width:48%}
 .chapters [aria-pressed=true]{background:#f8cd88;color:#321a12}
 body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at 50% 35%,#713b27,#301d21 60%,#140f17)}
 .forge .panel,.forge button:not(.pri):not([aria-pressed=true]){background:#382029}
-.forge .lv:not(:disabled){background:linear-gradient(125deg,#773e2c,#47252a)}
 .forge .frame{border-color:#ffb471;box-shadow:0 0 28px #fb812633,inset 0 0 0 3px #412127,inset 0 0 0 4px #dd8656}
 .frame{position:relative;isolation:isolate;padding:0;border:0;box-shadow:0 15px 26px #000b,0 0 0 2px #32170b,0 0 0 4px #bc803c,0 0 0 6px #f7d596,0 0 0 8px #946434,0 0 0 11px #281710;border-radius:3px}
 .frame canvas{border-radius:2px}
@@ -119,9 +112,6 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 #edition{display:block;color:#e1bd83;font:600 11px system-ui;letter-spacing:.28em;text-transform:uppercase;margin-bottom:10px}
 .panel,.forge .panel{background-image:linear-gradient(#0a211cf0,#061a19fa),url(walnut.webp);background-size:cover;border-color:#bf9559}
 .forge .panel{background-image:linear-gradient(#47221bec,#200e15fd),url(walnut.webp)}
-.lv{border-radius:5px;box-shadow:inset 0 0 0 3px #0002}
-.lv:not(:disabled){background:linear-gradient(115deg,#143831ed,#071d1ce8),url(walnut.webp) center/cover}
-.lv span:last-child{letter-spacing:.13em}
 .forge .frame{box-shadow:0 12px 26px #000a,0 0 0 3px #49221d,0 0 0 6px #ec9260,0 0 0 10px #472721}
 #toast{margin-top:6px}
 #hLvl{color:var(--brass)}
@@ -144,6 +134,7 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 #toast{flex:none;min-height:44px;height:auto;margin:4px auto;font:500 14px/1.25 system-ui;pointer-events:auto;cursor:pointer;border:none;background:transparent}
 #toast:not(.on){font-size:13px;color:#e3d9be}
 #toast.on{color:#ffedbd}
+#toast.warning:not(.on){color:#ffca88;font-weight:700}
 #rewind{flex:none;text-align:center;padding-top:7px;font:600 13px/18px system-ui;color:#ebd5ff}
 #rewind strong{color:#ffe08b}
 #rewind .memory{display:flex;justify-content:center;align-items:center;gap:5px;font-size:12px;color:#f8ebd6}
@@ -218,19 +209,67 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 #trophies #total{display:block;margin:2px 0 0;font-size:12px;font-weight:500}
 #home #seal{max-width:26dvh}
 @media(max-height:700px){#home #seal{max-width:18dvh}#home .credit{margin:5px 0}}
-#cabinet .panel{background:linear-gradient(#1a140fda,#1c130ef2),url(walnut.webp) center/cover}
-#cabinet h2{font-size:clamp(21px,6vw,30px)}
-#cabinet h3{margin:14px 0 6px;color:#ffdfa0}
-#cabinet .etch{letter-spacing:.14em}
-.ledger{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-.ledger div{padding:8px 10px;border:1px solid #deb77945;border-radius:6px;background:#120e0a88}
-.ledger b,.ledger small,#medals small{display:block}
-.ledger b{font-size:16px;color:#ffe0a2;font-variant-numeric:tabular-nums}
-.ledger small,#medals small{color:#e0cfb4;line-height:1.3}
+#cabinet .panel{display:flex;flex-direction:column;height:min(100%,800px);min-height:0;width:min(100%,510px);overflow:hidden;padding:6px;
+  background:linear-gradient(#23160bed,#21150fe8),url(walnut.webp) center/cover;border-color:#d1a05f;font-variant-numeric:tabular-nums}
+#cabinet{grid-template-rows:minmax(0,1fr);padding:max(9px,env(safe-area-inset-top)) 9px max(9px,env(safe-area-inset-bottom))}
+#cabinet h2{font-size:clamp(21px,6.8vw,29px);margin:0;color:#ffe4a8}
+#cabinet h3{display:flex;align-items:center;gap:10px;margin:16px 0 7px;color:#ffe0a2;font-size:20px}
+#cabinet h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#dfb46f88,transparent)}
+#cabinet h3 span{order:1;font:600 13px system-ui;color:#ebce9b}
+.caseTop{background:radial-gradient(ellipse at top left,#28655987,transparent 80%),#0d2926;border-bottom:1px solid #bd965e99;padding:12px;border-radius:6px 6px 0 0}
+.caseTitle,.shelfRow,.caseFilters,#caseNav{display:flex;align-items:center;gap:11px}
+.caseTitle svg{width:clamp(44px,14vw,60px);filter:drop-shadow(0 3px 4px #0006)}
+.caseTitle>div,.shelfRow>div{flex:1}
+#cabinet #collection{font-size:13px;color:#f4dfb5;margin:1px 0 5px}
+#caseTrack{height:5px;background:linear-gradient(90deg,#ffce73 var(--won),#ffffff26 var(--won));mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 30 - 1px),transparent 0 calc(100% / 30))}
+#caseNav{gap:3px;margin-top:12px;background:#0004;padding:3px;border-radius:9px}
+#caseNav button{flex:1;padding:0 3px;background:transparent;border-color:transparent;color:#dfded0}
+#caseNav button[aria-pressed=true]{background:linear-gradient(#ffe6aa,#dda960);color:#35200c;box-shadow:inset 0 1px #fff5c4,0 2px 4px #0005}
+#closeCabinet{padding:0 10px;background:#0b2924;color:#ffe4ad}
+#casePages{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b59661 #21160e;padding:0 15px 16px;flex:1}
+#casePages:focus-visible{outline:2px solid #f9c974;outline-offset:-2px}
+#cabinet .note{color:#e0cfb7;font-size:13px}
+.caseFilters{padding-top:12px;gap:8px}
+#cabinet select{background:#392617;color:#f9e5bd;font-size:14px;padding:0 7px;flex:1}
+#cabinet #medalGroup{flex:1.25}
+#emptyShelf{padding:30px 0;text-align:center}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ledger div{padding:9px 10px;border:1px solid #deb77945;border-radius:6px;background:#120e0a88}
+.ledger b,.ledger small,.shelfRow small{display:block}
+.ledger b{font-size:17px;line-height:1.4;color:#ffe0a2;overflow-wrap:anywhere}
+#travel{display:block}
+#travel div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:3px;margin:5px 0}
+#travel b{font-size:15px;text-align:right}
+#travel div:after{content:"";grid-column:1/-1;height:5px;border-radius:4px;background:linear-gradient(90deg,var(--tint) var(--distance),#ffffff16 var(--distance))}
+.ledger small,.shelfRow small{color:#e0cfb4;line-height:1.35;font-size:13px}
 #medals{list-style:none;margin:0;padding:0}
-#medals li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #d4b48355}
-#medals svg,#honour svg{border-radius:50%;width:52px;flex:none;padding:3px;background:radial-gradient(circle at 32% 22%,#fff3b4,#e8a841 57%,#814518);box-shadow:0 3px 6px #0009,inset 0 0 0 2px #edc989;color:#613300;stroke-linejoin:round}
-#medals .locked svg{filter:grayscale(1) brightness(.63)}
+.shelfRow{padding:12px 0;border-bottom:1px solid #d4b48336;line-height:1.32}
+.shelfRow strong{display:block;font-size:15px;color:#fff1d5;margin-bottom:3px}
+.shelfRow em{font:600 12px system-ui;color:#e7c596;float:right;margin:1px 0 2px 5px}
+.earned .shelfRow em{color:#a8e9ca}
+#medals svg,#honour svg{border-radius:50%;width:48px;flex:none;padding:3px;background:radial-gradient(circle at 32% 22%,#fff3b4,#e8a841 57%,#814518);box-shadow:0 3px 6px #0009,inset 0 0 0 2px #edc989;color:#613300;stroke-linejoin:round}
+#medals .locked svg{background:radial-gradient(circle at 32% 22%,#746659,#342d28 75%);box-shadow:inset 0 0 0 2px #98806a;color:#ddc8ab}
+.finishGem{flex:none;width:46px;aspect-ratio:1;border-radius:50%;border:2px solid #dbb777;box-shadow:0 4px 6px #000a,inset 0 -3px 5px #000;
+  background:radial-gradient(circle at 31% 22%,#fff,transparent 15%),radial-gradient(circle at 38% 35%,var(--gem),#142132 68%,var(--gem))}
+.finishGem:before{content:"";display:block;margin:3px;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--gem) 0deg 12deg,transparent 12deg var(--pitch));mask:radial-gradient(transparent 53%,black 57%)}
+.finishGem.classic:before{display:none}
+#finishList button{font-size:13px;padding:0 9px}
+#finishList button:disabled{color:#a8e9ca;border-color:transparent;background:none}
+#finishList .locked{color:#dec09a;font-size:12px}
+@media(max-width:365px){
+  .caseTitle,.shelfRow{gap:7px}
+  .caseTop{padding:9px}
+  #casePages{padding:0 10px 12px}
+  #medals svg,.finishGem{width:40px}
+  .ledger b{font-size:15px}
+  #cabinet select{font-size:13px;padding:0 3px}
+}
+@media(max-height:460px){
+  .caseTitle svg,#caseTrack{display:none}
+  .caseTop{padding:4px 10px}
+  .caseTitle>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #caseNav{margin-top:3px}
+}
 #honour{text-align:center;color:#ffe2a5}
 #honour svg{display:block;margin:12px auto;width:82px;animation:award .85s ease-out both}
 #earned{color:var(--brass);font-size:14px}
@@ -239,21 +278,20 @@ body.night,.night .ov{--brass:#d7eaff;--mut:#bfd3ee;--wal2:#1b3250;background:ra
 body[data-chapter="2"],body[data-chapter="2"] .ov,body[data-chapter="2"] #home{background:radial-gradient(ellipse at top,#236178,#061927)}
 body[data-chapter="3"],body[data-chapter="3"] .ov,body[data-chapter="3"] #home{background:radial-gradient(ellipse at top,#74502a,#201315)}
 body[data-chapter="4"],body[data-chapter="4"] .ov,body[data-chapter="4"] #home{background:radial-gradient(ellipse at top,#543a6c,#140f22)}
-#book,#challenge{max-width:75%;min-height:44px}
+#challenge{max-width:75%;min-height:44px}
 #hTime.low{color:#ffc35b}#hTime.urgent{color:#ff867f}
-#pathMeter{position:relative;height:10px;margin:12px 0;background:#030e12;border:1px solid #927244;border-radius:6px}
+#pathMeter{position:relative;height:7px;margin:6px 0 8px;background:#030e12;border:1px solid #927244;border-radius:6px}
 #pathFill{height:100%;border-radius:5px;background:linear-gradient(90deg,#b26a25,#ffe194);transition:width .45s}
-#pathMark{position:absolute;top:-4px;width:2px;height:16px;background:#fff6d7}
+#pathMark{position:absolute;top:-4px;width:2px;height:13px;background:#fff6d7}
 #gateResult{background:#100f0b77;border:1px solid #a47f46;border-radius:9px;padding:10px;color:#ffdc97}
 #finish{max-width:65%;min-height:44px}
-#chapterInfo{min-height:38px}
-#chapterInfo,#gateResult{white-space:pre-line}
+#gateResult{white-space:pre-line}
 #gateResult.opened:before{content:"";display:inline-block;margin-right:.6em;width:.78em;height:.6em;border-radius:.12em;background:#ffcf68;box-shadow:0 0 9px #ffbc4755}
 #gateResult.opened:after{content:"";position:absolute;left:12px;top:.45em;width:.5em;height:.56em;border:.13em solid #ffcf68;border-bottom:0;border-radius:.5em .5em 0 0;transform-origin:right bottom;animation:unlock .65s ease-out both;transform:rotate(48deg)}
 #gateResult.opened{position:relative;padding-top:1.05em}
 @keyframes unlock{from{transform:rotate(0)}to{transform:rotate(48deg)}}
-#medals li.earned:nth-last-child(-n+7) svg{outline:2px solid #ffdc79;outline-offset:2px}
-#medals li.earned:last-child svg{background:radial-gradient(circle,#eeeaff,#ceafff,#713597);color:#351347}
+#medals .earned.chamber svg{outline:2px solid #ffdc79;outline-offset:2px}
+#medals .earned[data-badge="29"] svg{background:radial-gradient(circle,#eeeaff,#ceafff,#713597);color:#351347}
 @media(prefers-reduced-motion:reduce){#pathFill{transition:none}}
 #win #awards{font-size:32px;text-align:center;text-shadow:0 2px 9px #ed982c65}
 #win #awards span{animation:land .48s ease-out backwards}
@@ -298,9 +336,281 @@ body.lowFX *{animation:none!important;transition:none!important}
 #devices article{display:flex;align-items:center;gap:12px}
 #devices canvas{width:44px;height:44px}
 @media(max-height:740px){#home #seal{max-width:15dvh}#home .cover{padding:3px 0}}
+/* Chapter book */
+body{--wash:#154e45ed;--shade:#061c1bfa;--accent:#9ae1cd;--foil:#ffda8c}
+body.forge{--wash:#793721ed;--shade:#251019fa;--accent:#ffb688}
+body[data-chapter="2"]{--wash:#235e73ed;--shade:#071c2afa;--accent:#9ee8fa}
+body[data-chapter="3"]{--wash:#77502bed;--shade:#28191afa;--accent:#ffcb9e}
+body[data-chapter="4"]{--wash:#593971ed;--shade:#19102bfa;--accent:#e6bdff}
+#menu,#intro,#win.summary{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+#menu .panel{width:min(500px,100%);background:linear-gradient(var(--wash),var(--shade) 48%),url(walnut.webp) center/cover;
+  padding:9px clamp(12px,4vw,22px) 15px;scroll-padding:10px;line-height:1.3}
+#menu button{background:transparent;border-color:transparent}
+#menu button:focus-visible,#menu select:focus-visible{outline:2px solid #fff2ba;outline-offset:-2px}
+.bookBar,.chapterStats,#goalKey{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bookBar button{padding:0 5px;font-size:13px}
+#homeBtn{flex:none;white-space:nowrap}
+#menu #readIntro{display:flex;flex:none;align-items:center;gap:5px;color:var(--foil)}
+#readIntro svg{width:17px;height:17px}
+#modeNote{text-align:right;color:#fff0cc;text-wrap:balance}
+#modeNote svg{width:16px;height:16px;vertical-align:-3px;margin-left:5px}
+#chapterRail{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#chapterRail button{position:relative;padding:4px 0 3px;color:#f1d8a8;font:600 13px Georgia,serif}
+#chapterRail button[aria-pressed=true]{color:var(--foil);border-color:#f7cb78;background:linear-gradient(#ffe39722,#0003);box-shadow:inset 0 0 0 2px #0003}
+#chapterRail .seal{display:block;margin:0 auto 2px;width:clamp(34px,10vw,42px);filter:drop-shadow(0 2px 1px #0005)}
+#chapterRail .sealed .seal{opacity:.64}
+#chapterRail .badge{position:absolute;right:0;top:1px;width:16px;height:16px;color:#ffe2a5;background:var(--shade);border-radius:50%;padding:1px}
+#menu h2{position:relative;display:flex;align-items:center;gap:10px;font:normal clamp(21px,6vw,27px)/1.15 Georgia,serif;
+  color:#ffe5ad;text-shadow:0 2px 2px #0007;text-align:center;margin:1px 0;min-height:44px}
+#menu h2:before,#menu h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#e1b873)}
+#menu h2:after{transform:scaleX(-1)}
+#book{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#menu h2:focus-within{outline:2px solid var(--foil);border-radius:5px}
+#chapterTitle:after{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px .2em 10px}
+#chapterInfo{font-size:13px;text-align:center;color:#f4eadb}
+.chapterStats{font-weight:600;font-variant-numeric:tabular-nums}
+.chapterStats strong{color:var(--foil)}
+#menu #findBoard{color:var(--foil);font-size:13px;padding:0 4px;margin:-1px 0 -5px;text-decoration:underline;text-underline-offset:3px}
+#menu #findBoard:focus-visible{outline-offset:-3px}
+#menu .gate{color:var(--accent);font-weight:600}
+#menu #goChapter{border:1px solid #be985d99;color:#ffe0a0;margin:6px auto 0;font-size:13px;padding:3px 10px}
+#menu .jump{text-align:center}
+#remaining{text-wrap:balance}
+#goalKey{margin:10px 0 3px;font-size:12px;color:#e4e4d9;flex-wrap:wrap}
+#goalKey span{display:flex;gap:4px;align-items:center}
+#goalKey b{color:var(--foil)}
+#goalKey svg{width:16px;height:16px}
+#lvls{display:grid;gap:3px}
+#lvls .lv{display:grid;grid-template-columns:2.1em 1fr auto;align-items:center;padding:5px 7px 5px 0;min-height:47px;
+  text-align:left;line-height:1.18;background:linear-gradient(105deg,#ffffff0f,#ffffff04);border:1px solid #d4b87840;border-radius:6px;font-size:15px}
+#lvls .lv:disabled{color:#c2c7c6;background:#040a111c;border-color:#dfc88c1f;cursor:not-allowed;opacity:1}
+#lvls .lv.next{background:linear-gradient(110deg,#fbc96930,#ffd48909);border-color:#f6cc7d;box-shadow:inset 3px 0 #f6cc7d}
+.lv b{color:var(--foil);text-align:center;font:normal 19px Georgia,serif}
+.lv:disabled b{color:inherit}
+.lv small{display:block;color:#d4deda;font:normal 12px/1.25 system-ui;font-variant-numeric:tabular-nums;margin-top:2px;text-wrap:pretty}
+.lv small i{display:inline-block;margin-right:6px;font-style:normal}
+.lv .goals.dual{margin-left:15px}
+.lv em{color:var(--foil);font:700 11px system-ui;text-transform:uppercase;margin-left:7px;letter-spacing:.08em}
+.lv .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;align-items:center;margin-left:4px;position:relative}
+.goals svg{width:23px;height:23px;color:#a8b6b4}
+.goals .earned,#goalKey svg{color:var(--foil)}
+.goals .earned{filter:drop-shadow(0 1px 2px #10090088)}
+.goals .hard{width:19px;height:19px;justify-self:center}
+.goals .hard.earned{color:#ffac87}
+.goals i{position:absolute;bottom:1px;right:100%;font:700 12px system-ui;color:#ffac87}
+#menu .hardNote{margin:0 0 5px;font-size:12px;color:#ffccb1}
+.lv>.lock{width:17px;height:17px;margin-right:3px}
+#menu .bookNote{font-size:12px;text-align:center;color:#d3dcd7;margin:9px auto 0}
+#resetArea{margin:14px 0;color:#ffcfaf;font-size:14px}
+#resetArea summary{cursor:pointer;line-height:44px}
+#bReset{color:#ffd3bb;border-color:#c98466}
+@media(max-width:359px){
+  #lvls .lv{font-size:14px;grid-template-columns:2em 1fr auto;padding-right:5px}
+  .lv .goals{column-gap:4px}.goals svg{width:21px;height:21px}
+  #goalKey{gap:4px}
+}
+/* Chapter frontispiece */
+#intro .panel{width:min(440px,100%);text-align:center;padding:clamp(18px,4dvh,32px) 16px 14px;
+  background:linear-gradient(var(--shade),var(--wash) 35%,var(--shade) 59%),url(walnut.webp) center/cover}
+#intro .etch{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;color:var(--foil)}
+#intro .etch:before,#intro .etch:after{content:"";width:14%;height:1px;background:#efd19580}
+#introArt{display:block;width:100%;max-height:36dvh;margin:4px auto 0;overflow:visible;color:var(--foil)}
+#intro.on #introArt .dial{transform-origin:160px 86px;animation:windIn 1.3s ease-out both}
+@keyframes windIn{from{transform:rotate(-32deg);opacity:.2}}
+#intro.on #introArt .insignia{animation:rise .58s ease-out both}
+#intro h2{margin:12px 0 8px;color:#ffe1a1;font:normal clamp(24px,7.9vw,36px)/1.12 Georgia,serif;text-shadow:0 2px 4px #0008}
+#introLine{font:italic clamp(17px,4.8vw,20px)/1.38 Georgia,serif;margin:0 auto;text-wrap:balance;color:#fff0d2;max-width:31ch}
+#journey{margin:clamp(14px,3dvh,25px) auto;display:flex;gap:14px;justify-content:center;align-items:center}
+#journey i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #eac17d}
+#journey i.past{background:#cb9a55}
+#journey i.here{background:var(--foil);box-shadow:0 0 0 2px var(--shade),0 0 0 3px var(--foil),0 0 12px var(--foil)}
+#introPlay{display:block;margin:auto;width:min(290px,100%);padding:9px 12px;font-size:16px;min-height:50px}
+#intro #introBack{border:none;background:transparent;color:var(--accent);margin-top:5px}
+/* The chapter report shares the board result, rewards and navigation. */
+#win:not(.summary) :is(#recapSeal,#equipFinish,#recapGoals,#resultLevel b){display:none}
+#resultLevel{display:contents}
+#win.summary .panel{width:min(450px,100%);display:flex;flex-direction:column;gap:9px;padding:18px;text-align:center;
+  background:linear-gradient(var(--wash),var(--shade) 52%),url(walnut.webp) center/cover;line-height:1.35}
+#win.summary .panel>*{flex:none;margin:0}
+#win.summary #wT{font:normal clamp(22px,6.9vw,31px)/1.12 Georgia,serif;color:#ffe0a1;text-wrap:balance}
+#recapSeal{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--foil)}
+#recapSeal:before,#recapSeal:after{content:"";width:23%;height:1px;background:linear-gradient(90deg,transparent,#e5be80)}
+#recapSeal:after{transform:rotate(180deg)}
+#recapSeal svg{width:clamp(40px,8dvh,66px);filter:drop-shadow(0 2px 2px #0005)}
+#win.summary #chapterRecap{border:none;background:none;padding:0;color:#fff0cd;font-size:13px}
+#chapterRecap .starTrack{height:6px;margin:5px auto 7px;background:linear-gradient(90deg,var(--chapterGold) var(--won),#0005 var(--won));mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 30 - 2px),transparent 0 calc(100% / 30))}
+#win.summary #gateResult{color:var(--foil);padding:9px 6px;font-size:15px;font-weight:600;text-wrap:balance}
+#win.summary #gateResult.opened:before,#win.summary #gateResult.opened:after{display:none}
+#win.summary #gateResult svg{display:inline-block;width:23px;height:23px;vertical-align:middle;margin-right:6px}
+#win.summary #recapGoals{font-size:14px;color:var(--accent);text-wrap:balance}
+#recapGoals strong{display:block;color:#ffe1a1}
+#win.summary #reveal{order:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;
+  column-gap:9px;background:#ffdc8b0e;border:1px solid #eac07766;border-radius:8px;padding:6px}
+#win.summary #relic{grid-row:span 2;width:52px;margin:0}
+#win.summary #rewardName{font-size:19px;align-self:end}
+#win.summary #reveal small{align-self:start;font-size:12px}
+#win.summary #reveal small span{display:none}
+#equipFinish{grid-column:3;grid-row:1/3;padding:0 9px;color:var(--foil);background:var(--shade)}
+#win.summary #honour{order:2}#win.summary #honour svg{width:46px;display:inline-block;vertical-align:middle;margin:0 8px 0 0}
+#win.summary #earned{order:3;color:#ffdda1;font-size:13px;text-wrap:balance}
+#win.summary #resultLevel{order:4;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e4bf7b50;
+  padding-top:7px;font-size:14px;color:var(--accent);text-align:left}
+#win.summary #awards{font-size:20px;white-space:nowrap;flex:none}
+#win.summary #wSub{order:5;font-size:13px;text-wrap:balance}
+#win.summary .stats{order:6;gap:5px}
+#win.summary .stats div{padding:6px 2px;background:#ffffff0b;border-radius:5px}
+#win.summary .row{order:7;gap:6px;display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:-9px;
+  padding:5px 0 0;background:var(--shade);box-shadow:0 5px 0 var(--shade);z-index:2}
+#win.summary .row button{padding:4px 5px}
+#win.summary #bNext{grid-column:1/-1}
+@media(max-height:700px){
+  #win.summary .panel{gap:6px;padding:12px 14px 15px}
+  #win.summary #gateResult{padding:6px 3px;font-size:14px}
+  #win.summary #relic{width:44px}
+  #win.summary #resultLevel{padding-top:3px}
+  #win.summary .stats div{padding:3px 2px}
+}
+/* Finale and credits */
+#home .credit{display:flex;align-items:center;justify-content:center;gap:6px;margin:3px 0 0}
+#homeCredits{padding:0 7px;border:none;background:transparent;text-decoration:underline;text-underline-offset:4px;color:#ead8b9;font-size:13px}
+#home .credit strong{display:flex;align-items:center;gap:6px;font-size:13px}
+#home .credit img{width:25px;height:25px}
+#edition{letter-spacing:.18em}
+#home .credit strong:after{content:'  ✦';font-weight:400;color:#c9a167}
+#win:not(.finale) .vista svg,#win.finale #recapSeal{display:none}
+#win.finale .panel{width:min(452px,100%);text-align:center;line-height:1.35;
+  background:radial-gradient(ellipse at 50% 12%,#573561,#211735 49%,#110e1f 92%);border-color:#f1cd90}
+#win.finale .panel #wT{font:normal clamp(26px,7.8vw,35px)/1.12 Georgia,serif;margin:0;color:#ffe6aa}
+#win.finale #stone{font-size:clamp(15px,4vw,18px);margin:0}
+#win.finale #stone span{display:block;margin:0 auto 5px}
+.finale .vista,#credits .vista{position:relative;margin:8px auto;width:100%;max-width:min(400px,49dvh);
+  border:1px solid #f3c4829c;border-radius:50% 50% 8px 8px / 24% 24% 8px 8px;overflow:hidden;box-shadow:0 4px 14px #0e071f66}
+.vista svg{display:block;width:100%}
+#win.finale .vista canvas,#credits .vista canvas{position:absolute;top:41%;left:50%;height:72%;width:auto;margin:0;transform:translate(-50%,-50%);pointer-events:none}
+#win.finale #honour{order:0;margin:5px auto;font-size:15px;color:#ffdd91}
+#win.finale #honour small{display:block;letter-spacing:.09em;text-transform:uppercase;color:#ffefcb;margin-top:4px}
+#win.finale #chapterRecap{margin:0;padding:6px 0;border-top:1px solid #deaf7744}
+#win.finale #chapterRecap strong:before{content:attr(data-chapter) "  ·  ";color:#f8ddfe}
+#win.finale #chapterRecap strong{font:600 14px/1.4 system-ui;text-wrap:balance}
+#win.finale #gateResult{display:none}
+#win.finale .panel .row{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:6px;position:sticky;bottom:-10px;background:#151026;box-shadow:0 10px #151026,0 -7px 10px #151026a8;padding:8px 0 4px}
+#win.finale .row button{padding:0 3px}
+#win.finale .row button:not(.pri){background:#352444;color:#fff0ce}
+#win.finale #bCredits:after{content:' ›'}
+#win.finale #wSub{font-size:13px}
+#win.finale:not(.summary) .panel{padding:18px}
+#win.finale:not(.summary) #stone{margin:10px 0}
+#credits{--wash:#154d47;--shade:#081e22;--accent:#8be3d1;--foil:#ffda8c;
+  width:min(450px,96vw);max-width:96vw;max-height:96dvh;border:1px solid #c99856;outline:1px solid #e4ba7859;outline-offset:-6px;
+  color:#f7e9d2;border-radius:14px;text-align:center;padding:15px 19px 20px;
+  background:radial-gradient(ellipse at 50% 28%,var(--wash),var(--shade) 76%);box-shadow:0 15px 80px #000c}
+#credits::backdrop{background:#050614df}
+#credits[open]{display:flex;flex-direction:column;height:clamp(500px,80dvh,620px)}
+#credits[data-page="0"],#credits[data-page="4"]{--wash:#543866;--shade:#151026;--accent:#dbb6f5}
+#credits[data-page="2"]{--wash:#713e26;--shade:#241516;--accent:#ffcc84}
+#credits[data-page="3"]{--wash:#194e64;--shade:#0a192c;--accent:#8be5ff}
+#creditHead{display:flex;align-items:center;justify-content:space-between}
+#credits button:not(.pri){background:#130f1c55;color:#ffe2aa;min-width:74px}
+#credits .etch{font-size:12px;letter-spacing:.19em;color:#f2d29a}
+#creditStage{overflow:auto;flex:1 1 auto;scrollbar-width:thin}
+#creditStage>div{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:8px 0;animation:creditIn .6s ease-out both}
+#creditStage svg{display:block;width:100%;max-height:31dvh;color:var(--foil)}
+#creditStage .etch{margin:17px 0 0}
+#creditStage h2{font:normal clamp(27px,8.5vw,40px)/1.07 Georgia,serif;color:#ffe9af;text-wrap:balance;margin:9px 0}
+#creditStage p{font-size:15px;line-height:1.5;margin:2px auto 10px;max-width:35ch;text-wrap:balance}
+#creditStage .vista{max-width:min(400px,48dvh)}
+#credits[data-page="0"] #creditStage p{font:italic 18px/1.35 Georgia,serif}
+#lastSeals{display:flex;align-items:center;gap:6px;margin:20px 0}
+#lastSeals svg{width:18%;filter:drop-shadow(0 4px 5px #0008)}
+#lastSeals svg:nth-child(even){transform:translateY(-12%)}
+#lastSeals svg:nth-child(3){transform:translateY(-23%)}
+#creditSteps{display:flex;justify-content:center;gap:11px;padding:8px 0 3px}
+#creditSteps i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #eac387}
+#creditSteps .here{background:#ffdf94;box-shadow:0 0 10px #faba57}
+#creditFoot button{flex:1}
+@keyframes creditIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes twinkle{from{opacity:.5}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  .skyLights{animation:twinkle 2.4s ease-in-out infinite alternate}
+  #creditStage .dial{transform-origin:160px 86px;animation:windIn 1.4s ease-out both}
+}
+@media(max-height:600px){
+  #credits{padding:9px 15px 14px}
+  #creditStage .etch{margin-top:8px}
+  #creditStage p{font-size:14px}
+  #win.finale .vista{max-width:44dvh}
+  #home .credit{margin-top:0}
+}
+@media(max-height:430px) and (orientation:landscape){
+  #credits{width:min(600px,96vw)}
+  #creditStage>div{display:grid;grid-template-columns:40% 1fr;align-content:center;column-gap:12px;min-height:0}
+  #creditStage>div>:first-child{grid-row:1/4;align-self:center}
+  #creditStage h2{font-size:23px}
+  #creditStage p,#credits[data-page="0"] #creditStage p{font-size:13px}
+  #creditFoot .row{margin-top:6px}
+}
+/* Studio opening and credit */
+#studio{inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 48%,#17131b,#07080e 67%);color:#fffaf1}
+#studio::backdrop{background:#07080e}
+#studio[open]{display:grid;place-items:center}
+#studioCard{display:grid;justify-items:center;gap:clamp(12px,4dvh,32px)}
+#studioCard img{display:block;width:min(69vw,48dvh,335px);height:auto}
+#studioCard span{display:flex;align-items:center;gap:14px;color:#e4c58b;
+  font:500 clamp(10px,2.5vw,13px) system-ui;text-transform:uppercase;letter-spacing:.36em;padding-left:.36em}
+#studioCard span:before,#studioCard span:after{content:"";width:clamp(30px,10vw,64px);height:1px;background:linear-gradient(90deg,transparent,#c69b55)}
+#studioCard span:after{transform:rotate(180deg)}
+#skipStudio{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  min-width:72px;background:transparent;border:0;color:#e2d8c8;font:500 14px system-ui}
+#skipStudio:focus-visible{outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){
+  #studio[open] #studioCard{animation:studioIn .55s ease-out both}
+  #studio.fading,#studio.fading::backdrop{animation:studioOut .32s ease-in both}
+}
+@keyframes studioIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes studioOut{to{opacity:0}}
+#credits[data-page="1"]{--wash:#23202b;--shade:#080910}
+#creditStage .studioLogo{width:min(72%,32dvh,230px);margin:0 auto}
+#credits[data-page="1"] h2{font-size:clamp(25px,7vw,32px)}
+@media(max-height:430px) and (orientation:landscape){
+  #creditStage .studioLogo{width:min(90%,42dvh)}
+}
 </style>
 </head>
 <body>
+<dialog id="studio" aria-label="RDG Interactive" autofocus>
+  <div id="studioCard"><img src="RDG-Interactive.svg" width="1254" height="1254" alt="RDG Interactive" fetchpriority="high"><span>Presents</span></div>
+  <button id="skipStudio" aria-label="Skip studio opening">Skip ›</button>
+</dialog>
+<script id="studioBoot">
+{
+  const dialog=document.getElementById('studio'),mark=dialog.querySelector('img');
+  let ready=false,skipped=false,elapsed=false;
+  function finish(){
+    if(!ready||!dialog.open)return;
+    if(!skipped&&!elapsed)return;
+    if(skipped||matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('lowFX'))dialog.close();
+    else{
+      dialog.classList.add('fading');
+      setTimeout(()=>dialog.close(),330)
+    }
+  }
+  function skip(){
+    skipped=true;
+    if(!ready)dialog.querySelector('button').textContent='Loading…';
+    finish()
+  }
+  dialog.showModal();
+  dialog.onclick=skip;
+  dialog.onkeydown=e=>{if(e.target===dialog&&(e.key==='Enter'||e.key===' ')){e.preventDefault();skip()}};
+  dialog.oncancel=e=>{e.preventDefault();skip()};
+  dialog.addEventListener('ready',()=>{ready=true;finish()},{once:true});
+  // Let the game load under the mark. Count only time the mark can be seen.
+  function begin(){requestAnimationFrame(()=>setTimeout(()=>{elapsed=true;finish()},1950))}
+  if(mark.complete){if(mark.naturalWidth)begin();else skip()}
+  else{mark.onload=begin;mark.onerror=skip}
+}
+</script>
 <div id="app">
   <header>
     <div class="hud"><span id="hLvl">Level 1</span><span id="hTime">0:00.0</span><span><i class="coin"></i><span id="hCoin">0/3</span></span><span id="hMat"><i class="mb steel"></i>Steel</span></div>
@@ -316,7 +626,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <div id="rewind" hidden></div>
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 5.3</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">5.4 · The Final Polish</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -334,16 +644,24 @@ body.lowFX *{animation:none!important;transition:none!important}
 <button id="dailyButton"><span aria-hidden="true">☾</span><span>Daily Transmutation<small id="dailySummary"></small></span></button>
 <div class="row"><button id="levels">Chapters</button><button id="help">How to play</button><button id="prefs">Settings</button></div><button id="trophies"><strong>⚜ &nbsp; Trophy cabinet</strong><small id="total"></small></button>
 <button id="journalBtn">◇ &nbsp; Alchemist’s Journal</button>
-<p class="credit">A game by <strong>RDG Interactive</strong></p>
+<p class="credit"><strong><img src="RDG-Icon.svg" width="25" height="25" alt="">RDG Interactive</strong><button id="homeCredits">Credits</button></p>
 </main></div>
+<dialog id="credits" aria-label="Transmute credits">
+  <div id="creditHead"><span class="etch">Transmute</span><button id="skipCredits">Skip</button></div>
+  <div id="creditStage" aria-live="polite" aria-atomic="true"></div>
+  <div id="creditFoot">
+    <div id="creditSteps" aria-hidden="true"></div>
+    <div class="row"><button id="pauseCredits">Pause</button><button class="pri" id="nextCredit" autofocus>Next</button></div>
+  </div>
+</dialog>
 <div class="ov" id="settings"><div class="panel"><h2>Settings</h2><p id="viewMode"></p>
 <h3>The Path to Mastery</h3>
 <label>Hardcore<input type="checkbox" id="hardcore"></label>
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.3</option><option value="clocktower">Clocktower · 5.2</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Main includes all ten new Vault puzzles. Choose Clocktower · 5.2 for the original Vault (Levels 41–50), Aqueduct · 5.1 for the original Clocktower (Levels 31–40) or an earlier edition for older layouts. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.4</option><option value="clocktower">Clocktower · 5.2</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main keeps all 50 puzzles from 5.3. Choose Clocktower · 5.2 for the original Vault (Levels 41–50), Aqueduct · 5.1 for the original Clocktower (Levels 31–40) or an earlier edition for older layouts. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -365,6 +683,9 @@ body.lowFX *{animation:none!important;transition:none!important}
 <div class="row"><button id="backup">Save backup</button><button id="restore">Restore backup</button></div>
 <input hidden type="file" id="file" accept=".json,application/json">
 <p role="status" id="report"></p>
+<details id="resetArea"><summary>Erase progress…</summary>
+<p>Clears campaign progress across all board sets, chambers, stats and campaign ghosts. Save a backup first.</p>
+<button id="bReset">Reset shared progress</button></details>
 <div class="row"><button class="pri" id="back">Done</button></div></div></div>
 <div class="ov" id="pause"><div class="panel"><h2>Paused</h2><p id="objective"></p><div class="row"><button class="pri" id="resume">Resume</button><button id="options">Settings</button><button id="quit">Exit to levels</button></div></div></div>
 <div class="ov" id="guide"><div class="panel"><h2>How to play</h2>
@@ -385,14 +706,33 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p>Earn a star for clearing a board, collecting all coins, and beating the target time. You can earn them on separate runs.</p>
 <p>Use arrows or WASD to move, R to restart and Esc to pause.</p>
 <button class="pri" id="closeGuide">Back</button></div></div>
-<div class="ov" id="menu"><div class="panel"><button id="homeBtn" style="float:right">Home</button><h2>Chapters</h2>
-<label>Chapter<select id="book"></select></label>
-<p id="modeNote"></p>
-<div id="pathMeter"><div id="pathFill"></div><i id="pathMark"></i></div>
-<p class="note" id="chapterInfo" aria-live="polite"></p>
-  <div class="levels" id="lvls"></div>
-  <div class="row"><button class="link" id="bReset">Reset shared progress</button></div>
+<div class="ov" id="menu"><div class="panel">
+<div class="bookBar"><button id="homeBtn">‹ Home</button>
+<button id="readIntro"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Intro</button>
+<button id="modeNote" title="Settings"><span></span><svg viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M1 5H5M10 5H19M1 15H10M15 15H19"/><circle cx="7.5" cy="5" r="2.5"/><circle cx="12.5" cy="15" r="2.5"/></svg></button></div>
+<nav id="chapterRail" aria-label="Chapters"></nav>
+<h2><span id="chapterTitle"></span><select id="book" aria-label="Choose chapter"></select></h2>
+<div id="chapterInfo" aria-live="polite" aria-atomic="true">
+  <div class="chapterStats"><span></span><button id="findBoard" hidden></button><strong></strong></div>
+  <div id="pathMeter" aria-hidden="true"><div id="pathFill"></div><i id="pathMark"></i></div>
+  <div class="gate"></div><div id="remaining"></div>
+</div>
+<div class="jump"><button id="goChapter" hidden></button></div>
+<div id="goalKey"></div>
+<p class="hardNote" hidden>H = Hardcore stars. Shared stars open chapters.</p>
+<div id="lvls"></div>
+<p class="bookNote">Stars carry across board sets. Records are for this layout.</p>
 </div></div>
+
+<div class="ov" id="intro"><section class="panel" aria-labelledby="introTitle">
+  <div class="etch" id="introNumber"></div>
+  <svg id="introArt" viewBox="0 0 320 188" aria-hidden="true"></svg>
+  <h2 id="introTitle"></h2>
+  <p id="introLine"></p>
+  <div id="journey" aria-hidden="true"></div>
+  <button class="pri" id="introPlay" aria-describedby="introNumber introTitle introLine"></button>
+  <button id="introBack">‹ Chapters</button>
+</section></div>
 
 <div class="ov" id="daily"><div class="panel" id="dailyPanel">
 <svg class="orbit" viewBox="-50 -50 100 100" fill="none" stroke="#c6ddff" aria-hidden="true">
@@ -427,32 +767,71 @@ body.lowFX *{animation:none!important;transition:none!important}
 <h3>Hazards</h3><p class="note">Keep clear of holes. Watch the countdown ring before crossing a shutter. Rotating arms can knock you off course. A bright rim warns when glass is moving too fast.</p>
 </div></div></div>
 <div class="ov" id="cabinet"><div class="panel">
-<button id="closeCabinet" style="float:right">Home</button>
-<h2>Trophy cabinet</h2><p class="etch" id="collection"></p>
-<div id="career" class="ledger"></div>
+<div class="caseTop">
+<div class="caseTitle">
+<svg viewBox="0 0 72 72" width="56" aria-hidden="true" fill="none" stroke="#f6cf81" stroke-linejoin="round">
+  <defs><linearGradient id="cupGold"><stop stop-color="#a86931"/><stop offset=".36" stop-color="#fff4bc"/><stop offset=".7" stop-color="#efb950"/><stop offset="1" stop-color="#98501f"/></linearGradient></defs>
+  <circle cx="36" cy="36" r="34" fill="#0d2926" stroke="#b88948"/><circle cx="36" cy="36" r="31" stroke-dasharray="1 3"/>
+  <path d="M24 22H15Q15 37 28 37M48 22H57Q57 37 44 37" stroke-width="3"/>
+  <path fill="url(#cupGold)" d="M22 17H50Q49 39 38 41V47L46 51V54H26V51L34 47V41Q23 39 22 17Z"/>
+  <path d="M21 16H51M25 55H47" stroke-width="3" stroke-linecap="round"/>
+  <path fill="#693711" stroke="none" d="M36 21L38 26L44 27L39 30L41 36L36 32L31 36L33 30L28 27L34 26Z"/>
+  <path d="M12 40Q16 57 36 61Q56 57 60 40M20 54L13 51M52 54L59 51M25 57L23 51M47 57L49 51" stroke-width="1.6"/>
+</svg>
+<div><h2>Trophy cabinet</h2><p id="collection"></p><div class="starTrack" id="caseTrack"></div></div>
+<button id="closeCabinet">Home</button>
+</div>
+<div id="caseNav" role="group" aria-label="Cabinet sections">
+<button aria-controls="medalShelf" aria-pressed="true">Medals</button>
+<button aria-controls="finishShelf" aria-pressed="false">Finishes</button>
+<button aria-controls="statShelf" aria-pressed="false">Stats</button>
+</div>
+</div>
+<div id="casePages" tabindex="0" role="region" aria-label="Collection">
 <p id="storageWarning" class="note" hidden>Browser storage is unavailable or full. Some records may only last for this session.</p>
-<h3>Since 3.5</h3>
+<section id="medalShelf">
+<div class="caseFilters">
+<select id="medalGroup" aria-label="Medal group"></select>
+<select id="medalState" aria-label="Medal status"><option value="all">All medals</option><option value="locked">To earn</option><option value="earned">Earned</option></select>
+</div>
+<ul id="medals"></ul><p id="emptyShelf" class="note" role="status" hidden></p>
+</section>
+<section id="finishShelf" hidden><h3>Marble finishes</h3><p class="note" id="wearing" role="status"></p><div id="finishList"></div></section>
+<section id="statShelf" hidden>
+<h3>Campaign</h3><p class="note">Best results across all board sets, including Hardcore.</p>
+<div id="career" class="ledger"></div>
+<h3>Hardcore</h3><div id="hardLedger" class="ledger"></div>
+<h3>Daily challenges</h3><div id="dailyLedger" class="ledger"></div>
+<h3>Chambers</h3><div id="chamberLedger" class="ledger"></div>
+<h3>Play history · since 3.5</h3>
+<p class="note">Campaign and daily play combined, including replays. Attempts start when you move.</p>
 <div class="ledger" id="runs"></div>
-<p class="note">Campaign and daily play combined. Attempts start when you move.</p>
-<h3>Distance rolled</h3><div class="ledger" id="travel"></div>
-<h3>Medallions</h3><ul id="medals"></ul>
+<h3>Distance rolled</h3><p class="note">Campaign and daily play combined since 3.5.</p><div class="ledger" id="travel"></div>
+</section>
+</div>
 </div></div>
 <div class="ov" id="win"><div class="panel">
+  <div id="recapSeal"></div>
   <div id="reveal" hidden>
     <div id="relic" aria-hidden="true"></div>
     <strong id="rewardName"></strong>
-    <small>Marble finish unlocked · Equip in Settings</small>
+    <small>Marble finish unlocked<span> · Equip in Settings</span></small>
+    <button id="equipFinish">Equip</button>
   </div>
   <h2 id="wT">Cleared</h2>
-  <div id="stone" hidden><canvas width="360" height="360" aria-hidden="true"></canvas>What you gave away brought you home.</div>
+  <div id="stone" hidden><div class="vista" aria-hidden="true"><canvas width="360" height="360"></canvas></div><span>What you gave away brought you home.</span></div>
+  <div id="honour" hidden></div>
   <div id="chapterRecap" hidden></div>
   <p id="wSub" class="note"></p>
-  <p id="gateResult" role="status" hidden></p><div id="honour" hidden></div><div id="awards"></div><p id="earned"></p><div class="stats">
+  <p id="gateResult" role="status" hidden></p>
+  <div id="recapGoals"></div>
+  <div id="resultLevel"><b></b><div id="awards"></div></div>
+  <p id="earned"></p><div class="stats">
     <div><b id="wTime">0:00.0</b><small>Time</small></div>
     <div><b id="wCoin">0/3</b><small>Coins</small></div>
     <div><b id="wBest">0:00.0</b><small>Best</small></div>
   </div>
-  <div class="row"><button class="pri" id="bNext">Next level</button><button id="bAgain">Retry</button><button id="bLv">Levels</button></div>
+  <div class="row"><button class="pri" id="bNext">Next level</button><button id="bAgain">Retry</button><button id="bLv">Levels</button><button class="pri" id="bCredits" hidden>Credits</button></div>
 </div></div>
 
 <div class="ov" id="rot"><div class="panel">
@@ -2169,12 +2548,16 @@ function chapterStatus(n,hard=save.hardcore){
   const need=hard?30:thresholds[n];
   return {earned,cleared,need,ready:cleared===10&&earned>=need}
 }
-function gateText(n,hard=save.hardcore){
-  const {earned,need,cleared}=chapterStatus(n,hard);
-  const goal=n===chapters.length-1?'master '+chapters[n]:'unlock '+chapters[n+1];
+function chapterTasks({cleared,need,earned}){
   const tasks=[];
   if(cleared<10)tasks.push('clear '+(10-cleared)+' more level'+(cleared===9?'':'s'));
   if(earned<need)tasks.push('earn '+(need-earned)+' more star'+(need-earned===1?'':'s'));
+  return tasks
+}
+function gateText(n,hard=save.hardcore){
+  const {earned,need,cleared}=chapterStatus(n,hard);
+  const goal=n===chapters.length-1?'master '+chapters[n]:'unlock '+chapters[n+1];
+  const tasks=chapterTasks({earned,need,cleared});
   return cleared+'/10 levels cleared · '+earned+(earned===1?' star':' stars')+' ('+need+' required)\n'+(tasks.length?'To '+goal+', '+tasks.join(' and ')+'.':'Chapter complete')
 }
 function advancePath(hard){
@@ -2189,10 +2572,10 @@ function unlocked(){
 function blocked(){
   return save.path<chapters.length-1&&!!combined(save.path*10+9)
 }
-function hardLevel(i){
-  const flags=save.hardStars[i]||0;
+function countStars(flags){
   return (flags&1)+((flags>>1)&1)+((flags>>2)&1)
 }
+function hardLevel(i){return countStars(save.hardStars[i]||0)}
 function hardCount(){
   return Object.keys(save.hardStars).reduce((n,i)=>n+hardLevel(i),0)
 }
@@ -2219,6 +2602,7 @@ const themes=[
 ];
 let ambienceBus=null,sceneBus=null,nextScene=0;
 function scoreLevel(){
+  if($('#credits').open)return .72;
   if(mode==='win'||mode==='done')return .12;
   return mode==='pause'? .32:1
 }
@@ -2231,8 +2615,10 @@ function mix(){
   musicBus.gain.setTargetAtTime(save.music/100,now,.035)
 }
 function scoreName(){
+  if($('#credits').open)return 'aether';
+  if(mode==='intro')return themes[chapter][0];
   if(mode==='daily')return 'daily';
-  if(['home','menu','guide','cabinet'].includes(mode)||mode==='settings'&&returnTo==='home')return 'menu';
+  if(['home','menu','guide','cabinet'].includes(mode)||mode==='settings'&&['home','menu'].includes(returnTo))return 'menu';
   return li===DAILY?'daily':themes[chapterOf(li)][(li%10)%3]
 }
 // Load only the selected score into a looping Web Audio buffer. Discard stale
@@ -3344,8 +3730,8 @@ function chapterMark(g,i,x,y,r){
   }
   g.restore()
 }
-function drawStone(t){
-  const c=$('#stone canvas'),g=c.getContext('2d');
+function drawStone(t,c=$('#stone canvas')){
+  const g=c.getContext('2d');
   g.save();g.clearRect(0,0,c.width,c.height);g.translate(180,180);g.scale(160,160);
   const halo=g.createRadialGradient(0,0,0,0,0,1.1);
   halo.addColorStop(0,'#fffebd');halo.addColorStop(.5,'#ff933587');halo.addColorStop(1,'#e8631800');
@@ -5194,7 +5580,7 @@ function hud(){
   $('#hCoin').textContent=got+'/'+L.coins.length;
   if(hud.m!=ball.mat){hud.m=ball.mat;$('#hMat').innerHTML=`<i class="mb ${ball.mat}"></i>${MAT[ball.mat].name}`}}
 
-function boardTip(){
+function boardWarning(){
  if(L.gold?.loss)return L.gold.loss;
  if(L.rewind?.loss)return L.rewind.loss+' Restart to reset.';
  if(L.well?.loss)return L.floodLoss||L.well.loss+' Restart to refill the wells.';
@@ -5210,6 +5596,10 @@ function boardTip(){
  if(L.kindlingLoss)return L.kindlingLoss;
  if(L.outOfCork)return puzzles[li].spent;
  if(L.outOfGlass)return 'The glass pad is spent. Restart to recharge it.';
+}
+function boardTip(){
+ const warning=boardWarning();
+ if(warning)return warning;
  if(L.puzzle)return puzzles[li].tip;
  if(L.refined)return refined[li].tip;
  const e=L.elements;
@@ -5261,21 +5651,54 @@ function tally(time,coins,count){
   }
   scoreFrame=requestAnimationFrame(tick)
 }
+function chapterSeal(n){
+  return $('#chapterRail').children[n].querySelector('.seal').cloneNode(true)
+}
 function recapChapter(status,mastered,opened){
   const panel=$('#chapterRecap'),next=chapter+1;
-  let coins=0,fast=0;
+  $('#win').classList.add('summary');
+  $('#recapSeal').replaceChildren(chapterSeal(chapter));
+  $('#resultLevel b').textContent='Level '+(li+1)+' · '+(L.puzzle?puzzles[li]:L.refined?refined[li]:LEVELS[li]).name;
+  let coins=0,fast=0,allCoins=0;
   for(let i=chapter*10;i<chapter*10+10;i++){
     const best=combined(i);
-    if(best){coins+=best.c;if(hasTimeStar(i,best))fast++}
+    if(!best)continue;
+    coins+=best.c;
+    if(best.c===COINS[i])allCoins++;
+    if(hasTimeStar(i,best))fast++
   }
-  const title=document.createElement('strong'),preview=document.createElement('small');
-  title.textContent=status.earned===30?'★  30 / 30 stars  ★':status.earned+' / 30 stars';
-  const clues=['','Burn through timber and time the crossings.','Ride the currents and find the float switches.',revision(30)===puzzles[30]?'Clocks rewind material changes. The board remembers.':'Watch the gears and time your approach.',revision(40)===puzzles[40]?'Roll off a gold tile to move it to its reflection.':'Combine all four materials in the final vault.'];
-  preview.textContent=next<chapters.length?(opened?'':(save.path>=next?'Next · ':'Ahead · ')+chapters[next]+' — ')+clues[next]:
-    status.earned===30?'The final chapter is mastered.':'Return for the remaining stars.';
+  const title=document.createElement('strong'),track=document.createElement('div');
+  title.textContent='★ '+status.earned+' / 30 stars';
+  title.dataset.chapter=chapters[chapter];
+  track.className='starTrack';track.style.setProperty('--won',status.earned/30*100+'%');
   panel.style.setProperty('--chapterGold',enamel[next]);
-  panel.replaceChildren(title,'10 boards · '+coins+'/30 coins · '+fast+'/10 time stars',preview);
+  panel.replaceChildren(title,track,'10 boards · '+coins+'/30 coins · '+fast+'/10 time stars');
   panel.hidden=false;
+  const gate=$('#gateResult'),goals=$('#recapGoals');
+  gate.hidden=next===chapters.length;
+  if(opened||next<=save.path){
+    const destination=opened?save.path:next;
+    gate.replaceChildren(chapterSeal(destination),chapters[destination]+(opened?' unlocked!':' is open'))
+  }else if(!gate.hidden){
+    gate.textContent='To open '+chapters[next]+', '+chapterTasks(status).join(' and ')+'.'
+  }
+  goals.hidden=mastered;
+  if(mastered){
+    const equip=$('#equipFinish');
+    equip.disabled=save.finish===next;
+    equip.textContent=equip.disabled?'Equipped':'Equip';
+    equip.onclick=()=>{
+      save.finish=next;store();equip.disabled=true;equip.textContent='Equipped'
+    }
+  }else{
+    const missing=[];
+    if(allCoins<10)missing.push((10-allCoins)+' coin star'+(allCoins===9?'':'s'));
+    if(fast<10)missing.push((10-fast)+' time star'+(fast===9?'':'s'));
+    const reward=document.createElement('strong');
+    reward.textContent=finishes[next]+' finish · '+(30-status.earned)+' more star'+(status.earned===29?'':'s');
+    goals.replaceChildren(reward,missing.join(' and ')+' left')
+  }
+  if(save.m)return;
   const root=[293.66,329.63,349.23,392,440][chapter];
   const notes=mastered?[1,1.5,2,2.5,3,4]:opened?[1,1.25,1.5,2]:[1,1.5,2];
   notes.forEach((n,i)=>tone(root*n,.64,'sine',.078,0,1.26+i*.115));
@@ -5357,18 +5780,28 @@ $('#journalBtn').onclick=journal;
 $('#journalHome').onclick=()=>screenFor('home');
 $('#trialTab').onclick=()=>journalPage(false);
 $('#fieldTab').onclick=()=>journalPage(true);
+// The clock displays tenths, but earning a time star is a strict comparison.
+function timeMargin(time,target){
+  const gap=Math.abs(target-time);
+  if(!gap)return 'At target · finish faster';
+  return (gap<.1?'<0.1s':gap.toFixed(1)+'s')+(time<target?' under':' over')
+}
 function showWin(){
   cancelAnimationFrame(scoreFrame);
+  const before=progress();
+  // The fiftieth clear can be on any board, including an older layout.
+  if(li<DAILY&&before.cleared===DAILY-1&&!combined(li))L.stone=true;
+  $('#win').classList.remove('summary','finale');
+  $('#bCredits').hidden=true;
   $('#stone').hidden=!L.stone;
   if(L.stone)drawStone(quietFX()?1:0);
   $('#chapterRecap').hidden=true;
   $('#reveal').hidden=true;$('#win').classList.remove('record');
-  $('#win .panel').scrollTop=0;
   screenFor('win');mode='done';
+  $('#win .panel').scrollTop=0;
   $('#bLv').textContent=li===DAILY?'Daily':'Levels';
   $('#bAgain').textContent='Retry';
   $('#gateResult').hidden=true;
-  const before=progress();
   if(L.trial){trialWin(before);return}
   if(li===DAILY){dailyWin(before);return}
   const prior=chapterStatus(chapter),priorStars=prior.earned;
@@ -5382,32 +5815,31 @@ function showWin(){
   if(hardRun)save.hardStars[li]=(save.hardStars[li]||0)|1|(got===COINS[li]?2:0)|(timer<targets[li]?4:0);
   advancePath(hardRun);
   save.u=Math.min(20,unlocked());store();
-  finishRun(before,rec);
+  const ending=finishRun(before,rec);
   const last=li==DAILY-1;
   celebrate(stars(li));
-  $('#wT').textContent=last?'All levels cleared':'Level '+(li+1)+' cleared';
+  $('#wT').textContent='Level '+(li+1)+' cleared';
   $('#wSub').textContent=rec?(b?'New best time.':'First clear.'):'Best stays at '+fmt(records[key].t)+'.';
-  $('#wSub').textContent+=(challenge?' '+modes[challenge]+' best '+fmt(times[challenge][key])+' · ':' ')+'Target '+fmt(targets[li])+' · '+total()+'/'+maximum+' stars';
+  $('#wSub').textContent+=(challenge?' '+modes[challenge]+' best '+fmt(times[challenge][key])+' · ':' ')+'Target '+fmt(targets[li])+' · '+timeMargin(timer,targets[li])+(ending?'':' · '+total()+'/'+maximum+' stars');
   const bestNow=combined(li),goals=[];
   if(hardRun?!(save.hardStars[li]&2):bestNow.c<COINS[li])goals.push('collect all three coins in one run');
   if(hardRun?!(save.hardStars[li]&4):!hasTimeStar(li,bestNow))goals.push('finish under '+fmt(targets[li]));
-  $('#wSub').textContent+=goals.length?'. To earn '+(hardRun?'Hardcore ':'')+'stars, '+goals.join(' and ')+(goals.length===2?' (separate runs count).':'.'):' · '+(hardRun?'Hardcore ':'')+'All three stars earned.'
+  $('#wSub').textContent+=goals.length?'. To earn '+(hardRun?'Hardcore ':'')+'stars, '+goals.join(' and ')+(goals.length===2?' (separate runs count).':'.'):' · All three '+(hardRun?'Hardcore ':'')+'stars earned'+(timer>=targets[li]||got<COINS[li]?' across runs.':'.')
   $('#wTime').textContent=fmt(timer);
   $('#wCoin').textContent=got+'/'+L.coins.length;
   $('#wBest').textContent=fmt(records[key].t);
   tally(timer,got,L.coins.length);
   $('#win').classList.toggle('record',!!b&&rec);
-  if(priorStars<30&&chapterStatus(chapter).earned===30){
+  const status=chapterStatus(chapter,hardRun);
+  const mastered=priorStars<30&&status.earned===30;
+  if(mastered){
     $('#rewardName').textContent=finishes[chapter+1];
     $('#relic').style.setProperty('--gem',enamel[chapter+1]);
     $('#relic').style.setProperty('--pitch',360/(chapter+3)+'deg');
     $('#reveal').hidden=false
   }
   const opened=save.path>previous;
-  const status=chapterStatus(chapter,hardRun);
   const held=chapter===save.path&&blocked();
-  if(status.cleared===10&&(prior.cleared<10||opened||priorStars<30&&status.earned===30))
-    recapChapter(status,priorStars<30&&status.earned===30,opened);
   nextBoard=opened?save.path*10:li+1;
   const result=$('#gateResult');
   result.classList.toggle('opened',opened);
@@ -5419,48 +5851,400 @@ function showWin(){
   if(status.earned===30)$('#wT').textContent=chapters[chapter]+' mastered';
   else if(opened)$('#wT').textContent=chapters[chapter]+' complete';
   else if(last)$('#wT').textContent='The Philosopher’s Stone recovered';
+  if(status.cleared===10&&(prior.cleared<10||opened||mastered)){
+    if(!opened&&!mastered&&!last)$('#wT').textContent=chapters[chapter]+' cleared';
+    recapChapter(status,mastered,opened)
+  }
   $('#bNext').textContent=opened||nextBoard%10===0&&!last?'Enter '+chapters[chapterOf(nextBoard)]:'Next level';
   $('#bNext').hidden=last||held;
   if(held)$('#bLv').textContent='Choose a level';
+  if(ending){
+    $('#win').classList.add('finale');
+    $('#wT').textContent='Campaign complete';
+    $('#bNext').hidden=true;
+    $('#bCredits').hidden=false;
+    $('#bLv').textContent='Levels';
+    $('#stone').hidden=false;
+    if(!L.stone)drawStone(1)
+  }
   $('#win').classList.add('on');
-  setTimeout(()=>($('#bNext').hidden?$('#bAgain'):$('#bNext')).focus({preventScroll:true}),50)}
+  setTimeout(()=>{if(mode==='done'&&!$('#credits').open)(ending?$('#bCredits'):$('#bNext').hidden?$('#bAgain'):$('#bNext')).focus({preventScroll:true})},50)}
 
 let chapter=0;
 function theme(n){
  document.body.classList.toggle('forge',n===1);
  document.body.dataset.chapter=n||0
 }
-chapters.forEach((name,i)=>$('#book').add(new Option((i+1)+' · '+name,i)));
+// Engraved marks for the five chapters, in campaign order.
+const chapterMarks=[
+  '<path d="M18 11h12m-9 0v10L12 35q-1 3 3 3h18q4 0 3-3L27 21V11M17 28q4-3 7 0t7 0"/><circle cx="22" cy="33" r="1"/><circle cx="26" cy="24" r="1"/>',
+  '<path d="M24 9c2 9-9 11-6 19-3-1-4-5-4-6-7 21 26 22 21 1l-3-6q0 6-3 7 2-9-5-15ZM25 25q-12 12 0 13 8-2 0-13Z"/>',
+  '<path d="M10 16h28M9 20h30M12 20v11m24-11v11M16 31v-5a3 3 0 0 1 6 0v5m4 0v-5a3 3 0 0 1 6 0v5M10 34q3-3 7 0t7 0 7 0 7 0M20 12h8"/>',
+  '<circle cx="24" cy="24" r="13"/><path d="M24 11v3m0 20v3M11 24h3m20 0h3M24 17v7l6 4M15 15l2 2m14 14 2 2m0-18-2 2M17 31l-2 2"/>',
+  '<path d="M10 20l7-7h14l7 7-14 17ZM10 20h28M17 13l7 24 7-24M19 20l5-7 5 7"/>'
+];
+const lockMark='<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>';
+const starMark='<path fill="currentColor" d="m12 2 3 7 7 .5-5.5 5 2 7-6.5-4-6.5 4 2-7-5.5-5L9 9Z"/>';
+function bookIcon(cls,art,size=24){
+  return `<svg aria-hidden="true" class="${cls}" viewBox="0 0 ${size} ${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`
+}
+const goalMarks=[
+  '<path d="m6.5 12 3.5 3.5 7.5-8" stroke-width="2.5"/>',
+  '<circle cx="12" cy="12" r="6.5"/><path d="m12 9 2 3-2 3-2-3Z" fill="currentColor" stroke-width="1"/>',
+  '<circle cx="12" cy="13" r="6.3"/><path d="M10.5 4h3M12 9v4l3 1.5"/>'
+];
+function goalMark(n,earned,hard=false){
+  const face=earned?'fill="currentColor"':'stroke-dasharray="2 3" stroke-width="1.25"';
+  return bookIcon((earned?'earned':'missing')+(hard?' hard':''),
+    `<circle cx="12" cy="12" r="10.5" ${face}/><g stroke="${earned?'#302113':'currentColor'}" stroke-width="1.7">${goalMarks[n]}</g>`)
+}
+const chapterNumerals=['I','II','III','IV','V'];
+const chapterLines=[
+  'On a quiet bench, a marble stirs.',
+  'Beyond the workshop, the furnaces wake.',
+  'High above the valley, the river crosses the sky.',
+  'The city holds its breath between two chimes.',
+  'At the heart of the labyrinth, a golden door awaits.'
+];
+// Small engraved skylines under the same five seals as the chapter book.
+const chapterSkies=[
+  // Workshop roofs, chimney pots and a lit attic.
+  `<path d="M0 162V117l12-9V85h8v17l7-5 23 20v8l19-16 26 23v30M233 162v-27l17-15v-12h6v7l6-5 16 14V95l19-15 23 17v65"/>
+   <path d="M6 85h18M9 81h13M24 99v55M0 121l27-21 21 20m231-19 18-16 23 17m-39 15h39M59 140l11-10 11 10v16H59Z"/>
+   <circle cx="298" cy="102" r="7"/><path d="M291 102h14m-7-7v14"/>
+   <path fill="currentColor" d="M8 126h6v11H8zm24-9h5v8h-5zm35 24h5v8h-5zm221-15h6v11h-6zm14 0h6v11h-6zm-44 1h5v8h-5z"/>`,
+  // Stacks and the foundry's sawtooth roof.
+  `<path d="M0 161V99l11 6 3-51h10l4 60 10 6 3-39h8l3 45 23 13v22M226 162v-22l26-18v12l21-15v11l24-17 2-44h10l4 45 7-4v52"/>
+   <path fill="none" d="M12 60h14M40 87h11m245-12h17M0 107l72 37m155 1 25-17m1 12 21-15m1 10 22-16M18 48q-7-11 4-18t5-14M45 75q14-10 6-23m254 9q-6-10 1-18"/>
+   <g fill="#ffab51"><path d="M7 147v-15a6 6 0 0 1 12 0v15Zm19 3v-10a6 6 0 0 1 12 0v10Zm262 0v-13a8 8 0 0 1 16 0v13Z"/></g>`,
+  // A double span of stone arches.
+  `<path d="M0 102l109 30v30h-6v-9a9 9 0 0 0-18 0v9h-8v-17a12 12 0 0 0-24 0v17H43v-24a16 16 0 0 0-32 0v24H0Z
+   M320 102l-109 30v30h6v-9a9 9 0 0 1 18 0v9h8v-17a12 12 0 0 1 24 0v17h10v-24a16 16 0 0 1 32 0v24h11Z"/>
+   <path d="M0 108l107 29M0 98l107 30m213-20-107 29m107-39-107 30M5 98V72l9-14 9 14v31m-18-30h18m269 31V78l10-16 10 16v21m-20-20h20"/>
+   <path stroke="var(--accent)" d="M1 169h90m-74 5h86m-54 5h19m252-10h-81m60 5h-80m64 5h-25"/>`,
+  // The clock and distant spires.
+  `<path d="M0 163v-43l12-12 10 9V82h-5l9-9 14-35 14 35 9 9h-5v44l10-9 18 17v29M241 162v-31l20-15V95l9-31 8 31v10l16-14v-9h6v12l20 16v52"/>
+   <path d="M40 38V23M22 82h36m-36 34h36M28 123v23m8-23v23m8-23v23m8-23v23M270 64V47m-9 50h17m-16 15h15"/>
+   <circle cx="40" cy="99" r="13" fill="#f1c66c"/><path fill="none" stroke="#372014" stroke-width="2" d="M40 89v10l6 3"/><path fill="currentColor" d="M266 103h7v7h-7zm24 11h6v12h-6z"/>`,
+  // Faceted vault doors and columns.
+  `<path d="M0 162V29l65 74v59M320 162V29l-65 74v59"/>
+   <path d="M0 38l60 67v55M0 62l44 48v52m276-124-60 67v55m60-98-44 48v52M9 73v86m15-70v70m287-86v86m-15-70v70"/>
+   <path d="m17 86-10 32 10 29 10-29zm286 0-10 32 10 29 10-29z" fill="var(--wash)"/>
+   <path d="m17 104-4 14 4 12 4-12zm286 0-4 14 4 12 4-12z" fill="currentColor"/>`
+];
+function chapterArt(n){
+  const rays=Array.from({length:36},(_,i)=>
+    `<path transform="rotate(${i*10} 160 86)" d="M160 23v${i%3?5:11}"/>`).join('');
+  const stars=[[34,40],[72,82],[83,21],[102,44],[232,32],[265,57],[238,97],[296,24]].map(([x,y],i)=>
+    `<path transform="translate(${x} ${y}) scale(${i%3?.55:1})" d="M0-7 1-1 5 0 1 1 0 7-1 1-5 0-1-1Z"/>`).join('');
+  return `<defs>
+    <radialGradient id="skyGlow"><stop stop-color="var(--accent)" stop-opacity=".38"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gilt" x2="0" y2="1"><stop stop-color="#fff4c6"/><stop offset=".47" stop-color="#dfa353"/><stop offset=".75" stop-color="#ffe49f"/><stop offset="1" stop-color="#bc813d"/></linearGradient>
+    <radialGradient id="enamelFace" cx=".4" cy=".3" r=".8"><stop stop-color="var(--wash)"/><stop offset="1" stop-color="var(--shade)"/></radialGradient>
+    </defs>
+    <ellipse cx="160" cy="105" rx="160" ry="100" fill="url(#skyGlow)"/>
+    <g fill="currentColor">${stars}</g>
+    <g fill="none" stroke="var(--accent)" stroke-width=".8" opacity=".45">
+      <path d="M0 115 43 92 81 119 109 98 186 137 247 101 273 113 320 86M0 114l69 18 64-13 41 14 65-14 32 6 49-23"/>
+      <circle cx="160" cy="86" r="76" stroke-dasharray="1 5"/></g>
+    <g stroke="url(#gilt)" fill="none">
+      <circle cx="160" cy="86" r="67"/><circle cx="160" cy="86" r="64" opacity=".6"/>
+      <g class="dial" stroke="currentColor" stroke-width="1.5">${rays}</g>
+      <path d="m160 8 4 11-4 11-4-11zm-80 78 13-4 13 4-13 4zm160 0-13-4-13 4 13 4z" fill="url(#gilt)"/>
+      <circle cx="160" cy="86" r="51" fill="url(#enamelFace)" stroke-width="3"/>
+      <circle cx="160" cy="86" r="45" stroke-dasharray="2 4"/>
+      <g transform="translate(112 38) scale(2)" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.45">
+        <g class="insignia">${chapterMarks[n]}</g>
+      </g>
+    </g>
+    <g stroke="currentColor" stroke-linejoin="round" fill="var(--shade)" stroke-width="1">${chapterSkies[n]}
+      <path d="M0 145Q74 150 121 166H199Q249 150 320 145V167H0" stroke-width="1.2"/>
+      <path d="M110 181h100m-88-5h76m-65-5h54" opacity=".7"/>
+    </g>`
+}
+// Cleared boards already identify returning players. Keep first visits in
+// memory until the first clear, without adding fields to existing saves.
+const introductions=new Set();
+let introBoard=0;
+// The five skylines meet at dusk. Keep the Stone and its original reveal on canvas.
+function eveningSky(id){
+  const lights=Array.from({length:48},(_,i)=>{
+    const x=(i*103+7)%358,y=(i*i*17+13*i+7)%104;
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+(.4+i%4*.23)+'"/>'
+  }).join('');
+  const arch=Array.from({length:9},(_,i)=>'<path transform="translate('+i*40+' 0)" d="M0 161V136H40V161H36a16 16 0 0 0-32 0Z"/>').join('');
+  const glints=Array.from({length:11},(_,n)=>{
+    const x=181+Math.sin(2*n)*9,w=62-4*n;
+    return '<path d="M'+(x-w/2)+' '+(163+2.4*n)+'h'+w+'"/>'
+  }).join('');
+  return `<svg viewBox="0 0 360 190" fill="none">
+  <defs>
+    <linearGradient id="${id}Dusk" x2="0" y2="1"><stop stop-color="#18122f"/><stop offset=".43" stop-color="#593567"/><stop offset=".68" stop-color="#d77869"/><stop offset=".86" stop-color="#ffcb74"/><stop offset="1" stop-color="#291d44"/></linearGradient>
+    <radialGradient id="${id}Sun"><stop stop-color="#ffe58e"/><stop offset=".58" stop-color="#f6a43d" stop-opacity=".52"/><stop offset="1" stop-color="#ffbb71" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#${id}Dusk)"/>
+  <ellipse cx="180" cy="110" rx="127" ry="120" fill="url(#${id}Sun)"/>
+  <g fill="#ffecbc" class="skyLights">${lights}</g>
+  <g stroke="#ffdb93" opacity=".55" stroke-width=".8">
+    <circle cx="180" cy="78" r="72" stroke-dasharray="1 4"/><circle cx="180" cy="78" r="68"/>
+    <path d="M0 81q124-92 220-39t140-3M0 39q44 56 140 3t220 39" opacity=".6"/>
+    <path fill="#ffde97" d="m84 55 2 7 6 2-6 2-2 7-2-7-6-2 6-2zm178-26 2 7 6 2-6 2-2 7-2-7-6-2 6-2z"/>
+  </g>
+  <path fill="#673e62" d="M0 100l32-9 43 28 23-19 57 35 55 5 34-27 13 2 34-28 69 25v39H0Z"/>
+  <g fill="#352046" stroke="#d69364" stroke-width="1" stroke-linejoin="round" color="#ffda77">
+    <g transform="translate(48 48) scale(.58)">${chapterSkies[1]}</g>
+    <g transform="translate(5 10) scale(.88)">${chapterSkies[3]}</g>
+    <g transform="translate(163 32) scale(.66)">${chapterSkies[0]}</g>
+  </g>
+  <g fill="#1f1834" stroke="#efb670" stroke-width=".95">${arch}
+    <path d="M0 133h360M0 138h360"/>
+    <path d="M0 157V78l15 18v48l39 12 42 8v16H0ZM360 157V78l-15 18v48l-39 12-42 8v16h96Z"/>
+  </g>
+  <path d="M0 157q90 7 180 5t180-5v33H0Z" fill="#231d37"/>
+  <g stroke="#ffce8b" stroke-linecap="round" opacity=".77">${glints}
+    <path d="M15 166h51m14 5h32m-88 7h66m218-11h39m-78 6h32m-17 7h55" opacity=".5"/>
+  </g></svg>`
+}
+$('#stone .vista').insertAdjacentHTML('afterbegin',eveningSky('end'));
+
+// A self-contained roll over the current screen. It never starts or scores a run.
+const creditRoll=$('#credits'),creditStage=$('#creditStage');
+const creditPages=[
+  ['Campaign complete','The Philosopher’s Stone',$('#stone span').textContent],
+  ['A game by','RDG Interactive','Transmute · The Alchemist’s Labyrinth'],
+  ['Music & sound','17 original scores','Synthesized instruments and percussion. Sound effects created with the Web Audio API.',3],
+  ['3D graphics','Three.js','© 2010–2023 three.js authors<br>Used under the MIT License.',2],
+  ['From RDG Interactive','Thank you for playing','For every careful turn, every restart and every coin you went back for.']
+];
+let creditPage=0,creditStart=0,creditTimer=0,creditPaused=false;
+function scheduleCredit(){
+  clearTimeout(creditTimer);
+  $('#pauseCredits').textContent=creditPaused?'Play':'Pause';
+  if(creditRoll.open&&!creditPaused&&!document.hidden&&creditPage<creditPages.length-1){
+    creditTimer=setTimeout(()=>showCredit(creditPage+1),creditPage===2?5800:4400)
+  }
+}
+function showCredit(n){
+  creditPage=n;
+  const [label,title,copy,art]=creditPages[n],final=n===creditPages.length-1;
+  const scene=n===0?'<div class="vista" aria-hidden="true">'+eveningSky('echo')+'<canvas width="360" height="360"></canvas></div>':
+    n===1?'<img class="studioLogo" src="RDG-Interactive.svg" alt="">':
+    final?'<div id="lastSeals" aria-hidden="true">'+chapters.map((_,i)=>chapterSeal(i).outerHTML).join('')+'</div>':
+    '<svg aria-hidden="true" viewBox="0 0 320 186">'+chapterArt(art).replace(/skyGlow|gilt|enamelFace/g,key=>'roll'+key)+'</svg>';
+  creditRoll.dataset.page=n;
+  creditStage.innerHTML='<div>'+scene+'<div class="etch">'+label+'</div><h2>'+title+'</h2><p>'+copy+'</p></div>';
+  creditStage.scrollTop=0;
+  if(!n)drawStone(1,$('#creditStage canvas'));
+  $('#creditSteps').innerHTML=creditPages.map((_,i)=>i<creditStart?'':'<i class="'+(i===n?'here':'')+'"></i>').join('');
+  const finish=mode==='done'?'Results':'Home';
+  $('#skipCredits').textContent=final?finish:'Skip';
+  $('#pauseCredits').hidden=final;
+  $('#nextCredit').textContent=final?'Replay':!n?'Credits':'Next';
+  if(final&&document.activeElement===$('#pauseCredits'))$('#skipCredits').focus();
+  scheduleCredit()
+}
+function openCredits(){
+  creditStart=mode==='home'&&progress().cleared===DAILY?0:1;
+  creditPaused=quietFX();
+  creditRoll.showModal();
+  showCredit(creditStart);
+  audio();score();
+  if(!creditStart)sfx.stone()
+}
+$('#bCredits').onclick=$('#homeCredits').onclick=openCredits;
+$('#pauseCredits').onclick=()=>{creditPaused=!creditPaused;scheduleCredit()};
+$('#nextCredit').onclick=()=>showCredit(creditPage===creditPages.length-1?creditStart:creditPage+1);
+$('#skipCredits').onclick=()=>creditRoll.close();
+creditRoll.onclose=()=>{clearTimeout(creditTimer);score()};
+document.addEventListener('visibilitychange',()=>{if(creditRoll.open)scheduleCredit()});
+function introduce(i){
+  chapter=chapterOf(i);
+  introBoard=i;
+  theme(chapter);
+  clearInput();
+  $('#introNumber').textContent='Chapter '+chapterNumerals[chapter];
+  $('#introArt').innerHTML=chapterArt(chapter);
+  $('#introTitle').textContent=chapters[chapter];
+  $('#introLine').textContent=chapterLines[chapter];
+  $('#journey').innerHTML=chapters.map((_,n)=>'<i class="'+(n===chapter?'here':n<chapter?'past':'')+'"></i>').join('');
+  $('#introPlay').textContent=(combined(i)?'Replay ':'Play ')+(i+1)+' · '+(revision(i)||LEVELS[i]).name;
+  screenFor('intro');
+  $('#intro .panel').scrollTop=0;
+  $('#introPlay').focus({preventScroll:true})
+}
+function playBoard(i){
+  enableTilt();lockPortrait();startLevel(i);audio()
+}
+function enterBoard(i){
+  const n=chapterOf(i);
+  if(i%10===0&&!introductions.has(n)&&!chapterStatus(n).cleared)introduce(i);
+  else playBoard(i)
+}
+$('#readIntro').onclick=()=>{
+  if(chapter>save.path)return;
+  const row=$('#lvls .next')||$('#lvls .lv:enabled');
+  if(row)introduce(+row.dataset.i)
+};
+$('#introPlay').onclick=()=>{
+  introductions.add(chapter);
+  playBoard(introBoard)
+};
+$('#introBack').onclick=()=>{openMenu();$('#readIntro').focus({preventScroll:true})};
+
+chapters.forEach((name,i)=>{
+  $('#book').add(new Option(name,i));
+  const button=document.createElement('button');
+  const rim='<circle cx="24" cy="24" r="22" stroke-width="1.4"/><circle cx="24" cy="24" r="19" stroke-width="1.5" stroke-dasharray="1 4"/>';
+  button.innerHTML=bookIcon('seal',rim+chapterMarks[i],48)+chapterNumerals[i]+
+    bookIcon('badge lock',lockMark)+bookIcon('badge star',starMark);
+  button.onclick=()=>{chapter=i;renderMenu()};
+  $('#chapterRail').append(button)
+});
 $('#book').onchange=e=>{chapter=+e.target.value;renderMenu()};
+$('#modeNote').onclick=settings;
+$('#findBoard').onclick=()=>{
+  const row=$('#lvls .next');
+  row.focus({preventScroll:true});row.scrollIntoView({block:'center'})
+};
+
+function remainingGoals(status){
+  const tasks=chapterTasks(status);
+  if(tasks.length===2)return (10-status.cleared)+' more clear'+(status.cleared===9?'':'s')+' · '+
+    (status.need-status.earned)+' more star'+(status.need-status.earned===1?'':'s')+'.';
+  return tasks.length?'To go · '+tasks[0]+'.':''
+}
+function chapterSummary(next){
+  const locked=chapter>save.path,last=chapter===chapters.length-1;
+  const {earned,need,cleared}=chapterStatus(chapter);
+  const jump=$('#goChapter');
+  jump.hidden=true;
+  function link(n,label){
+    jump.hidden=false;jump.textContent=label+' ›';
+    jump.onclick=()=>{chapter=n;renderMenu();$('#chapterRail').children[n].focus()}
+  }
+  $('#pathFill').style.width=earned/30*100+'%';
+  $('#pathMark').style.left=need/30*100+'%';
+  $('#pathMark').hidden=locked||chapter<save.path||need===30;
+  $('.chapterStats span').textContent=cleared+'/10 levels cleared';
+  $('.chapterStats strong').textContent='★ '+earned+(earned===1?' star':' stars')+' of 30';
+  $('#findBoard').hidden=next===undefined||next%10<4;
+  if(!$('#findBoard').hidden){
+    $('#findBoard').textContent='Next '+(next+1)+' ↓';
+    $('#findBoard').setAttribute('aria-label','Find board '+(next+1))
+  }
+  let heading='',detail='';
+  if(locked){
+    const prev=chapterStatus(chapter-1);
+    heading='Locked · Finish '+chapters[chapter-1];
+    detail='10 clears and '+prev.need+' stars required.';
+    if(chapter===save.path+1)detail+=' '+remainingGoals(prev);
+    link(save.path,'Continue in '+chapters[save.path])
+  }else if(earned===30){
+    heading='Mastered · '+finishes[chapter+1]+' finish';
+    if(last)detail=total()===maximum?'Perfect campaign · '+maximum+' stars':'End of the campaign';
+    else link(chapter+1,chapters[chapter+1]+' is open')
+  }else if(chapter<save.path){
+    heading=(30-earned)+' more star'+(earned===29?'':'s')+' to master this chapter';
+    link(chapter+1,chapters[chapter+1]+' is open')
+  }else{
+    heading=last?(cleared===10?'Final chapter cleared':'Final chapter')+' · 30 stars for mastery':
+      'Open '+chapters[chapter+1]+' · 10 clears + '+need+' stars';
+    detail=remainingGoals({cleared,need,earned});
+  }
+  $('#chapterInfo .gate').textContent=heading;
+  $('#remaining').textContent=detail
+}
+
+function boardChoice(i,end,next){
+  const rev=revision(i),name=(rev||LEVELS[i]).name;
+  const button=document.createElement('button');
+  button.className='lv'+(i===next?' next':'');
+  button.dataset.i=i;button.disabled=i>=end;
+  const title=(i+1)+' · '+name;
+  button.innerHTML=`<b>${i+1}</b><span>${name}</span>`;
+  if(button.disabled){
+    button.innerHTML+=bookIcon('lock',lockMark);
+    button.setAttribute('aria-label',title+', locked');
+    return button
+  }
+  const {best,times,key}=bank(i,rev&&!rev.pilot,!save.original&&elements[i],rev?.pilot);
+  const time=save.challenge?times[save.challenge][key]:best?.t;
+  const shared=starFlags(i),limit=(save.challenge?'Limit ':'Target ')+fmt(targets[i]);
+  const records=[];
+  if(time!=null)records.push('Best '+fmt(time));
+  else if(shared)records.push(save.challenge&&best?'No time yet':'No record here');
+  if(best)records.push(best.c+'/'+COINS[i]+' coins');
+  if(save.challenge||!(shared&4)||!best)records.push(limit);
+  const goals=['clear','all '+COINS[i]+' coins in one run','time'];
+  const label=[title,i===next?'Up next':'',...records];
+  function medals(flags,hard){
+    return goals.map((goal,n)=>{
+      const won=!!(flags&(1<<n));
+      label.push((hard?'Hardcore ':'')+goal+' star '+(won?'earned':'missing'));
+      return goalMark(n,won,hard)
+    }).join('')
+  }
+  let marks=medals(shared,false);
+  if(save.hardcore)marks+='<i>H</i>'+medals(save.hardStars[i]||0,true);
+  const caption=button.querySelector('span'),line=document.createElement('small');
+  if(i===next)caption.insertAdjacentHTML('beforeend','<em>Next</em>');
+  for(const text of records){
+    const item=document.createElement('i');item.textContent=text;line.append(item)
+  }
+  caption.append(line);
+  button.insertAdjacentHTML('beforeend','<span class="goals'+(save.hardcore?' dual':'')+'" aria-hidden="true">'+marks+'</span>');
+  button.setAttribute('aria-label',label.filter(Boolean).join(', '));
+  return button
+}
 function renderMenu(){
   syncBoardTargets();
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+({clocktower:'Clocktower 5.2',aqueduct:'Aqueduct 5.1',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
-  const {earned,need,cleared}=chapterStatus(chapter);
-  if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
-  [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
-  $('#pathFill').style.width=earned/30*100+'%';
-  $('#pathMark').style.left=need/30*100+'%';
-  const info=$('#chapterInfo');
+  $('#chapterTitle').textContent=chapters[chapter];
+  $('#readIntro').hidden=chapter>save.path;
+  $('#readIntro').setAttribute('aria-label','Introduction to '+chapters[chapter]);
+  const set=boardSet()==='new'?'Main':$('#layout option[value="'+boardSet()+'"]').textContent.replace(' · ',' ');
+  const note=set+' · '+modes[save.challenge]+(save.hardcore?' · Hardcore':'');
+  $('#modeNote span').textContent=note;
+  $('#modeNote').setAttribute('aria-label',note+', change settings');
+  chapters.forEach((name,i)=>{
+    const button=$('#chapterRail').children[i],locked=i>save.path,mastered=chapterStatus(i).earned===30;
+    const label=(i+1)+' · '+name+(locked?' · Locked':mastered?' · Mastered':i===save.path?' · Current':'');
+    $('#book').options[i].textContent=label;
+    button.title=label;button.setAttribute('aria-label',label);
+    button.setAttribute('aria-pressed',i===chapter);
+    button.classList.toggle('sealed',locked);
+    button.querySelector('.lock').style.display=locked?'':'none';
+    button.querySelector('.star').style.display=mastered&&!locked?'':'none'
+  });
+  const end=unlocked(),indices=Array.from({length:10},(_,j)=>chapter*10+j);
+  const next=indices.find(i=>i<end&&!combined(i));
+  chapterSummary(next);
+  $('#goalKey').innerHTML='<b>★ Shared</b>'+['Clear','3 coins in 1 run','Time'].map((text,n)=>
+    '<span>'+goalMark(n,true)+text+'</span>').join('');
+  $('.hardNote').hidden=!save.hardcore;
+  $('#lvls').replaceChildren(...indices.map(i=>boardChoice(i,end,next)))
+}
 
-  info.textContent=chapter>save.path?'🔒 '+chapters[save.path]+' · '+gateText(save.path):
-    earned===30?'10/10 levels cleared · ★ 30 / 30 · Mastered · '+finishes[chapter+1]:
-    chapter<save.path?cleared+'/10 levels cleared · ★ '+earned+' / 30 · Next chapter open':
-    (save.hardcore?'Hardcore · ':'')+gateText(chapter);
-  $('#lvls').innerHTML=LEVELS.map((l,i)=>{if(Math.floor(i/10)!==chapter)return "";const rev=revision(i);
-    const {best:b,times,key}=bank(i,rev&&!rev.pilot,!save.original&&elements[i],rev?.pilot);
-    const lock=i>=unlocked(),time=times[save.challenge][key];
-    return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${(rev||l).name}</span><small>${lock?'Locked':save.challenge?(time?'Best '+fmt(time):'Limit '+fmt(targets[i])):b?fmt(b.t)+' · '+b.c+'/'+COINS[i]+' coins':'Target '+fmt(targets[i])}</small><span style="color:var(--brass)">${combined(i)?rating(i):""}${save.hardcore&&!lock?' · H '+hardLevel(i)+'/3':''}</span></button>`}).join('')}
-
-function openMenu(){screenFor('menu');renderMenu();$('#win').classList.remove('on');$('#menu').classList.add('on')}
+function openMenu(){
+  const returning=mode==='pause'||mode==='done';
+  screenFor('menu');renderMenu();
+  const row=returning&&$('#lvls [data-i="'+li+'"]');
+  if(row){
+    row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'})
+  }else{
+    $('#menu .panel').scrollTop=0;
+    $('#chapterRail').children[chapter].focus({preventScroll:true})
+  }
+}
 
 let tt=0;
 function hint(){
   clearTimeout(tt);
-  const e=$('#toast');
+  const e=$('#toast'),warning=!!boardWarning();
   e.classList.remove('on');
-  e.textContent=L.trial?'Show hint · '+LEVELS[li].name:'Show hint  ·  Target '+fmt(targets[li])
+  e.classList.toggle('warning',warning);
+  e.textContent=L.trial?'Show hint · '+LEVELS[li].name:(warning?'Review warning':'Show hint')+' · Target '+fmt(targets[li])
 }
 function toast(m,ms=4500){
   const e=$('#toast');
@@ -5509,7 +6293,7 @@ $('#effects').onchange=()=>sfx.coin();
 document.addEventListener('click',()=>{if(!ac||ac.state!=='running'){audio();score()}});
 document.addEventListener('keydown',()=>{if(!ac){audio();score()}});
 
-$('#lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||b.disabled)return;enableTilt();lockPortrait();startLevel(+b.dataset.i);audio()});
+$('#lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)enterBoard(+b.dataset.i)});
 
 const targets=[25,32,26,35,32,45,45,55,60,75,40,45,50,45,55,55,55,65,60,75,...LEVELS.slice(20).map(l=>l.target)];
 const adjustedTargets={9:60,19:55,39:56,43:57,49:62};
@@ -5534,10 +6318,12 @@ function hasTimeStar(i,b){
   return pilot?.t<puzzles[i].target||
     [save.b[i],save.refinedBest[i],save.elementBest[i]].some(v=>v&&!v.variant&&v.t<baseTargets[i])
 }
-const stars=i=>{
+// Use the same clear, coin and time bits as the Hardcore record.
+const starFlags=i=>{
   const b=i===DAILY?historyDaily[LEVELS[i].day]:combined(i);
-  return b?1+Number(b.c===COINS[i])+Number(hasTimeStar(i,b)):0
+  return b?1|(b.c===COINS[i]?2:0)|(hasTimeStar(i,b)?4:0):0
 };
+const stars=i=>countStars(starFlags(i));
 const total=()=>LEVELS.slice(0,DAILY).reduce((sum,_,i)=>sum+stars(i),0);
 // Migrate the furthest playable level once, before applying the new gates.
 if(save.path===undefined){
@@ -5723,24 +6509,160 @@ function progress(){
 function medal(i){
   return '<svg aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="currentColor"><circle cx="30" cy="30" r="27" stroke-dasharray="1 3" stroke-width="3"/><circle cx="30" cy="30" r="24"/><path d="'+badgeList[i][2]+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 }
-function cabinet(){
+// Keep the award order in progress() independent of the order on the shelves.
+const medalGroups=[
+  ['Campaign',[0,1,2,3,4,5]],
+  ['Chapters',chapters.flatMap((_,i)=>[8+i,16+i])],
+  ['Challenges',[14,15]],['Hardcore',[21,22]],['Daily',[6]],
+  ['Mastery',[7,13]],['Chambers',[23,24,25,26,27,28,29]]
+];
+function renderMedals(p,book){
+  const group=$('#medalGroup'),state=$('#medalState'),list=$('#medals');
+  group.replaceChildren(new Option('All groups','all'),...medalGroups.map(([name])=>new Option(name,name)));
+  state.value='all';
+  const tallies={
+    2:[p.originalCoins,60],3:[stats.flawless?5:stats.clean.length,5],4:[p.originalFast,20],
+    5:[p.originalStars,60],6:[p.longest,7],7:[p.badges.slice(0,7).filter(Boolean).length,7],
+    13:[p.starsWon,maximum],21:[book.hard,30],22:[book.hard,maximum],
+    24:[book.found,5],25:[[0,4].filter(n=>save.trials.used&deviceBit(n,'Q')).length,2],28:[book.coins,15]
+  };
+  book.chapters.forEach(({earned,cleared},i)=>{
+    tallies[8+i]=[cleared,10];tallies[16+i]=[earned,30]
+  });
+  const tips={
+    4:'Beat the time target on all 20 boards in Chapters I and II.',
+    7:'Earn all six Campaign medals and Dedicated Alchemist from Daily.',
+    29:'Campaign stars '+p.starsWon+'/'+maximum+' · Chambers cleared '+book.wins+'/5'
+  };
+  // Show a hidden goal only after one of its associated chambers is discovered.
+  const secrets={25:[0,4],26:[2],27:[3,4]};
+  function show(){
+    const rows=[];
+    for(const [title,ids] of medalGroups){
+      if(group.value!=='all'&&group.value!==title)continue;
+      const earned=ids.filter(i=>p.badges[i]).length;
+      let heading='<h3>'+title+'<span>'+earned+' / '+ids.length+' earned</span></h3>';
+      for(const i of ids){
+        const won=p.badges[i];
+        if(state.value!=='all'&&won!==(state.value==='earned'))continue;
+        const hidden=!won&&secrets[i]&&!secrets[i].some(n=>save.trials.found&(1<<n));
+        const [name,tip]=hidden?['Hidden medal','Discover more chambers in the Journal.']:badgeList[i];
+        const count=!hidden&&tallies[i];
+        const status=won?'✓ Earned':count?count.join(' / '):hidden?'Secret':'To earn';
+        const icon=hidden?bookIcon('mystery',lockMark):i>=8&&i<13?chapterSeal(i-8).outerHTML:medal(i);
+        rows.push('<li data-badge="'+i+'" class="'+(won?'earned':'locked')+(i>=23?' chamber':'')+'">'+heading+
+          '<div class="shelfRow">'+icon+'<div><em>'+status+'</em><strong>'+name+'</strong><small>'+(tips[i]||tip)+'</small></div></div></li>');
+        heading=''
+      }
+    }
+    list.innerHTML=rows.join('');
+    const empty=$('#emptyShelf');
+    empty.hidden=!!rows.length;
+    empty.textContent=rows.length?'':state.value==='locked'?'Every medal in this selection is yours.':'No medals earned here yet. Choose “To earn” to see the goals.'
+  }
+  group.onchange=state.onchange=show;
+  show()
+}
+function finishUnlocked(i){
+  return i===0||(i<=5?chapterStatus(i-1).earned===30:!!save.trials.results[i-6])
+}
+function finishKnown(i){
+  return i<=5||!!(save.trials.found&(1<<(i-6)))
+}
+function renderFinishes(book){
+  const list=$('#finishList');
+  list.replaceChildren();
+  const buttons=[];
+  let chamberHeading=false;
+  function refresh(){
+    $('#wearing').textContent=finishes[save.finish]+' equipped · '+buttons.length+' of '+finishes.length+' unlocked';
+    for(const [button,i] of buttons){
+      button.disabled=save.finish===i;
+      button.textContent=button.disabled?'Equipped':'Equip';
+      button.setAttribute('aria-label',button.textContent+' '+finishes[i])
+    }
+  }
+  finishes.forEach((name,i)=>{
+    if(!finishKnown(i))return;
+    if(i===1||i>5&&!chamberHeading){
+      const title=document.createElement('h3');
+      title.textContent=i===1?'Chapter rewards':'Chamber rewards';
+      chamberHeading=i>5;
+      list.append(title)
+    }
+    const row=document.createElement('div'),gem=document.createElement('span');
+    const text=document.createElement('div'),label=document.createElement('strong'),info=document.createElement('small');
+    row.className='shelfRow';
+    gem.className='finishGem'+(!i?' classic':i>5?' roomGem':'');
+    gem.style.setProperty('--gem',enamel[i]||'#bfe5ef');
+    gem.style.setProperty('--pitch',360/(i+2)+'deg');
+    label.textContent=name;
+    const unlocked=finishUnlocked(i);
+    info.textContent=!i?'Original marble':i<=5?chapters[i-1]+' · '+book.chapters[i-1].earned+'/30 stars':
+      (unlocked?'Cleared · ':'Clear ')+trials[i-6].name;
+    text.append(label,info);row.append(gem,text);
+    if(unlocked){
+      const button=document.createElement('button');
+      button.onclick=()=>{
+        if(!finishUnlocked(i))return;
+        save.finish=i;store();refresh();$('#storageWarning').hidden=!storageWarning
+      };
+      buttons.push([button,i]);row.append(button)
+    }else{
+      const lock=document.createElement('span');
+      lock.className='locked';lock.textContent='Locked';row.append(lock)
+    }
+    list.append(row)
+  });
+  if(book.found<trials.length){
+    if(!book.found)list.insertAdjacentHTML('beforeend','<h3>Chamber rewards</h3>');
+    list.insertAdjacentHTML('beforeend','<p class="note">Discover chambers in the Journal to reveal more finishes.</p>')
+  }
+  refresh()
+}
+function renderRecords(p,book){
+  const time=Math.floor(stats.seconds),today=Daily.today();
+  const days=n=>n+(n===1?' day':' days');
+  const grid=rows=>rows.map(([label,v])=>'<div><b>'+v+'</b> <small>'+label+'</small></div>').join(' ');
+  $('#career').innerHTML=grid([['Boards cleared',p.cleared+'/'+DAILY],['Stars',p.starsWon+'/'+maximum],['Best coins',p.coins+'/'+maximum],['Time stars',p.fast+'/'+DAILY]]);
+  $('#hardLedger').innerHTML=grid([['Boards cleared',Object.values(save.hardStars).filter(f=>f&1).length+'/'+DAILY],['Hardcore stars',book.hard+'/'+maximum]]);
+  $('#dailyLedger').innerHTML=grid([['Days completed',Object.keys(historyDaily).length],['Today',historyDaily[today]?'Cleared':'Open'],['Current streak',days(Daily.streak(historyDaily,today))],['Best streak',days(p.longest)]]);
+  $('#chamberLedger').innerHTML=grid([['Discovered',book.found+'/5'],['Cleared',book.wins+'/5'],['Coins',book.coins+'/15'],['Finishes unlocked',book.wins+'/5']]);
+  $('#runs').innerHTML=grid([['Active time',Math.floor(time/3600)+'h '+Math.floor(time/60)%60+'m '+time%60+'s'],['Attempts',stats.attempts.toLocaleString()],['Successful runs',stats.wins.toLocaleString()],['Coins picked up',stats.coins.toLocaleString()]]);
+  const materials=Object.keys(MAT),distance=stats.distance;
+  const longest=Math.max(...materials.map(m=>distance[m]));
+  $('#travel').replaceChildren(...materials.map(m=>{
+    const row=document.createElement('div'),name=document.createElement('small'),value=document.createElement('b');
+    row.style.setProperty('--tint',materialFX[m].c[1]);
+    row.style.setProperty('--distance',(longest?100*distance[m]/longest:0)+'%');
+    name.textContent=MAT[m].name;
+    value.textContent=distance[m].toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})+' tiles';
+    row.append(name,value);return row
+  }));
+}
+function showShelf(button){
+  for(const tab of document.querySelectorAll('#caseNav button')){
+    tab.setAttribute('aria-pressed',tab===button);
+    document.getElementById(tab.getAttribute('aria-controls')).hidden=tab!==button
+  }
+  $('#casePages').scrollTop=0
+}
+for(const button of document.querySelectorAll('#caseNav button'))button.onclick=()=>showShelf(button);
+function cabinet(event){
   readDaily();
-  const p=progress();
-  $('#collection').textContent=p.badges.filter(Boolean).length+' / '+badgeList.length+' medallions · Hardcore ★ '+hardCount()+' / '+maximum;
-  $('#medals').innerHTML=badgeList.map(([name,tip],i)=>{
-    const extra=['','',' · '+p.originalCoins+'/60',' · '+(stats.flawless?5:stats.clean.length)+'/5',' · '+p.originalFast+'/20',' · '+p.originalStars+'/60',' · '+Math.min(7,p.longest)+'/7',''][i]||'';
-    return '<li class="'+(p.badges[i]?'earned':'locked')+'">'+medal(i)+'<div><strong>'+name+'</strong><small>'+(p.badges[i]?'Earned':'Locked')+' · '+tip+extra+'</small></div></li>'
-  }).join('');
-  const time=Math.floor(stats.seconds);
-  const grid=rows=>rows.map(([label,v])=>'<div><b>'+v+'</b><small>'+label+'</small></div>').join('');
-  $('#career').innerHTML=grid([['Levels',p.cleared+'/'+DAILY],['Coins',p.coins+'/'+maximum],['Stars',p.starsWon+'/'+maximum],['Best daily streak',p.longest+' days']]);
-  $('#runs').innerHTML=grid([['Active time',Math.floor(time/3600)+'h '+Math.floor(time/60)%60+'m '+time%60+'s'],['Attempts',stats.attempts],['Successful runs',stats.wins],['Coins picked up',stats.coins]]);
-  $('#travel').innerHTML=grid(Object.keys(MAT).map(m=>[MAT[m].name,stats.distance[m].toFixed(1)+' tiles']));
+  const p=progress(),count=p.badges.filter(Boolean).length,results=Object.values(save.trials.results);
+  const book={chapters:chapters.map((_,i)=>chapterStatus(i)),hard:hardCount(),
+    found:trials.filter((_,i)=>save.trials.found&(1<<i)).length,
+    wins:results.length,coins:results.reduce((sum,b)=>sum+b.c,0)};
+  $('#collection').textContent=count+' / '+badgeList.length+' medals earned';
+  $('#caseTrack').style.setProperty('--won',100*count/badgeList.length+'%');
+  renderMedals(p,book);renderFinishes(book);renderRecords(p,book);
   $('#storageWarning').hidden=!storageWarning;
-  screenFor('cabinet');$('#cabinet .panel').scrollTop=0
+  screenFor('cabinet');showShelf($('#caseNav button'));
+  if(event?.detail===0)$('#caseNav button').focus({preventScroll:true})
 }
 $('#trophies').onclick=cabinet;
-$('#closeCabinet').onclick=()=>screenFor('home');
+$('#closeCabinet').onclick=()=>{screenFor('home');$('#trophies').focus({preventScroll:true})};
 $('#ghost').checked=!!save.ghost;
 $('#ghost').onchange=e=>{save.ghost=e.target.checked;store()};
 const slots=Array.from({length:DAILY},(_,i)=>ghostPrefix+i).concat(ghostPrefix+'daily',Object.keys(elements).map(k=>ghostPrefix+'elements.'+k),Object.keys(refined).map(k=>ghostPrefix+'refined.'+k),Object.keys(puzzles).map(k=>ghostPrefix+'puzzle.'+k));
@@ -5942,9 +6864,19 @@ function finishRun(before,record){
   const show=li!==DAILY&&after.cleared===DAILY&&
     (before.cleared<DAILY||before.starsWon<maximum&&perfect||li===DAILY-1);
   $('#honour').hidden=!show;
-  if(show)$('#honour').innerHTML=medal(perfect?5:7)+'<strong>'+(perfect?'Perfect campaign · '+maximum+' stars':'Campaign complete · '+DAILY+' levels')+'</strong>'
+  if(show)$('#honour').innerHTML='<strong>'+DAILY+' / '+DAILY+' boards &nbsp; · &nbsp; ★ '+after.starsWon+' / '+maximum+'</strong>'+
+    (perfect?'<small>Perfect campaign</small>':'')+(hardCount()===maximum?'<small>Hardcore champion</small>':'');
+  return show
 }
 
+function homeBoard(){
+  const latest=unlocked()-1;
+  // Older profiles can have a result on board 50 with an earlier gap.
+  if(latest===DAILY-1&&combined(latest)){
+    for(let i=0;i<latest;i++)if(!combined(i))return i
+  }
+  return latest
+}
 function screenFor(id){
   mode=id;
   if(id!=='play'){quiet();score()}
@@ -5953,9 +6885,11 @@ function screenFor(id){
   $('#app').inert=id!=='play';
   if(id==='home'){
     document.body.classList.remove('night');refreshSummary();
-    chapter=chapterOf(unlocked()-1);theme(chapter);
-    $('#total').textContent='★  '+total()+' / '+maximum+' stars   ·   '+Object.keys(save.b).length+' / '+DAILY+' boards cleared';
-    $('#play').textContent=blocked()?(chapterStatus(save.path).cleared<10?'Finish levels · ':'Collect stars · ')+chapters[save.path]:(save.challenge?modes[save.challenge]+' · ':'')+(save.b[DAILY-1]?'Replay finale':unlocked()===1?'Begin the journey':'Play '+unlocked()+' · '+(revision(unlocked()-1)||LEVELS[unlocked()-1]).name)
+    const p=progress(),next=homeBoard();
+    $('#homeCredits').textContent=p.cleared===DAILY?'Finale & credits':'Credits';
+    chapter=chapterOf(next);theme(chapter);
+    $('#total').textContent='★  '+p.starsWon+' / '+maximum+' stars   ·   '+p.cleared+' / '+DAILY+' boards cleared';
+    $('#play').textContent=blocked()?(chapterStatus(save.path).cleared<10?'Finish levels · ':'Collect stars · ')+chapters[save.path]:(save.challenge?modes[save.challenge]+' · ':'')+(p.cleared===DAILY?'Replay finale':!p.cleared?'Begin the journey':'Play '+(next+1)+' · '+(revision(next)||LEVELS[next]).name)
   }
 }
 function clearInput(){
@@ -5976,11 +6910,14 @@ function resume(){
 }
 function settings(){
   returnTo=mode;screenFor('settings');
+  $('#resetArea').hidden=returnTo==='pause';
+  $('#resetArea').open=false;
+  $('#settings .panel').scrollTop=0;
   $('#hardcore').checked=!!save.hardcore;
   const finish=$('#finish');finish.replaceChildren();
   finishes.forEach((name,i)=>{
-    const locked=i>5?!save.trials.results[i-6]:i>0&&chapterStatus(i-1).earned!==30;
-    const option=new Option((locked?'🔒 ':'')+name,i);
+    const locked=!finishUnlocked(i);
+    const option=new Option((locked?'🔒 ':'')+(finishKnown(i)?name:'Hidden finish'),i);
     option.disabled=locked;finish.add(option)
   });
   finish.value=save.finish;
@@ -6011,14 +6948,17 @@ $('#input').onchange=e=>{
   $('#bCal').hidden=control!=='tilt';
   if(save.input==='auto')enableTilt()
 };
-$('#back').onclick=()=>screenFor(returnTo);
+$('#back').onclick=()=>{
+  if(returnTo==='menu'){openMenu();$('#modeNote').focus({preventScroll:true})}
+  else screenFor(returnTo)
+};
 $('#prefs').onclick=$('#options').onclick=settings;
 $('#resume').onclick=resume;
 $('#levels').onclick=openMenu;
 $('#quit').onclick=()=>L.trial?journal():li===DAILY?dailyLobby():openMenu();
 $('#help').onclick=()=>screenFor('guide');
 $('#closeGuide').onclick=$('#homeBtn').onclick=()=>screenFor('home');
-$('#play').onclick=()=>{if(blocked()){chapter=save.path;openMenu();return}enableTilt();lockPortrait();startLevel(unlocked()-1);audio()};
+$('#play').onclick=()=>{if(blocked()){chapter=save.path;openMenu();return}enterBoard(homeBoard())};
 $('#bMenu').onclick=pause;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){pause();quiet()}
@@ -6031,7 +6971,10 @@ document.addEventListener('visibilitychange',()=>{
 addEventListener('blur',pause);
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.repeat){
-    if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='cabinet'||mode==='journal')screenFor('home')
+    if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='menu'){$('#homeBtn').click();$('#levels').focus()}
+    else if(mode==='intro')$('#introBack').click();
+    else if(mode==='cabinet')$('#closeCabinet').click();
+    else if(mode==='journal')screenFor('home')
   }
 });
 for(let i=0;i<12;i++){
@@ -6042,11 +6985,13 @@ if(location.hash==='#daily')dailyLobby();else screenFor('home');
 $('#bRe').onclick=()=>{if(mode!=='play')return;audio();startLevel(li,true)};
 $('#bCal').onclick=()=>{if(raw){neutral={...raw};toast('Recentered. This angle now counts as flat.')}};
 $('#bSnd').onclick=()=>{save.m=!save.m;store();audio();setSound()};
-$('#bNext').onclick=()=>{if(li!==DAILY&&nextBoard<unlocked())startLevel(nextBoard);else openMenu()};
+$('#bNext').onclick=()=>{if(li!==DAILY&&nextBoard<unlocked())enterBoard(nextBoard);else openMenu()};
 $('#bAgain').onclick=()=>li===DAILY&&LEVELS[li].day!==Daily.today()?dailyLobby():startLevel(li,true);
 $('#bLv').onclick=()=>L.trial?journal():li===DAILY?dailyLobby():openMenu();
 let resetArm=false;
+$('#resetArea').ontoggle=()=>{resetArm=false;$('#bReset').textContent='Reset shared progress'};
 $('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Erase campaign, trials, stats & ghosts? Tap again';setTimeout(()=>{resetArm=false;e.target.textContent='Reset shared progress'},3000);return}
+  introductions.clear();
   stats=freshStats();persistStats();
   try{for(const k of slots)if(k!==ghostPrefix+'daily'){pending.delete(k);localStorage.removeItem(k)}}catch{storageWarning=true}
   chapter=0;save.trials=blankTrials();save.legacySpeed=[];save.path=0;save.hardStars={};save.finish=0;save.u=1;save.b={};save.extended={};save.refinedBest={};save.refinedTimes=[{},{},{}];save.puzzleBest={};save.puzzleTimes=[{},{},{}];save.elementBest={};save.elementTimes=[{},{},{}];save.times=[{},{},{}];store();resetArm=false;e.target.textContent='Reset shared progress';renderMenu();toast('Progress erased.')};
@@ -6084,7 +7029,7 @@ function frame(now){
     }
     trackRun();
     hud()
-  }else if(mode==='journal'||mode==='pause'||mode==='settings'||mode==='home'||mode==='menu'||mode==='guide'||mode==='cabinet'||mode==='done'){
+  }else if(mode==='intro'||mode==='journal'||mode==='pause'||mode==='settings'||mode==='home'||mode==='menu'||mode==='guide'||mode==='cabinet'||mode==='done'){
     carry=0;
     requestAnimationFrame(frame);return
   }
@@ -6101,6 +7046,7 @@ function frame(now){
 if(/[?&]debug/.test(location.search))window.__tm={get ball(){return ball},get L(){return L},get mode(){return mode},startLevel};
 L=parse(0);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
 resize();renderMenu();hud();setSound();
+$('#studio').dispatchEvent(new Event('ready'));
 requestAnimationFrame(frame);
 }
 </script>

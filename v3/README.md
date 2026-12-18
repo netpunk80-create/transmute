@@ -1,4 +1,14 @@
-# Transmute 5.3 · The Alchemist’s Vault
+# Transmute 5.4 · The Final Polish
+
+A game by RDG Interactive. Tap the opening logo or press Escape to skip it. Home offers credits with an optional finale replay after you clear all 50 boards.
+
+The chapter selector shows the next playable board and the stars earned for clearing it, gathering three coins in one run and beating the target. Best times and ghost recordings belong to each layout. Stars can come from different runs or layouts. Use Intro to revisit a chapter opening.
+
+The trophy cabinet groups 30 medals, lists remaining goals and lets you equip unlocked finishes. Stats shows campaign, Hardcore, daily and chamber records separately. Historical attempts, successful runs, pickups, active time and distance combine campaign and daily play since 3.5.
+
+Main keeps all 50 boards and targets from 5.3. Seven older board sets remain in Settings. Existing saves and backups carry over. The credits use the bundled Aether score. The studio opening and credits respect reduced motion and can be skipped.
+
+## Transmute 5.3 · The Alchemist’s Vault
 
 Main now includes all ten Vault puzzles. Players upgrading from Main or the Vault pilot get them automatically. Choose **Settings → Board set → Clocktower · 5.2** for the original Vault. This archive preserves the full 5.2 campaign, including the approved puzzles through Level 40.
 

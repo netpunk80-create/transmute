@@ -9,17 +9,19 @@ A tilt-controlled marble puzzle game for phones. Roll the ball across an alchemi
 | Cork | Floats on water | Slow |
 | Ember | Burns through wooden gates | Water puts it out |
 
-**Play:** https://netpunk80-create.github.io/transmute/ (opens Transmute 5.3)
+[Play Transmute 5.4 · The Final Polish](https://netpunk80-create.github.io/transmute/) by RDG Interactive
+
+Browse five illustrated chapters, check missing stars and equip earned marble finishes in the trophy cabinet. The finale celebrates all 50 boards in any order. Main keeps the same boards, targets and save format as 5.3.
 
 ## Editions
 
 | Edition | Link | What it is |
 |---|---|---|
-| 5.3 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 50 campaign levels, five secret chambers and the Alchemist’s Journal, five chapters of puzzles, seven archived board sets, three campaign modes, daily challenges, 30 achievements, 17 original music loops, independent ambience controls, chapter star goals and Hardcore progression, statistics, ghost racing and local backups |
+| 5.4 (main) | [/v3/](https://netpunk80-create.github.io/transmute/v3/) | 3D graphics with a 2D fallback, 50 campaign levels, five secret chambers and the Alchemist’s Journal, five chapters of puzzles, seven archived board sets, three campaign modes, daily challenges, 30 achievements, 17 original music loops, independent ambience controls, chapter star goals and Hardcore progression, statistics, ghost racing and local backups |
 | 2.1 | [/v2/](https://netpunk80-create.github.io/transmute/v2/) | 2D edition with the original 20 levels |
 | Classic | [/classic/](https://netpunk80-create.github.io/transmute/classic/) | The original 10-level game |
 
-2.1 and 5.3 share progress and settings. Classic keeps its own best times.
+2.1 and 5.4 share progress and settings. Classic keeps its own best times.
 
 See [v3/README.md](v3/README.md) for development notes and tests.
 
