@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Transmute 5.1 · The Alchemist’s Labyrinth</title>
+<title>Transmute 5.2 · The Alchemist’s Labyrinth</title>
 <meta name="description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
-<meta property="og:title" content="Transmute 5.1 · The Alchemist’s Labyrinth">
+<meta property="og:title" content="Transmute 5.2 · The Alchemist’s Labyrinth">
 <meta property="og:description" content="Roll through 50 mazes as steel, glass, cork or ember. Collect stars, race your best run and try a new daily puzzle from RDG Interactive.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://netpunk80-create.github.io/transmute/v3/">
@@ -309,7 +309,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <div id="rewind" hidden></div>
 <button id="toast" aria-live="polite" aria-controls="cv"></button></div>
 <div class="ov on" id="home"><main class="cover">
-<span id="edition">Edition III · 5.1</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+<span id="edition">Edition III · 5.2</span><svg id="seal" viewBox="-160 -160 320 320" aria-hidden="true">
 <defs>
 <radialGradient id="orb" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".1" stop-color="#9df8ee"/><stop offset=".36" stop-color="#32a89d"/><stop offset=".65" stop-color="#095054"/><stop offset=".88" stop-color="#032f38"/><stop offset="1" stop-color="#74e4cb"/></radialGradient>
 <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff0bd"/><stop offset=".46" stop-color="#c48e47"/><stop offset=".8" stop-color="#ffdd92"/><stop offset="1" stop-color="#926432"/></linearGradient>
@@ -335,8 +335,8 @@ body.lowFX *{animation:none!important;transition:none!important}
 <p class="note">Clear all ten boards and earn 18, 21, 24 or 27 stars to advance. Hardcore requires 30 for each new chapter. Open chapters stay open. Mode changes apply on your next run.</p>
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
-<label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="clock">Puzzle pilot</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 31–40 to Rewind, First Chime, Overwind, Mainspring, Echo, The Toll, Time Capsule, Reprise, Backbeat and The Last Bell. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
+<p class="note">Main includes all ten Clocktower puzzles. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1106,7 +1106,7 @@ const refined={
   ],devices:{"gate":[11,14],"switch":[6,12],"torches":[[0,0],[11,0]],"path":[[11,0],[11,1],[11,2],[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[7,5],[7,6],[6,6],[5,6],[5,7],[5,8],[6,8],[7,8],[7,9],[7,10],[6,10],[6,11],[6,12],[5,12],[4,12],[4,13],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14]],"ice":[5,7],"fan":[[3,12],[4,12]]}}
 };
 // Keep the original puzzle score and ghost keys when a board graduates to Main.
-// Foundry 5.0 keeps puzzles through Level 20 and Workshop 4.9 through Level 10.
+// Aqueduct 5.1 keeps puzzles through Level 30, Foundry 5.0 through 20 and Workshop 4.9 through 10.
 // New tiles: 1 2 3 4 brittle steel/glass/cork/ember pads, = wooden bridge over water.
 const puzzles={
 5:{pilot:true,revision:2,target:35,name:'Brittle',tip:'A dashed gold ring means one transformation. A dark pad is spent.',map:[
@@ -1539,7 +1539,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...Y#..###W#',
 '.3..#.W===W.',
 '....#..~>~.*']},
-30:{pilot:true,preview:true,revision:1,target:50,name:'Rewind',tip:'Each purple clock undoes one material change. The board stays changed.',map:[
+30:{pilot:true,revision:1,target:50,name:'Rewind',tip:'Each purple clock undoes one material change. The board stays changed.',map:[
 '...##...#...',
 '.3.##.S.#.*.',
 '...###..#...',
@@ -1556,7 +1556,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...######...',
 '..*...L.#~~~',
 '........#.G.']},
-31:{pilot:true,preview:true,revision:1,target:60,name:'First Chime',tip:'Gold clocks take the oldest material. Purple takes the newest. Each works once.',map:[
+31:{pilot:true,revision:1,target:60,name:'First Chime',tip:'Gold clocks take the oldest material. Purple takes the newest. Each works once.',map:[
 '....##...#..',
 '.3..##.S....',
 '....###..#4.',
@@ -1573,7 +1573,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...##..#....',
 '~~~##..#..N.',
 '.G.##.2#P...']},
-32:{pilot:true,preview:true,revision:1,capacity:3,target:60,name:'Overwind',tip:'Three slots. Each new change pushes out the oldest when full.',map:[
+32:{pilot:true,revision:1,capacity:3,target:60,name:'Overwind',tip:'Three slots. Each new change pushes out the oldest when full.',map:[
 '...##...#..*',
 '.3.##.N.#.4.',
 '...##...#...',
@@ -1590,7 +1590,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '....W====W..',
 '...##..~~W..',
 '..*.#..~~W..']},
-33:{pilot:true,preview:true,revision:1,capacity:3,target:60,name:'Mainspring',tip:'The teal gear moves the oldest material to the newest slot once.',map:[
+33:{pilot:true,revision:1,capacity:3,target:60,name:'Mainspring',tip:'The teal gear moves the oldest material to the newest slot once.',map:[
 '...#....#...',
 '.G.D..S.#.*.',
 '...#....#...',
@@ -1607,7 +1607,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...#....#...',
 '.L.#....##2#',
 '...#..P.#.*.' ]},
-34:{pilot:true,preview:true,revision:1,capacity:3,target:65,name:'Echo',tip:'The blue + stamp copies your material into history once. You stay the same.',map:[
+34:{pilot:true,revision:1,capacity:3,target:65,name:'Echo',tip:'The blue + stamp copies your material into history once. You stay the same.',map:[
 '....#...#...',
 '.S..#.*.#.G.',
 '....#...#...',
@@ -1624,7 +1624,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '....#...#..L',
 '##D######...',
 '*.....xx...*']},
-35:{pilot:true,preview:true,revision:1,capacity:3,target:70,name:'The Toll',tip:'Each red gate takes your newest memory once, then stays open.',map:[
+35:{pilot:true,revision:1,capacity:3,target:70,name:'The Toll',tip:'Each red gate takes your newest memory once, then stays open.',map:[
 '...#........',
 '.*.#......P.',
 '...#........',
@@ -1641,7 +1641,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...###..####',
 '...xx2.S.D.G',
 '...###..####']},
-36:{pilot:true,preview:true,revision:1,capacity:3,target:65,name:'Time Capsule',tip:'One hourglass stores your newest memory. The other returns it as newest.',map:[
+36:{pilot:true,revision:1,capacity:3,target:65,name:'Time Capsule',tip:'One hourglass stores your newest memory. The other returns it as newest.',map:[
 '...#....#...',
 '.*.h....#.G.',
 '...#...x##W#',
@@ -1658,7 +1658,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.N......#.L.',
 '...#.P......',
 '*..#....#...']},
-37:{pilot:true,preview:true,revision:1,capacity:3,target:70,name:'Reprise',tip:'The silver dial recharges the last ring you used. It works once.',map:[
+37:{pilot:true,revision:1,capacity:3,target:70,name:'Reprise',tip:'The silver dial recharges the last ring you used. It works once.',map:[
 '...#....#...',
 '.N.#..k.#.*.',
 '...#....#...',
@@ -1675,7 +1675,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...#....##W#',
 '.*.#..S.D.L.',
 '...#....#...']},
-38:{pilot:true,preview:true,revision:1,capacity:3,backbeat:true,target:70,name:'Backbeat',tip:'Use a clock and all unused clocks flip between gold and purple.',map:[
+38:{pilot:true,revision:1,capacity:3,backbeat:true,target:70,name:'Backbeat',tip:'Use a clock and all unused clocks flip between gold and purple.',map:[
 '...#....#...',
 '.*.#..P.#.*.',
 '...#....#...',
@@ -1692,7 +1692,7 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.3.#....#.L.',
 '........D...',
 '...#...S#...']},
-39:{pilot:true,preview:true,revision:1,capacity:3,target:80,name:'The Last Bell',tip:'With three slots full, the bell swaps your marble with the middle slot.',map:[
+39:{pilot:true,revision:1,capacity:3,target:80,name:'The Last Bell',tip:'With three slots full, the bell swaps your marble with the middle slot.',map:[
 '.......#....',
 '.P.#.q.#..*.',
 '...#...#....',
@@ -1712,16 +1712,16 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 };
 // end puzzles
 function boardSet(){
-  // Both retired pilots now open in Main, including restored backups.
-  if(save.wellPilot||save.puzzle)return 'new';
-  if(save.clockPilot)return 'clock';
+  // Retired pilots now open in Main, including restored backups.
+  if(save.clockPilot||save.wellPilot||save.puzzle)return 'new';
+  if(save.aqueductArchive)return 'aqueduct';
   if(save.foundryArchive)return 'foundry';
   return save.workshopArchive?'workshop':save.original?'old':save.archive?'archive':save.refinedArchive?'refined':'new'
 }
 function revision(i){
   const set=boardSet();
   if(set==='old'||set==='archive')return;
-  if(puzzles[i]&&(set==='clock'||(set==='new'&&!puzzles[i].preview)||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
+  if(puzzles[i]&&(set==='new'||(set==='aqueduct'&&i<30)||(set==='foundry'&&i<20)||(set==='workshop'&&i<10)))return puzzles[i];
   return refined[i]
 }
 // Bonus boards are registered lazily beyond the daily slot. They never enter campaign totals.
@@ -4342,7 +4342,7 @@ function recapChapter(status,mastered,opened){
   }
   const title=document.createElement('strong'),preview=document.createElement('small');
   title.textContent=status.earned===30?'★  30 / 30 stars  ★':status.earned+' / 30 stars';
-  const clues=['','Burn through timber and time the crossings.','Ride the currents and find the float switches.','Watch the gears and time your approach.','Combine all four materials in the final vault.'];
+  const clues=['','Burn through timber and time the crossings.','Ride the currents and find the float switches.',revision(30)===puzzles[30]?'Clocks rewind material changes. The board remembers.':'Watch the gears and time your approach.','Combine all four materials in the final vault.'];
   preview.textContent=next<chapters.length?(opened?'':(save.path>=next?'Next · ':'Ahead · ')+chapters[next]+' — ')+clues[next]:
     status.earned===30?'The final chapter is mastered.':'Return for the remaining stars.';
   panel.style.setProperty('--chapterGold',enamel[next]);
@@ -4506,7 +4506,7 @@ function renderMenu(){
   syncBoardTargets();
   theme(chapter);
   $('#book').value=chapter;
-  $('#modeNote').textContent=modes[save.challenge]+' · '+({clock:'Puzzle pilot',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
+  $('#modeNote').textContent=modes[save.challenge]+' · '+({aqueduct:'Aqueduct 5.1',foundry:'Foundry 5.0',workshop:'Workshop 4.9',old:'Original',archive:'Elements',refined:'Refined',new:'Main'})[boardSet()]+' · Change in Settings';
   const {earned,need,cleared}=chapterStatus(chapter);
   if(save.hardcore)$('#modeNote').textContent='Hardcore · '+modes[save.challenge]+' · H = Hardcore stars';
   [...$('#book').options].forEach((o,i)=>o.textContent=(i>save.path?'🔒 ':chapterStatus(i).earned===30?'★ ':'')+(i+1)+' · '+chapters[i]);
@@ -4880,6 +4880,7 @@ function validateBackup({format,records:r}){
  check(c.wellPilot===undefined||typeof c.wellPilot==='boolean');
  check(c.clockPilot===undefined||typeof c.clockPilot==='boolean');
  check(c.puzzle===undefined||typeof c.puzzle==='boolean');
+ check(c.aqueductArchive===undefined||typeof c.aqueductArchive==='boolean');
  check(c.foundryArchive===undefined||typeof c.foundryArchive==='boolean');
  check(c.workshopArchive===undefined||typeof c.workshopArchive==='boolean');
  check(c.refinedArchive===undefined||typeof c.refinedArchive==='boolean');
@@ -5065,7 +5066,8 @@ $('#finish').onchange=e=>{save.finish=+e.target.value;store()};
 $('#layout').onchange=e=>{
   const set=e.target.value;
   save.original=set==='old';save.archive=set==='archive';
-  save.puzzle=false;save.wellPilot=false;save.clockPilot=set==='clock';
+  save.puzzle=false;save.wellPilot=false;save.clockPilot=false;
+  save.aqueductArchive=set==='aqueduct';
   save.foundryArchive=set==='foundry';save.workshopArchive=set==='workshop';
   save.refinedArchive=set==='refined';store()
 };
