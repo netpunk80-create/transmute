@@ -334,7 +334,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="clock">Puzzle pilot</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 31–38 to Rewind, First Chime, Overwind, Mainspring, Echo, The Toll, Time Capsule and Reprise. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot changes Levels 31–39 to Rewind, First Chime, Overwind, Mainspring, Echo, The Toll, Time Capsule, Reprise and Backbeat. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1672,7 +1672,24 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.3......#.G.',
 '...#....##W#',
 '.*.#..S.D.L.',
-'...#....#...']}
+'...#....#...']},
+38:{pilot:true,preview:true,revision:1,capacity:3,backbeat:true,target:70,name:'Backbeat',tip:'Use a clock and all unused clocks flip between gold and purple.',map:[
+'...#....#...',
+'.*.#..P.#.*.',
+'...#....#...',
+'#L###..###L#',
+'............',
+'.....N......',
+'.2.#....#.2.',
+'...##..##...',
+'#####WW#####',
+'......4.#.G.',
+'...#....#...',
+'#~~#######W#',
+'...#.*..#...',
+'.3.#....#.L.',
+'........D...',
+'...#...S#...']}
 };
 // end puzzles
 function boardSet(){
@@ -1838,6 +1855,7 @@ function parse(i){
     if('LNjithk'.includes(ch)&&o.puzzle){
       o.rewind??={clocks:[],past:[],changed:-1};
       if(layout.capacity)o.rewind.capacity=layout.capacity;
+      if(layout.backbeat)o.rewind.backbeat=true;
       if(ch==='N'){p.oldest=true;o.rewind.dual=true}
       if(ch==='j'){p.gear=true;o.rewind.gear=p}
       if(ch==='i'){p.stamp=true;o.rewind.stamp=p}
@@ -2871,6 +2889,8 @@ function drawClocks(simple){
       g.globalAlpha=1-age/.65;circle(.53+age*.67);
       g.lineWidth=.07;g.strokeStyle=p.stamp?'#87d8ff':p.gear?'#74fff2':first?'#fff0a0':'#f7d7ff';g.stroke();g.globalAlpha=1
     }
+    if(!simple&&!used&&w.backbeat&&w.flipped===w.changed&&age<.42)
+      g.scale(Math.max(.08,Math.abs(Math.cos(Math.PI*age/.42))),1);
     if(p.stamp){
       // Two overlapping tiles distinguish the copy from either clock.
       for(const offset of [-.1,.1]){
@@ -3529,6 +3549,22 @@ function exchange(w){
     else toast(L.well?.loss||MAT[take].name+' taken · '+label+' now hold '+w.material+'.',2600)
   }
 }
+function beatLoss(w){
+  const m=ball.mat,past=w.past;
+  if(w.clocks.some(p=>p.spent&&p.y>10)){
+    if(challenge===2&&L.coins.some(c=>!c.got&&c.y<4))return 'A required coin is across the water. Cork is gone.';
+    return
+  }
+  if(m==='ember'){
+    if(!past.includes('cork'))return 'Cork is gone. Ember can’t cross the water.';
+    if(!L.pads.some(p=>p.m==='glass'&&!p.spent))return 'Both glass rings are spent. Ember can’t go back into history.';
+    return
+  }
+  if(!L.pads.some(p=>p.m==='ember'&&!p.spent)&&!past.includes('ember'))
+    return 'Ember is gone. The wooden gate is still closed.';
+  if(!L.open&&m!=='steel'&&!past.includes('steel'))return 'Steel is gone. The plate is still up.';
+  if(m==='glass'&&past.at(-1)==='steel')return 'Steel is newest. The clocks can’t bring back both cork and ember.'
+}
 function repriseLoss(w){
   const dial=w.dial,restored=dial.spent&&dial.target.m;
   const glass=L.pads.some(p=>p.m==='glass'&&p.spent);
@@ -3666,6 +3702,7 @@ function rewindNotice(w,message){
     for(const g of w.tolls)g.closed=!g.paid&&!w.past.length&&!w.capsule?.held;
     w.loss??=w.capsule?capsuleLoss(w):tollLoss(w)
   }
+  else if(w.backbeat)w.loss??=beatLoss(w);
   else if(w.dial)w.loss??=repriseLoss(w);
   else if(w.stamp)w.loss??=echoLoss(w);
   else if(w.gear)w.loss??=springLoss(w);
@@ -3738,6 +3775,14 @@ function rewindStep(w){
     w.dropped=null;
     transform(p,p.oldest?w.past.shift():w.past.pop());
     sfx.powerOff();
+    if(w.backbeat){
+      const unused=w.clocks.filter(q=>!q.spent);
+      for(const q of unused)q.oldest=!q.oldest;
+      w.flipped=w.changed;
+      const note=unused.length===0?'All clocks spent.':unused.length===1?'Last clock flipped.':'Other clocks flipped.';
+      rewindNotice(w,(p.oldest?'Oldest':'Newest')+' taken · '+MAT[ball.mat].name+' · '+note);
+      continue
+    }
     rewindNotice(w,(w.dual?(p.oldest?'Oldest':'Newest')+' taken · ':'Rewound to ')+MAT[ball.mat].name+' · Clock spent.')
   }
 }
@@ -4101,7 +4146,10 @@ function animFail(dt){
   if(k>=1)startLevel(li,true)}
 
 /* ---------- flow ---------- */
-function historyStatus(w){
+function historyStatus(w,gold,purple){
+  if(w.backbeat)return gold+purple?
+    '<div class="dial">Unused clocks · <span style="color:#ffe08b">■ '+gold+' gold</span> ⇄ <span style="color:#e9bcff">● '+purple+' purple</span></div>':
+    '<div class="dial done">All clocks spent</div>';
   if(w.dial){
     const {target,spent}=w.dial;
     if(spent)return '<div class="dial done">✓ Dial spent · '+MAT[target.m].name+' ring '+(target.spent?'used again':'recharged')+'</div>';
@@ -4125,7 +4173,7 @@ function chimeHistory(w){
   if(w.capacity){
     while(items.length<w.capacity)items.push('<span class="vacant">·</span>');
     const effect=turned?(w.past.length===2?' turned pair':' turned'):w.dropped?' shifted':'';
-    return historyStatus(w)+'<div class="memory slots'+effect+'"><strong class="'+(gold?'':'empty')+
+    return historyStatus(w,gold,purple)+'<div class="memory slots'+effect+'"><strong class="'+(gold?'':'empty')+
       '">↷ Oldest</strong>'+items.join('')+'<b class="'+(purple?'':'empty')+'">Newest ↶</b></div>'
   }
   return '<div class="memory"><strong class="'+(gold?'':'empty')+'">↷ '+gold+'</strong>'+
@@ -4189,7 +4237,7 @@ function startLevel(i,retry){
   document.body.classList.toggle('night',i===DAILY);
   $('#quit').textContent=i>DAILY?'Exit to Journal':i===DAILY?'Exit daily':'Exit to levels';
   L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
-  const resizeHistory=$('#rewind').hidden===!!L.rewind||!!$('#rewind .capsule,#rewind .dial')!==!!(L.rewind?.capsule||L.rewind?.dial);
+  const resizeHistory=$('#rewind').hidden===!!L.rewind||!!$('#rewind .capsule,#rewind .dial')!==!!(L.rewind?.capsule||L.rewind?.dial||L.rewind?.backbeat);
   $('#rewind').hidden=!L.rewind;
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
   if(resizeHistory)resize();
