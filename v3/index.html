@@ -157,6 +157,8 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 #rewind .slots .vacant{border:1px dashed #bfa78688;background:#291b1990;color:#cfb89d}
 #rewind .slots strong,#rewind .slots b{font-size:12px}
 #rewind .slots .copied{color:#ecfaff;border-color:#70c7ff;background:#103e79;box-shadow:0 0 5px #208cff88}
+#rewind .slots .middle{border-color:#7affda;color:#b5ffec;background:#094344;box-shadow:0 0 5px #20ffc966}
+#rewind .dial.ready{color:#8bffde}
 #rewind .slots .price{position:relative}
 #rewind .capsule{color:#8ef7ff;font-size:12px;line-height:19px;padding-bottom:3px}
 #rewind .capsule::before{content:"";display:inline-block;vertical-align:-2px;margin-right:6px;width:10px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%,38% 50%)}
@@ -334,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="clock">Puzzle pilot</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 31–39 to Rewind, First Chime, Overwind, Mainspring, Echo, The Toll, Time Capsule, Reprise and Backbeat. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot changes Levels 31–40 to Rewind, First Chime, Overwind, Mainspring, Echo, The Toll, Time Capsule, Reprise, Backbeat and The Last Bell. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1689,7 +1691,24 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '...#.*..#...',
 '.3.#....#.L.',
 '........D...',
-'...#...S#...']}
+'...#...S#...']},
+39:{pilot:true,preview:true,revision:1,capacity:3,target:80,name:'The Last Bell',tip:'With three slots full, the bell swaps your marble with the middle slot.',map:[
+'.......#....',
+'.P.#.q.#..*.',
+'...#...#....',
+'#####W####x#',
+'.......#..xW',
+'.j.#...D...W',
+'...#...#...W',
+'...#.L.#.L.W',
+'i..#...###WW',
+'........#...',
+'##2#....#.N.',
+'...##.###~~~',
+'~~~#....#...',
+'*..#..4.#.L.',
+'.3.#....##W#',
+'..S#*...#.G.']}
 };
 // end puzzles
 function boardSet(){
@@ -1852,13 +1871,14 @@ function parse(i){
       o.map[r]=o.map[r].replaceAll('+','=')
     }
     if('1234'.includes(ch))o.pads.push({...p,m:Object.keys(MAT)['1234'.indexOf(ch)],brittle:true});
-    if('LNjithk'.includes(ch)&&o.puzzle){
+    if('LNjithkq'.includes(ch)&&o.puzzle){
       o.rewind??={clocks:[],past:[],changed:-1};
       if(layout.capacity)o.rewind.capacity=layout.capacity;
       if(layout.backbeat)o.rewind.backbeat=true;
       if(ch==='N'){p.oldest=true;o.rewind.dual=true}
       if(ch==='j'){p.gear=true;o.rewind.gear=p}
       if(ch==='i'){p.stamp=true;o.rewind.stamp=p}
+      if(ch==='q'){p.bell=true;o.rewind.bell=p}
       if(ch==='k')o.rewind.dial=p;
       else if(ch==='t'||ch==='h'){
         if(ch==='h')o.rewind.capsule??={};
@@ -2236,6 +2256,7 @@ const sfx={
     else if(m=='cork'){tone(225,.095,'sine',.29*k,112);hiss(.07,'lowpass',925,.21*k,320)}
     else{tone(300,.08,'triangle',.2*k,200);hiss(.08,'bandpass',2500,.1*k)}},
   coin:()=>{tone(1320,.1,'triangle',.18);tone(1760,.2,'triangle',.18,0,.07)},
+  bell:()=>{tone(392,1.7,'sine',.15);tone(784,1.25,'sine',.085);tone(1184,.76,'sine',.045);tone(1954,.41,'sine',.03)},
   powerOff:()=>tone(520,.4,'sine',.12,110,.25),
   morph:()=>{tone(300,.35,'sine',.2,1200);hiss(.3,'bandpass',800,.08,4000)},
   shatter:()=>{
@@ -2891,6 +2912,21 @@ function drawClocks(simple){
     }
     if(!simple&&!used&&w.backbeat&&w.flipped===w.changed&&age<.42)
       g.scale(Math.max(.08,Math.abs(Math.cos(Math.PI*age/.42))),1);
+    if(p.bell){
+      const ready=!used&&w.past.length===3;
+      circle(.59);g.fillStyle=used?'#393843':ready?'#00605a':'#112e3a';g.fill();
+      g.lineWidth=.075;g.strokeStyle=used?'#938f92':ready?'#82ffdf':'#4eb2a9';g.stroke();
+      if(!simple&&used&&L.age-w.rang<.75){
+        const t=(L.age-w.rang)/.75;
+        g.rotate(.46*(1-t)*Math.sin(19*t));
+        circle(.62+t*.85);g.globalAlpha=1-t;g.strokeStyle='#82ffdf';g.stroke();g.globalAlpha=1
+      }
+      g.fillStyle=used?'#938f92':ready?'#ffdf7e':'#c5efeb';
+      for(const y of [-.35,.31]){g.beginPath();g.arc(0,y,.095,0,7);g.fill()}
+      g.beginPath();g.moveTo(-.38,.22);g.bezierCurveTo(-.19,.02,-.39,-.34,0,-.34);
+      g.bezierCurveTo(.39,-.34,.19,.02,.38,.22);g.closePath();g.fill();
+      g.restore();continue
+    }
     if(p.stamp){
       // Two overlapping tiles distinguish the copy from either clock.
       for(const offset of [-.1,.1]){
@@ -3295,6 +3331,10 @@ function ignite(y,x,n){
       if(challenge===2)L.rewind.loss??='The fire cut off a required coin.';
       toast(L.rewind.loss?L.rewind.loss+' Restart to reset.':'The fire cut off a coin. You can still finish.')
     }
+    else if(L.rewind?.bell){
+      if(L.rewind.loss)toast(L.rewind.loss+' Restart to reset.',5000);
+      else if(L.coins.some(c=>c.y<3&&!c.got))toast('The fire cut off a coin. You can still finish.')
+    }
     else if(L.rewind?.stamp&&L.coins.some(c=>c.x<8&&!c.got)){
       if(challenge===2)L.rewind.loss??='The fire cut off a required coin.';
       toast(L.rewind.loss?L.rewind.loss+' Restart to reset.':'The fire cut off a coin. You can still finish.')
@@ -3549,6 +3589,25 @@ function exchange(w){
     else toast(L.well?.loss||MAT[take].name+' taken · '+label+' now hold '+w.material+'.',2600)
   }
 }
+function bellLoss(w){
+  const m=ball.mat,h=w.past,rang=w.bell.spent;
+  const ember=L.pads.some(p=>p.m==='ember'&&p.spent);
+  const first=w.clocks.some(p=>p.y<9&&!p.gear&&!p.stamp&&!p.bell&&p.spent);
+  if(!rang&&ember&&m!=='ember')return 'The ember ring is spent. The bell can’t get the fire back.';
+  if(rang&&!L.open&&m==='cork')return 'The bell took cork. The crossing still needs it.';
+  if(rang&&!L.open&&m!=='steel'&&!h.includes('steel'))return 'Steel is gone. The plate is still up.';
+  if(w.stamp.spent){
+    if(!rang&&(m!=='ember'||h[0]!=='cork'||h[1]!=='steel'))return 'The copy filled the wrong slot. The stamp is spent.';
+    if(rang&&(m==='glass'||m==='steel'&&h.at(-1)!=='ember'))return 'The stamp is spent. There’s too little fire left.'
+  }
+  if(w.clocks.some(p=>p.oldest&&p.spent)&&m==='cork'&&!h.includes('ember'))
+    return 'No ember remains for the last gate.';
+  if(challenge===2){
+    if(!L.open&&(first||ember&&!w.gear.spent)||L.open&&m==='ember'&&L.coins.some(c=>c.y<3&&!c.got))
+      return 'Glass won’t reach the tower coin. Master needs all three.';
+    if(w.clocks.some(p=>p.y>11&&p.spent)&&L.coins.some(c=>!c.got))return 'A required coin is across the water.'
+  }
+}
 function beatLoss(w){
   const m=ball.mat,past=w.past;
   if(w.clocks.some(p=>p.spent&&p.y>10)){
@@ -3702,6 +3761,7 @@ function rewindNotice(w,message){
     for(const g of w.tolls)g.closed=!g.paid&&!w.past.length&&!w.capsule?.held;
     w.loss??=w.capsule?capsuleLoss(w):tollLoss(w)
   }
+  else if(w.bell)w.loss??=bellLoss(w);
   else if(w.backbeat)w.loss??=beatLoss(w);
   else if(w.dial)w.loss??=repriseLoss(w);
   else if(w.stamp)w.loss??=echoLoss(w);
@@ -3757,6 +3817,14 @@ function rewindStep(w){
     if(d>.6)p.inside=false;
     if(d>=.43||p.inside)continue;
     p.inside=true;
+    if(p.bell){
+      if(w.past.length!==3){toast('The bell needs all three slots filled. It’s still ready.',2400);continue}
+      const before=ball.mat,next=w.past[1];
+      p.spent=true;w.past[1]=before;w.rang=w.changed=L.age;w.dropped=null;
+      transform(p,next);sfx.bell();
+      rewindNotice(w,'Bell · '+MAT[next].name+' out, '+MAT[before].name+' in the middle.');
+      continue
+    }
     if(p.stamp){
       p.spent=true;remember(w,ball.mat);w.copied=w.changed;
       sfx.plate();buzz(30);
@@ -4147,6 +4215,11 @@ function animFail(dt){
 
 /* ---------- flow ---------- */
 function historyStatus(w,gold,purple){
+  if(w.bell){
+    if(w.bell.spent)return '<div class="dial done">✓ Bell spent</div>';
+    if(w.past.length<3)return '<div class="dial">Bell · '+w.past.length+' / 3 slots filled</div>';
+    return '<div class="dial ready">Bell · '+MAT[ball.mat].name+' ⇄ '+MAT[w.past[1]].name+' in middle</div>'
+  }
   if(w.backbeat)return gold+purple?
     '<div class="dial">Unused clocks · <span style="color:#ffe08b">■ '+gold+' gold</span> ⇄ <span style="color:#e9bcff">● '+purple+' purple</span></div>':
     '<div class="dial done">All clocks spent</div>';
@@ -4163,12 +4236,13 @@ function historyStatus(w,gold,purple){
 }
 function chimeHistory(w){
   const gold=w.clocks.filter(p=>p.oldest&&!p.spent).length;
-  const purple=w.clocks.filter(p=>!p.oldest&&!p.gear&&!p.stamp&&!p.spent).length;
+  const purple=w.clocks.filter(p=>!p.oldest&&!p.gear&&!p.stamp&&!p.bell&&!p.spent).length;
   const turned=w.gear&&w.turned===w.changed;
   const items=w.past.map((m,i)=>{
     const first=gold&&i===0,last=purple&&i===w.past.length-1;
     const effect=i!==w.past.length-1?'':turned?' moved':w.copied===w.changed?' copied':!w.capsule&&w.tolls?.some(g=>!g.paid)?' price':'';
-    return '<span class="'+(first?'first ':'')+(last?'last':'')+effect+'">'+MAT[m].name+'</span>'
+    const middle=w.bell&&!w.bell.spent&&w.past.length===3&&i===1;
+    return '<span class="'+(first?'first ':'')+(middle?'middle ':'')+(last?'last':'')+effect+'">'+MAT[m].name+'</span>'
   });
   if(w.capacity){
     while(items.length<w.capacity)items.push('<span class="vacant">·</span>');
@@ -4237,7 +4311,7 @@ function startLevel(i,retry){
   document.body.classList.toggle('night',i===DAILY);
   $('#quit').textContent=i>DAILY?'Exit to Journal':i===DAILY?'Exit daily':'Exit to levels';
   L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
-  const resizeHistory=$('#rewind').hidden===!!L.rewind||!!$('#rewind .capsule,#rewind .dial')!==!!(L.rewind?.capsule||L.rewind?.dial||L.rewind?.backbeat);
+  const resizeHistory=$('#rewind').hidden===!!L.rewind||!!$('#rewind .capsule,#rewind .dial')!==!!(L.rewind?.capsule||L.rewind?.dial||L.rewind?.backbeat||L.rewind?.bell);
   $('#rewind').hidden=!L.rewind;
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
   if(resizeHistory)resize();
