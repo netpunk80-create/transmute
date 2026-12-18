@@ -159,6 +159,16 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 @media(prefers-reduced-motion:no-preference){
   body:not(.lowFX) #rewind .slots.shifted span{animation:historySlide .32s ease-out}
   @keyframes historySlide{from{transform:translateX(12px);background:#82532f}}
+  body:not(.lowFX) #rewind .turned span:not(.vacant){animation:gearSlide .46s ease-out}
+  body:not(.lowFX) #rewind .turned span.moved:not(.vacant){animation:gearTurn .46s ease-in-out;position:relative}
+  @keyframes gearSlide{from{transform:translateX(calc(100% + var(--gap)))}}
+  @keyframes gearTurn{
+    from{transform:translateX(calc((-100% - var(--gap)) * var(--steps)))}
+    50%{transform:translate(calc((-50% - var(--gap)/2) * var(--steps)),-7px);background:#00665f;color:white;border-color:#72fff1}
+  }
+  #rewind .turned{--gap:5px;--steps:2}
+  #rewind .turned.pair{--steps:1}
+  @media(max-width:350px){#rewind .turned{--gap:3px}}
 }
 @media(max-width:350px){#rewind .memory{font-size:11px;gap:3px}#rewind .memory span{padding:1px 3px}}
 .mats canvas{display:inline-block;vertical-align:middle;width:32px;height:32px;margin-right:7px}
@@ -312,7 +322,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="clock">Puzzle pilot</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 31–33 to Rewind, First Chime and Overwind. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot changes Levels 31–34 to Rewind, First Chime, Overwind and Mainspring. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1565,7 +1575,24 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.L..#..~~W.G',
 '....W====W..',
 '...##..~~W..',
-'..*.#..~~W..']}
+'..*.#..~~W..']},
+33:{pilot:true,preview:true,revision:1,capacity:3,target:60,name:'Mainspring',tip:'The teal gear moves the oldest material to the newest slot once.',map:[
+'...#....#...',
+'.G.D..S.#.*.',
+'...#....#...',
+'####...2xx..',
+'...#....#.3.',
+'.N.###~~~###',
+'...#~~~~~~##',
+'##W#~~.##...',
+'..W#..*.j...',
+'..W#....#.4.',
+'..W######...',
+'##W#....#.L.',
+'..WW....2W..',
+'...#....#...',
+'.L.#....##2#',
+'...#..P.#.*.' ]}
 };
 // end puzzles
 function boardSet(){
@@ -1728,10 +1755,11 @@ function parse(i){
       o.map[r]=o.map[r].replaceAll('+','=')
     }
     if('1234'.includes(ch))o.pads.push({...p,m:Object.keys(MAT)['1234'.indexOf(ch)],brittle:true});
-    if((ch==='L'||ch==='N')&&o.puzzle){
+    if((ch==='L'||ch==='N'||ch==='j')&&o.puzzle){
       o.rewind??={clocks:[],past:[],changed:-1};
       if(layout.capacity)o.rewind.capacity=layout.capacity;
       if(ch==='N'){p.oldest=true;o.rewind.dual=true}
+      if(ch==='j'){p.gear=true;o.rewind.gear=p}
       o.rewind.clocks.push(p)
     }
     if(ch==='R')o.rotors.push(p);
@@ -2681,7 +2709,21 @@ function drawClocks(simple){
     const circle=r=>{g.beginPath();g.arc(0,0,r,0,7)};
     if(!simple&&!used&&age<.65){
       g.globalAlpha=1-age/.65;circle(.53+age*.67);
-      g.lineWidth=.07;g.strokeStyle=first?'#fff0a0':'#f7d7ff';g.stroke();g.globalAlpha=1
+      g.lineWidth=.07;g.strokeStyle=p.gear?'#74fff2':first?'#fff0a0':'#f7d7ff';g.stroke();g.globalAlpha=1
+    }
+    if(p.gear){
+      g.fillStyle=used?'#837e7b':'#47ffed';g.strokeStyle='#092126';g.lineWidth=.055;
+      g.beginPath();
+      for(let i=0;i<32;i++){
+        const a=(i-.5)*Math.PI/16,r=i%4<2?.59:.47;
+        g.lineTo(Math.cos(a)*r,Math.sin(a)*r)
+      }
+      g.closePath();g.fill();g.stroke();
+      circle(.389);g.fillStyle=used?'#383239':'#005255';g.fill();
+      g.strokeStyle=g.fillStyle=used?'#aaa19a':'#f1fffd';g.lineWidth=.086;
+      g.beginPath();g.arc(0,0,.235,1.6,6.45);g.stroke();
+      g.beginPath();g.moveTo(.08,-.06);g.lineTo(.35,-.06);g.lineTo(.2,.18);g.fill();
+      g.restore();continue
     }
     if(first){
       g.beginPath();g.roundRect(-.53,-.53,1.06,1.06,.16)
@@ -3297,6 +3339,20 @@ function exchange(w){
     else toast(L.well?.loss||MAT[take].name+' taken · '+label+' now hold '+w.material+'.',2600)
   }
 }
+function springLoss(w){
+  const glassSpent=L.pads.some(p=>p.m==='glass'&&p.y>14&&p.spent);
+  const gold=w.clocks.some(p=>p.oldest&&p.spent);
+  if(L.open){
+    if(gold&&ball.mat==='glass')return 'The gold clock is spent. Cork is out of reach.';
+    return
+  }
+  const middle=L.pads.some(p=>p.m==='glass'&&p.x<9&&p.y>12&&p.spent);
+  if(!middle&&w.clocks.some(p=>!p.gear&&p.x>9&&p.spent))return 'The east clock is spent. The glass ring is still active.';
+  if((middle&&!w.gear.spent)||(glassSpent&&!w.past.includes('steel')&&ball.mat!=='steel'))
+    return 'Steel dropped out. The plate still needs it.';
+  if(glassSpent)return 'That glass ring changed the order. The plate is still up.';
+  if(ball.mat!=='steel'&&w.clocks.some(p=>p.x<3&&p.spent))return 'The clock gave '+MAT[ball.mat].name+'. The plate still needs steel.'
+}
 function overwindLoss(w){
   const {past,clocks}=w,m=ball.mat;
   const gold=clocks.some(p=>p.oldest&&p.spent),purple=clocks.some(p=>!p.oldest&&p.spent);
@@ -3339,7 +3395,8 @@ function rewindNotice(w,message){
   const left=w.clocks.filter(p=>!p.spent).length;
   const can=m=>ball.mat===m||w.past.slice(Math.max(0,w.past.length-left)).includes(m);
   const fresh=m=>L.pads.some(p=>p.m===m&&!p.spent);
-  if(w.capacity)w.loss??=overwindLoss(w);
+  if(w.gear)w.loss??=springLoss(w);
+  else if(w.capacity)w.loss??=overwindLoss(w);
   else if(w.dual)w.loss??=chimeLoss(w);
   else if(!w.loss){
     if(fresh('cork')){
@@ -3360,6 +3417,13 @@ function rewindStep(w){
     if(d>.6)p.inside=false;
     if(d>=.43||p.inside)continue;
     p.inside=true;
+    if(p.gear){
+      if(w.past.length<2){toast('The gear needs two filled slots. It’s still ready.',2400);continue}
+      p.spent=true;w.changed=w.turned=L.age;w.dropped=null;
+      const moved=w.past.shift();w.past.push(moved);
+      sfx.plate();buzz(30);
+      rewindNotice(w,MAT[moved].name+' moved from oldest to newest.');continue
+    }
     if(!w.past.length){toast('No change to undo. This clock is still ready.',2400);continue}
     p.spent=true;w.changed=L.age;
     w.dropped=null;
@@ -3730,14 +3794,16 @@ function animFail(dt){
 /* ---------- flow ---------- */
 function chimeHistory(w){
   const gold=w.clocks.filter(p=>p.oldest&&!p.spent).length;
-  const purple=w.clocks.filter(p=>!p.oldest&&!p.spent).length;
+  const purple=w.clocks.filter(p=>!p.oldest&&!p.gear&&!p.spent).length;
+  const turned=w.gear&&w.turned===w.changed;
   const items=w.past.map((m,i)=>{
     const first=gold&&i===0,last=purple&&i===w.past.length-1;
-    return '<span class="'+(first?'first ':'')+(last?'last':'')+'">'+MAT[m].name+'</span>'
+    return '<span class="'+(first?'first ':'')+(last?'last':'')+(turned&&i===w.past.length-1?' moved':'')+'">'+MAT[m].name+'</span>'
   });
   if(w.capacity){
     while(items.length<w.capacity)items.push('<span class="vacant">·</span>');
-    return '<div class="memory slots'+(w.dropped?' shifted':'')+'"><strong class="'+(gold?'':'empty')+
+    const effect=turned?(w.past.length===2?' turned pair':' turned'):w.dropped?' shifted':'';
+    return '<div class="memory slots'+effect+'"><strong class="'+(gold?'':'empty')+
       '">↷ Oldest</strong>'+items.join('')+'<b class="'+(purple?'':'empty')+'">Newest ↶</b></div>'
   }
   return '<div class="memory"><strong class="'+(gold?'':'empty')+'">↷ '+gold+'</strong>'+
