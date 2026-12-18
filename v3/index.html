@@ -336,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot includes First Light, The Loan and Watermark at Levels 41–43. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes the new Vault puzzles through Level 44, Fire Assay. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -452,7 +452,7 @@ body.lowFX *{animation:none!important;transition:none!important}
   <p class="note">On iPhone, tilting can flip the screen. To stop it, swipe down from the top right corner to open Control Center and turn on Rotation Lock (the padlock with an arrow).</p>
 </div></div>
 
-<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=51-31"></script><script>
+<script src="daily.js"></script><script src="three.min.js"></script><script src="worlds.js?v=43"></script><script src="workshop.js?v=52-44"></script><script>
 {
 // Tiles: # wall  W wooden gate  M magnet  D iron door  P brass plate  ~ water  x cracked boards (puzzle boards: embers burn them into pits)
 //        O hole  * coin  S start  G goal  s/g/c/e pads for steel/glass/cork/ember
@@ -1760,7 +1760,25 @@ waterSockets:{2:9,5:9,9:2,12:2},map:[
 '##%######@##',
 '...######...',
 '..P......1..',
-'............']}
+'............']},
+43:{pilot:true,preview:true,revision:1,target:75,name:'Fire Assay',tip:'Fire spreads through connected timber. Gold never burns.',
+waterSockets:{2:3},map:[
+'#*###..##..#',
+'#2###..##.*.',
+'...%....@...',
+'#1###..###x#',
+'...##..###2#',
+'#..#4..##...',
+'G#=##..##=##',
+'DW=##..##=WP',
+'##=W#..#W=W#',
+'...W....W...',
+'..###..###..',
+'..########..',
+'...%....@...',
+'#D###S.###D#',
+'.3.##D###.4.',
+'#..##*###..#']}
 };
 // end puzzles
 function boardSet(){
@@ -3115,6 +3133,36 @@ function dividedSun(g,r,ink,light){
 }
 function drawCrest(){
   const g=ctx;
+  if(li===43){
+    // Each enamel panel records the ignition of the timber above it.
+    g.save();g.scale(cs,cs);g.translate(6,11);
+    const t=quietFX()?0:L.age;
+    for(const side of [-1,1]){
+      const lit=L.lit?.has(9*COLS+(side<0?3:8));
+      g.save();g.translate(side*2.5,0);
+      const enamel=g.createRadialGradient(0,0,.06,0,0,1.62);
+      enamel.addColorStop(0,lit?'#ef6a1d':'#50273a');
+      enamel.addColorStop(.57,lit?'#772115':'#2c1828');enamel.addColorStop(1,'#140e1d');
+      g.fillStyle=enamel;g.fillRect(-1.45,-.95,2.9,1.9);
+      g.strokeStyle=lit?'#ffce70':'#b28859';g.lineWidth=.04;
+      g.strokeRect(-1.35,-.85,2.7,1.7);
+      g.beginPath();g.arc(0,0,.72,0,7);g.stroke();
+      for(const x of [-1,1]){
+        g.save();g.translate(x*1.05,0);g.scale(.68,1.6);g.rotate(Math.PI/4);
+        g.fillStyle=lit?'#ffe298':'#a35838';g.fillRect(-.14,-.14,.28,.28);g.restore()
+      }
+      g.scale(side,lit?1+.046*Math.sin(t*6+side):1);
+      g.beginPath();g.moveTo(-.07,-.62);
+      g.bezierCurveTo(.02,-.27,-.54,-.12,-.39,.27);
+      g.bezierCurveTo(-.18,.8,.65,.49,.36,-.18);
+      g.quadraticCurveTo(.34,.01,.2,.05);g.quadraticCurveTo(.27,-.31,-.07,-.62);
+      g.fillStyle=lit?'#ffec91':'#d58a52';g.fill();
+      g.beginPath();g.moveTo(0,-.07);g.bezierCurveTo(.02,.14,.39,.33,0,.52);
+      g.bezierCurveTo(-.29,.41,-.18,.14,0,-.07);g.fillStyle=lit?'#fffde1':'#602338';g.fill();
+      g.restore()
+    }
+    g.restore();return
+  }
   if(li===42){
     g.save();g.scale(cs,cs);g.translate(6,11);
     const sky=g.createLinearGradient(0,-1,0,1);
@@ -3443,6 +3491,11 @@ function burn(r,c){
   ignite(r,c,26);
   for(const [y,x,d] of cells.slice(1))L.fire.push({y,x,at:L.age+d*FIRE_STEP});
   buildBg();sfx.burn();buzz([20,30,20]);
+  if(li===43&&L.gold){
+    goldNotice(L.gold);
+    if(!L.gold.loss&&cells.length>1)toast('The timber is burning. The gold is intact.',2600);
+    return
+  }
   if(L.rewind?.dual&&cells.some(([y,x])=>y===3&&x===4)){
     if(L.pads.some(p=>p.m==='cork'&&!p.spent))L.rewind.loss??='The crossing burned. The cork ring is cut off.';
     else if(challenge===2&&L.coins.some(c=>c.x<3&&c.y<5&&!c.got))L.rewind.loss??='A required coin is cut off.';
@@ -4118,9 +4171,28 @@ function watermarkLoss(g,pair){
     if((other.col>6)!==east&&(steel||east))return 'Both crossings here have lost their gold.'
   }
 }
+function assayLoss(pair){
+  // The whole timber run is committed on contact, even during propagation.
+  const west=L.lit?.has(9*COLS+3),east=L.lit?.has(9*COLS+8);
+  if(west&&!L.open)return 'The west bridge burned while the doors were shut.';
+  const m=ball.mat;
+  if(pair){
+    if(pair.row===12&&ball.x<3&&!west)return 'The gold moved. The timber gate is still shut.';
+    if(pair.row===2&&m!=='cork'){
+      if(ball.x>=9)return 'The gold moved away. The east bank is cut off.';
+      if(ball.x<3&&!east)return 'The gold moved away. The east gate is still sealed.';
+      if(ball.x<3&&m==='ember'&&L.open)return 'The steel ring is dark. Ember cannot cross back.'
+    }
+  }else if(m==='glass'&&ball.x<2&&ball.y<2){
+    if(L.pads.some(p=>p.m==='cork'&&p.spent))return 'The cork is gone. Water blocks the goal.';
+    if(!L.open&&L.pads.some(p=>p.m==='steel'&&p.spent))return 'The steel ring is dark. The plate is still up.'
+  }else if(m==='cork'&&!west)return 'The last ember went out. Timber still blocks the goal.';
+  else if(challenge===2&&m==='ember'&&L.open&&L.pads.some(p=>p.y===1.5&&!p.spent))
+    return 'A lit glass ring cuts off a required coin.'
+}
 function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
+  const loss=li===43?assayLoss(pair):li===42?watermarkLoss(g,pair):li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){

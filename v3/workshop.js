@@ -95,8 +95,9 @@ function workshop(T,host,levels,field,paintPad,visualScale){
  }
  const red=metal(0xdd3825,.32,.28),mint=metal(0x69ebdb);
  // Keep timber and iron distinct from these chapters' wall textures.
- const timber=L.well||L.rewind?metal(0xdc893e,.76,.02):wood;
- const doorBars=L.well||L.rewind?metal(0xd9efff,.38,.38):iron;
+ const vaultTimber=L.gold&&map.some(row=>row.includes('W'));
+ const timber=L.well||L.rewind||vaultTimber?metal(0xdc893e,.76,.02):wood;
+ const doorBars=L.well||L.rewind||vaultTimber?metal(0xd9efff,.38,.38):iron;
  const emberLight=new T.MeshBasicMaterial({color:0xffbb50});
  for(let j=0;j<16;j++)for(let i=0;i<12;i++){
    const ch=map[j][i],x=i+.5,y=j+.5;
@@ -153,7 +154,7 @@ function workshop(T,host,levels,field,paintPad,visualScale){
      // Wooden bridge over water; it burns away with the wood it touches.
      const group=new T.Group();scene.add(group);gates.push({i,j,group});
      const vertical=map[j-1]?.[i]==='='||map[j+1]?.[i]==='=';
-     for(let n=-1.5;n<=1.5;n++)block(x+(vertical?0:n*.245),y+(vertical?n*.245:0),vertical?.98:.22,vertical?.22:.98,.02,.07,L.exchangePlate?timber:wood,group);
+     for(let n=-1.5;n<=1.5;n++)block(x+(vertical?0:n*.245),y+(vertical?n*.245:0),vertical?.98:.22,vertical?.22:.98,.02,.07,L.exchangePlate||vaultTimber?timber:wood,group);
      for(const a of [-.38,.38])for(const b of [-.38,.38])disc(x+a,y+b,.035,.095,brass,group)
    }
    if(ch==='*'){
