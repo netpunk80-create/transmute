@@ -158,6 +158,11 @@ body.forge,body.forge .ov,body.forge #home{background:radial-gradient(ellipse at
 #rewind .slots strong,#rewind .slots b{font-size:12px}
 #rewind .slots .copied{color:#ecfaff;border-color:#70c7ff;background:#103e79;box-shadow:0 0 5px #208cff88}
 #rewind .slots .price{position:relative}
+#rewind .capsule{color:#8ef7ff;font-size:12px;line-height:19px;padding-bottom:3px}
+#rewind .capsule::before{content:"";display:inline-block;vertical-align:-2px;margin-right:6px;width:10px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%,38% 50%)}
+#rewind .capsule.held{color:#ffe49c}
+#rewind .capsule.done{color:#94ecbf}
+#rewind .capsule.done::before{content:"✓";background:none;clip-path:none;vertical-align:0}
 #rewind .slots .price::after{content:"−";position:absolute;right:-4px;top:-7px;background:#ac1527;color:white;border:1px solid #ff9f90;border-radius:50%;width:12px;font:bold 13px/12px system-ui}
 @media(prefers-reduced-motion:no-preference){
   body:not(.lowFX) #rewind .slots .copied{animation:stampIn .38s ease-out}
@@ -327,7 +332,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.1</option><option value="clock">Puzzle pilot</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes Levels 31–36 to Rewind, First Chime, Overwind, Mainspring, Echo and The Toll. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot changes Levels 31–37 to Rewind, First Chime, Overwind, Mainspring, Echo, The Toll and Time Capsule. Choose Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1631,7 +1636,24 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '.3.#..*.#..*',
 '...###..####',
 '...xx2.S.D.G',
-'...###..####']}
+'...###..####']},
+36:{pilot:true,preview:true,revision:1,capacity:3,target:65,name:'Time Capsule',tip:'One hourglass stores your newest memory. The other returns it as newest.',map:[
+'...#....#...',
+'.*.h....#.G.',
+'...#...x##W#',
+'.....##2#...',
+'.....##.#.L.',
+'.3.#.#.S##D#',
+'...#.#.D#~~~',
+'~~~#W##*#~~~',
+'~~~#...##...',
+'.4.W....h...',
+'...#....#...',
+'####2##D####',
+'...#x##.#...',
+'.N......#.L.',
+'...#.P......',
+'*..#....#...']}
 };
 // end puzzles
 function boardSet(){
@@ -1794,13 +1816,14 @@ function parse(i){
       o.map[r]=o.map[r].replaceAll('+','=')
     }
     if('1234'.includes(ch))o.pads.push({...p,m:Object.keys(MAT)['1234'.indexOf(ch)],brittle:true});
-    if('LNjit'.includes(ch)&&o.puzzle){
+    if('LNjith'.includes(ch)&&o.puzzle){
       o.rewind??={clocks:[],past:[],changed:-1};
       if(layout.capacity)o.rewind.capacity=layout.capacity;
       if(ch==='N'){p.oldest=true;o.rewind.dual=true}
       if(ch==='j'){p.gear=true;o.rewind.gear=p}
       if(ch==='i'){p.stamp=true;o.rewind.stamp=p}
-      if(ch==='t'){
+      if(ch==='t'||ch==='h'){
+        if(ch==='h')o.rewind.capsule??={};
         const gate={...p,toll:true,closed:true};
         (o.rewind.tolls??=[]).push(gate);o.gates.push(gate);
         o.map[r]=o.map[r].slice(0,c)+'T'+o.map[r].slice(c+1)
@@ -2572,6 +2595,24 @@ function drawWellGate(g){
 function drawToll(g){
   const b=ctx,price=L.rewind.past.at(-1);
   b.save();
+  const capsule=L.rewind.capsule;
+  if(capsule&&!g.paid){
+    const filled=capsule.held;
+    b.lineCap=b.lineJoin='round';
+    b.fillStyle=filled?'#63400d':'#073956';b.strokeStyle=filled?'#ffde7d':'#75f5ff';
+    b.lineWidth=.065;b.beginPath();b.roundRect(-.48,-.45,.96,.9,.16);b.fill();b.stroke();
+    for(const y of [-.47,.47]){
+      b.beginPath();b.moveTo(-.49,y);b.lineTo(.49,y);b.stroke()
+    }
+    b.beginPath();b.moveTo(-.235,-.3);b.lineTo(.235,-.3);
+    b.lineTo(-.235,.3);b.lineTo(.235,.3);b.closePath();
+    b.lineWidth=.055;b.strokeStyle='#fff';b.stroke();
+    b.fillStyle='#ffe077';b.beginPath();b.moveTo(-.15,-.22);b.lineTo(.15,-.22);b.lineTo(0,0);b.fill();
+    if(filled){
+      b.translate(.02,.015);b.scale(.57,.57);paintPad(b,filled[0])
+    }
+    b.restore();return
+  }
   const ink=g.paid?'#93ffce':'#ff9780';
   b.lineJoin=b.lineCap='round';
   for(const x of [-.46,.46]){
@@ -3177,6 +3218,10 @@ function ignite(y,x,n){
       if(challenge===2)L.well.loss='The coin is cut off. Master Challenge needs all three.';
       toast(L.well.loss||'The coin is cut off. You can still finish this run.')
     }
+    else if(L.rewind?.capsule&&x===7&&y===2){
+      if(challenge===2)L.rewind.loss??='The fire cut off a required coin.';
+      toast(L.rewind.loss?L.rewind.loss+' Restart to reset.':'The fire cut off a coin. You can still finish.')
+    }
     else if(L.rewind?.stamp&&L.coins.some(c=>c.x<8&&!c.got)){
       if(challenge===2)L.rewind.loss??='The fire cut off a required coin.';
       toast(L.rewind.loss?L.rewind.loss+' Restart to reset.':'The fire cut off a coin. You can still finish.')
@@ -3431,6 +3476,25 @@ function exchange(w){
     else toast(L.well?.loss||MAT[take].name+' taken · '+label+' now hold '+w.material+'.',2600)
   }
 }
+function capsuleLoss(w){
+  const {held,returned}=w.capsule;
+  const glass=L.pads.some(p=>p.m==='glass'&&p.y>10&&p.spent);
+  const link=L.lit?.has(7*COLS+4);
+  const gold=w.clocks.some(p=>p.oldest&&p.spent);
+  const purple=w.clocks.some(p=>!p.oldest&&p.y>10&&p.spent);
+  if(held==='glass')return 'Glass stored. There’s no room left for the memories you need.';
+  if(returned&&!glass)return MAT[returned].name+' returned too soon. Both gates are spent.';
+  if(glass){
+    if(!held&&!returned)return 'Steel dropped out of history. The plate is still up.';
+    if(held==='cork'&&!link)return 'Wood blocks the other hourglass. Cork is trapped.';
+    if(returned==='cork'&&!L.open)return 'Cork returned before the plate went down. Steel dropped out.';
+    if(gold&&held==='steel')return 'The gold clock took glass. Steel is still stored.';
+    if(purple&&held)return 'The purple clock took ember. The capsule is still full.';
+    if(!L.open&&gold&&returned==='steel')return 'The gold clock took cork before the plate went down.'
+  }
+  if(challenge===2&&w.clocks.some(p=>p.y<6&&p.spent)&&L.coins.some(c=>!c.got))
+    return 'A required coin is across the water. Cork is gone.'
+}
 function tollLoss(w){
   const paid=m=>w.tolls.some(g=>g.paid===m);
   const gold=w.clocks.some(p=>p.oldest&&p.spent);
@@ -3527,8 +3591,8 @@ function rewindNotice(w,message){
   const can=m=>ball.mat===m||w.past.slice(Math.max(0,w.past.length-left)).includes(m);
   const fresh=m=>L.pads.some(p=>p.m===m&&!p.spent);
   if(w.tolls){
-    for(const g of w.tolls)g.closed=!g.paid&&!w.past.length;
-    w.loss??=tollLoss(w)
+    for(const g of w.tolls)g.closed=!g.paid&&!w.past.length&&!w.capsule?.held;
+    w.loss??=w.capsule?capsuleLoss(w):tollLoss(w)
   }
   else if(w.stamp)w.loss??=echoLoss(w);
   else if(w.gear)w.loss??=springLoss(w);
@@ -3553,6 +3617,18 @@ function remember(w,material){
 function rewindStep(w){
   if(w.tolls)for(const g of w.tolls){
     if(g.paid||g.closed||Math.hypot(g.x-ball.x,g.y-ball.y)>=.43)continue;
+    if(w.capsule){
+      const c=w.capsule;
+      if(c.held){
+        g.paid=c.returned=c.held;c.held=null;remember(w,c.returned)
+      }else{
+        g.paid=c.held=w.past.pop();w.changed=L.age;w.dropped=null
+      }
+      sfx.plate();buzz(30);
+      const note=c.held?' stored. The other gate will return it.':' returned to the newest slot.';
+      rewindNotice(w,MAT[g.paid].name+note+(w.dropped?' '+MAT[w.dropped].name+' dropped out.':''));
+      continue
+    }
     g.paid=w.past.pop();w.changed=L.age;w.dropped=null;
     sfx.plate();buzz(30);
     rewindNotice(w,'Gate paid with '+MAT[g.paid].name+'. It stays open.')
@@ -3940,19 +4016,26 @@ function animFail(dt){
   if(k>=1)startLevel(li,true)}
 
 /* ---------- flow ---------- */
+function capsuleStatus(w){
+  const c=w.capsule;
+  if(!c)return '';
+  if(c.returned)return '<div class="capsule done">Both hourglasses spent</div>';
+  if(c.held)return '<div class="capsule held">Stored · '+MAT[c.held].name+'</div>';
+  return '<div class="capsule">'+(w.past.length?'Ready to store · '+MAT[w.past.at(-1)].name:'Capsule empty')+'</div>'
+}
 function chimeHistory(w){
   const gold=w.clocks.filter(p=>p.oldest&&!p.spent).length;
   const purple=w.clocks.filter(p=>!p.oldest&&!p.gear&&!p.stamp&&!p.spent).length;
   const turned=w.gear&&w.turned===w.changed;
   const items=w.past.map((m,i)=>{
     const first=gold&&i===0,last=purple&&i===w.past.length-1;
-    const effect=i!==w.past.length-1?'':turned?' moved':w.copied===w.changed?' copied':w.tolls?.some(g=>!g.paid)?' price':'';
+    const effect=i!==w.past.length-1?'':turned?' moved':w.copied===w.changed?' copied':!w.capsule&&w.tolls?.some(g=>!g.paid)?' price':'';
     return '<span class="'+(first?'first ':'')+(last?'last':'')+effect+'">'+MAT[m].name+'</span>'
   });
   if(w.capacity){
     while(items.length<w.capacity)items.push('<span class="vacant">·</span>');
     const effect=turned?(w.past.length===2?' turned pair':' turned'):w.dropped?' shifted':'';
-    return '<div class="memory slots'+effect+'"><strong class="'+(gold?'':'empty')+
+    return capsuleStatus(w)+'<div class="memory slots'+effect+'"><strong class="'+(gold?'':'empty')+
       '">↷ Oldest</strong>'+items.join('')+'<b class="'+(purple?'':'empty')+'">Newest ↶</b></div>'
   }
   return '<div class="memory"><strong class="'+(gold?'':'empty')+'">↷ '+gold+'</strong>'+
@@ -4016,8 +4099,10 @@ function startLevel(i,retry){
   document.body.classList.toggle('night',i===DAILY);
   $('#quit').textContent=i>DAILY?'Exit to Journal':i===DAILY?'Exit daily':'Exit to levels';
   L=parse(i);ball={x:L.s.x,y:L.s.y,vx:0,vy:0,s:1,a:1,mat:'steel',rot:0,cool:0,hide:false,onWater:false};
-  if($('#rewind').hidden===!!L.rewind){$('#rewind').hidden=!L.rewind;resize()}
+  const resizeHistory=$('#rewind').hidden===!!L.rewind||!!$('#rewind .capsule')!==!!L.rewind?.capsule;
+  $('#rewind').hidden=!L.rewind;
   timer=0;running=false;got=0;mode='play';parts.length=0;lastGear=-1;lastGate='';wasWet=false;score();buildBg();hud();
+  if(resizeHistory)resize();
   $('#menu').classList.remove('on');$('#win').classList.remove('on');
   beginRun();
   if(!retry)toast((i>=DAILY?'':challenge?modes[challenge]+' · '+fmt(targets[i])+' · ':'Star under '+fmt(targets[i])+(boardTip()?' · ':''))+boardTip(),li===0?3000:6500);
