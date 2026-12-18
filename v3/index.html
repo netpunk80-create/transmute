@@ -336,7 +336,7 @@ body.lowFX *{animation:none!important;transition:none!important}
 <label>Marble finish<select id="finish"></select></label>
 <p class="note">Master a chapter with 30 stars or clear a secret chamber to unlock a finish.</p>
 <label>Board set<select id="layout"><option value="new">Main · 5.2</option><option value="vault">Puzzle pilot · Vault</option><option value="aqueduct">Aqueduct · 5.1</option><option value="foundry">Foundry · 5.0</option><option value="workshop">Workshop · 4.9</option><option value="refined">Refined · 4.5</option><option value="archive">Elements · 4.4</option><option value="old">Original · 4.0</option></select></label>
-<p class="note">Puzzle pilot changes only Level 41 to First Light. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
+<p class="note">Puzzle pilot includes First Light and The Loan at Levels 41 and 42. Choose Aqueduct · 5.1 for the original Clocktower (Levels 31–40), Foundry · 5.0 for the previous Levels 21–30 or Workshop · 4.9 for the previous Levels 11–20. Stars and unlocks carry over. Each layout keeps its own records and ghosts. Changes apply on your next attempt.</p>
 <label>Campaign<select id="challenge"><option value="0">Adventure</option><option value="1">Against the Clock</option><option value="2">Master Challenge</option></select></label>
 <p class="note">Adventure has no deadline. Beat the target in Against the Clock. Master Challenge also requires all three coins in one run. Changes apply on the next attempt.</p>
 <label>Controls<select id="input"><option value="auto">Auto tilt</option><option value="manual">Drag / keys</option></select></label>
@@ -1725,7 +1725,24 @@ sharedPin:true,watershed:true,locks:{U:['well','steel',true],V:['squareWell','em
 '#####..#####',
 '.S..@..%~D..',
 '...##..##.G.',
-'##....######']}
+'##....######']},
+41:{pilot:true,preview:true,revision:1,target:50,name:'The Loan',tip:'Each pair shares one gold square. It moves when you roll off.',map:[
+'#...~~~~...#',
+'...~~~~~~...',
+'..###..###..',
+'#.###2####.#',
+'#.###*##...#',
+'#.###1##1#.#',
+'#.###x####.#',
+'#..@....%..#',
+'#D##.##.##.#',
+'...#.##.#.P.',
+'.3*#.##.#...',
+'####....##2#',
+'...@....%..#',
+'.S.######..#',
+'#~#######.*#',
+'.G.######..#']}
 };
 // end puzzles
 function boardSet(){
@@ -3077,6 +3094,22 @@ function dividedSun(g,r,ink,light){
 }
 function drawCrest(){
   const g=ctx;
+  if(li===41){
+    // Two half-moons echo the occupied sides of the upper and lower bridges.
+    g.save();g.scale(cs,cs);g.translate(6,9.5);
+    g.fillStyle='#19132c';g.fillRect(-.96,-1.46,1.92,2.92);
+    g.lineWidth=.038;g.strokeStyle='#b9915e';g.strokeRect(-.86,-1.36,1.72,2.72);
+    for(const [i,p] of L.gold.pairs.entries()){
+      g.save();g.translate(0,i? .64:-.64);
+      g.scale(p.col<6?1:-1,1);
+      g.strokeStyle='#826989';g.beginPath();g.arc(0,0,.52,0,7);g.stroke();
+      g.fillStyle=L.gold.armed===p?'#fffed6':'#ffce65';
+      g.beginPath();g.arc(0,0,.46,Math.PI/2,Math.PI*1.5);
+      g.quadraticCurveTo(-.31,0,0,.46);g.fill();
+      g.rotate(Math.PI/4);g.fillRect(-.075,-.075,.15,.15);g.restore()
+    }
+    g.restore();return
+  }
   g.save();g.scale(cs,cs);g.translate(6,7);
   g.fillStyle='#211833';g.fillRect(-.96,-1.96,1.92,3.92);
   g.strokeStyle='#b99460';g.lineWidth=.036;g.strokeRect(-.87,-1.87,1.74,3.74);
@@ -3997,9 +4030,27 @@ function lightLoss(g,pair){
       return 'The glass ring is dark. Steel can’t cross the boards.'
   }
 }
-function lightNotice(g,pair){
+function loanLoss(g,pair){
+  const cork=ball.mat==='cork',master=challenge===2;
+  const middleLit=L.pads.some(p=>p.x===5.5&&p.m==='steel'&&!p.spent);
+  if(!pair){
+    if(!cork&&L.pads.some(p=>p.m==='cork'&&p.spent))return 'The cork ring is dark. The water is still there.';
+    if(master&&middleLit&&ball.mat==='steel'&&ball.x>8)return 'The spent rings cut off a required coin.';
+    return
+  }
+  if(ball.x>=9&&!cork&&g.pairs.every(p=>p.col<6))return 'Both gold squares are on the other bank.';
+  if(ball.x>=3)return;
+  if(pair.row===12){
+    if(!cork)return 'The gold moved away. Water blocks the ring.';
+    if(master&&got<3)return 'The crossing cut off a required coin.'
+  }else{
+    if(!L.open)return 'The door is shut and the gold moved away.';
+    if(master&&middleLit)return 'The lit rings cut off a required coin.'
+  }
+}
+function goldNotice(g,pair){
   if(g.loss)return;
-  const loss=lightLoss(g,pair);
+  const loss=li===41?loanLoss(g,pair):lightLoss(g,pair);
   if(loss){g.loss=loss+' Restart to reset.';toast(g.loss)}
 }
 function goldStep(g){
@@ -4009,11 +4060,11 @@ function goldStep(g){
     [p.col,p.twin]=[p.twin,p.col];
     L.t[p.row][p.col]='.';L.t[p.row][p.twin]='_';
     p.changed=L.age;sfx.sunlight();buzz(22);
-    lightNotice(g,p)
+    goldNotice(g,p)
   }
   // Side walls constrain through crossings to ±0.20. A shallow brush is free.
   if(!g.armed)for(const q of g.pairs){
-    if(Math.abs(ball.x-q.col-.5)<=.24&&Math.abs(ball.y-q.row-.5)<=.36){
+    if(Math.abs(ball.x-q.col-.5)<=(li===41?.30:.24)&&Math.abs(ball.y-q.row-.5)<=.36){
       g.armed=q;break
     }
   }
@@ -4076,7 +4127,7 @@ function step(dt){
     }
     transform(p,p.m);
     if(p.brittle){p.spent=true;buildBg();sfx.powerOff();burst(p.x,p.y,8,{s:.8,l:.5,c:['#9a978f','#6b6862'],z:.05})}
-    if(L.gold)lightNotice(L.gold);
+    if(L.gold)goldNotice(L.gold);
     if(L.rewind){
       const past=L.rewind.past;
       const added=MAT[past.at(-1)].name;
